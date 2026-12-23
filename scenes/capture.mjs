@@ -7,7 +7,7 @@ import { readFile, realpath, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { applyView, readView, describe, instrumentNewYork } from './bridge.mjs';
+import { applyView, readView, describe, instrumentNewYork, checkCamera } from './bridge.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const catalog = JSON.parse(await readFile(path.join(here, 'catalog.json'), 'utf8'));
@@ -26,6 +26,13 @@ const base = 'http://127.0.0.1';
 const roots = new Map([[city.id, sourcePath]]);
 if (city.id === 'nyc') {
   roots.set('three', await realpath(path.resolve(path.dirname(require.resolve('three')), '..')));
+} else {
+  const manifest = JSON.parse(await readFile(path.join(sourcePath,'tiles','tokyo','manifest.json'),'utf8'));
+  if (manifest.area !== city.id || manifest.tileSize !== city.tileSizeM ||
+      manifest.format !== city.tileFormat || manifest.origin?.lon !== city.lon ||
+      manifest.origin?.lat !== city.lat) {
+    throw new Error('Tokyo tile format, size or geographic origin differs from catalog.json.');
+  }
 }
 await mkdir(output, {recursive:true});
 const mime = {
@@ -97,7 +104,8 @@ try {
     const angles = describe(view, city.gridNorthDeg);
     let actual;
     if (mode === 'nyc') {
-      actual = await page.evaluate(p=>window.drawCity(p),view);
+      actual = await page.evaluate(({view, north})=>window.drawCity(view,north),
+        {view,north:city.gridNorthDeg});
     } else {
       await page.evaluate(applyView,{city:city.id,view});
       // Tokyo streams imagery after geometry. Allow extra time on the first view.
@@ -106,10 +114,10 @@ try {
       await page.waitForTimeout(settle);
       actual = await page.evaluate(readView,city.id);
     }
-    if (!actual || actual.from.some((v,i)=>Math.abs(v-view.from[i])>0.01) ||
-        Math.abs(actual.fov - view.fov)>0.001) throw new Error('The requested camera was constrained.');
+    checkCamera({view, actual, viewport:catalog.viewport, mode});
     if (errors.length) throw new Error('Scene loading failed. See the resource report.');
     const bytes = await page.screenshot({type:'jpeg',quality:93,timeout:90000});
+    if (errors.length) throw new Error('Scene resources failed during capture.');
     const digest = createHash('sha256').update(bytes).digest('hex');
     const target = path.join(output,view.file);
     const record = {mode,view,actual,angles,viewport:catalog.viewport,sha256:digest};

@@ -122,7 +122,7 @@ function selectEvent(i){
  });
  $('earlier').disabled=index===0;$('later').disabled=index===events.length-1;
  value('atEvent',sec(e.t)+'  ·  '+(index+1)+' / '+events.length);
- const who=e.module==='Perception'?c.observingAircraft:e.title==='Team alert'?c.sender:c.receiver;
+ const who=e.actor;
  $('toTrace').href=url('air',Math.round(e.t*4),+who.slice(1));
  value('toTrace','Map · '+who+' ↗');
  const eventTitle='<h3>'+clean(e.module)+'  /  '+clean(e.title)+'</h3>';
@@ -132,7 +132,7 @@ function selectEvent(i){
   more=pictures([c.sourceFrame],[c.observingAircraft+' forward view'])+detail('Detection fields',c.detection);
  }else if(e.module==='Communication'){
   const ids=[...(e.input+' '+e.output).matchAll(/#(\d+)/g)].map(m=>+m[1]);
-  const subset=c.radio.filter(p=>ids.includes(p.seq)||[p.issued,p.consumed].includes(e.t));
+  const subset=c.radio.filter(p=>ids.length?ids.includes(p.seq):[p.issued,p.consumed].includes(e.t));
   const packets=subset.length?subset:c.radio;
   more=packetTable(packets)+detail('Message fields',packets);
  }else if(e.module==='Memory'){

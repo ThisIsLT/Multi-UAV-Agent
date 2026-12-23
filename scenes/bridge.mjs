@@ -41,16 +41,19 @@ export function describe({ from, at, fov }, gridNorthDeg = 0) {
 }
 
 /** The heading and elevation describe the optical axis after applying the gimbal. */
-export function viewFromAngles({ position, headingDeg, elevationDeg, distanceM = 100, fov = 50 }) {
+export function viewFromAngles({ position, headingDeg, elevationDeg, distanceM = 100, verticalFovDeg, fov = verticalFovDeg ?? 50 }) {
   vector(position, 'position');
   checkFov(fov);
+  // A vertical optical axis has no heading. Preserve the exact nadir or zenith
+  // when converting the result of describe() back into a camera preset.
+  if (headingDeg === null && Math.abs(elevationDeg) === 90) headingDeg = 0;
   if (![headingDeg, elevationDeg, distanceM].every(Number.isFinite) ||
       Math.abs(elevationDeg) > 90 || distanceM <= 0) {
     throw new RangeError('Supply a heading, elevation within ±90 degrees and positive range.');
   }
   const heading = headingDeg * rad;
   const elevation = elevationDeg * rad;
-  const horizontal = distanceM * Math.cos(elevation);
+  const horizontal = Math.abs(elevationDeg) === 90 ? 0 : distanceM * Math.cos(elevation);
   const at = [position[0] + horizontal * Math.sin(heading),
               position[1] + distanceM * Math.sin(elevation),
               position[2] - horizontal * Math.cos(heading)];
@@ -105,6 +108,31 @@ export function readView(city) {
     quaternionXYZW: camera.quaternion.toArray(),
     ...(city === 'tokyo' ? { loadedTiles: a.streamer?.stats?.loaded } : { frame: a.frame })
   };
+}
+
+/** Compare the measured camera with the selected view, including its optical axis. */
+export function checkCamera({ view, actual, viewport, mode }) {
+  const angles = describe(view);
+  const near = (a, b, tolerance = 1e-6) => Number.isFinite(a) && Math.abs(a - b) <= tolerance;
+  const mismatch = field => { throw new Error('Capture differs from the requested ' + field + '.'); };
+  if (!actual || !viewport || !(viewport.width > 0 && viewport.height > 0)) mismatch('viewport');
+  for (const key of ['from','at']) {
+    if (vector(actual[key],key).some((v,i) => !near(v,view[key][i]))) mismatch(key + ' position');
+  }
+  if (!near(actual.fov,view.fov)) mismatch('field of view');
+  if (!near(actual.aspect,viewport.width/viewport.height)) mismatch('aspect ratio');
+  if (actual.time !== view.time) mismatch('lighting');
+  const q = actual.quaternionXYZW;
+  if (!Array.isArray(q) || q.length !== 4 || !q.every(Number.isFinite) || !near(Math.hypot(...q),1)) {
+    mismatch('unit quaternion');
+  }
+  // Rotate the local viewing direction (0, 0, -1) by the measured quaternion.
+  const [x,y,z,w] = q;
+  const forward = [-2*(x*z+w*y), 2*(w*x-y*z), 2*(x*x+y*y)-1];
+  if (forward.some((v,i) => !near(v, (view.at[i] - view.from[i]) / angles.distanceM))) mismatch('orientation');
+  if (mode === 'tokyo' && !(Number.isInteger(actual.loadedTiles) && actual.loadedTiles > 0)) {
+    throw new Error('Tokyo tiles have not loaded. Check the local build and FLEET_SETTLE_MS.');
+  }
 }
 
 /**

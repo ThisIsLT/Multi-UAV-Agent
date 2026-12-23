@@ -85,6 +85,8 @@ def timings(f,c,n):
         measured_intervals_p95_ms=float(np.percentile(np.diff(dt)*1000,95)),
         frames_per_second=n/c['wall_s'],steps_per_second=len(dt)/c['wall_s'],rtf=n*.25/c['wall_s'])
 def comms(f,c,n):
+    from provider import checked, prompt_contract
+    from roles import parse
     arrivals={};refs=Counter();wire={}
     for s in rows(f/'wire.jsonl'):
         i=s['i'];assert s['seq']==len(wire)+1
@@ -116,15 +118,27 @@ def comms(f,c,n):
         active+=1
     assert active==64*n
     cfg=read(f/'config.json');models=set()
-    tools={r['rid']:r for r in rows(f/'tools.jsonl')}
+    actions=list(rows(f/'tools.jsonl'))
+    tools={r['rid']:r for r in actions}
+    assert len(tools)==len(actions)
     ids=set();image_count=0
     for path in (f/'requests').glob('*.json'):
         q=read(path);j=q['i'];issues[j]+=1
         assert q['rid']==path.stem and len(q['images']) in (2,3)
+        assert q['prompt'].startswith(f"Closed Tokyo simulation. You are U{j:02}.")
+        if q['reply'].get('ok'):
+            reply=q['reply']
+            assert checked(reply['text'],True)
+            assert reply['system']==prompt_contract(q['prompt'])
+            assert q['parsed']==parse(int(j>=16),reply['text'],q['options'])
         for k,v in enumerate(q['images']):
             p=f/v['path']
             assert p.resolve().is_relative_to(f.resolve()) and p.parent.name in ('frames','requests')
-            if k<2:assert p.stem==f"U{j:02}-{'D' if k else 'F'}{round(q['t']*4):04}"
+            if k<2:
+                assert v['path']==f"frames/U{j:02}-{'D' if k else 'F'}{round(q['t']*4):04}.jpg"
+            else:
+                assert v['path']=='requests/'+q['rid']+'-crop.jpg'
+                assert v['source'] in [Path(x['path']).stem for x in q['images'][:2]]
             assert digest(p.read_bytes())==v['sha256']
             image_count+=1
         if q['applied']:
@@ -132,6 +146,9 @@ def comms(f,c,n):
             assert r['ok'] and r['status']==200 and r['id'] and r['id'] not in ids and r['model']==cfg['model']
             assert q['outcome']=='adopted' and q['parsed'] and q['rid'] in tools
             assert tools[q['rid']]['i']==j and tools[q['rid']]['t']==q['end'] and not q['retired']
+            tool=tools[q['rid']]
+            assert all(tool[key]==q['parsed'][key] for key in ('skill','tool','reason'))
+            assert tool['args']=={key:q['parsed'][key] for key in ('focus','priority','turn','radio')}
             assert max(q['age_wall_s'],q['age_sim_s'])+.25<=cfg['model_ttl']
             assert abs(q['end']-q['t']-q['age_sim_s'])<1.e-7
             ids.add(r['id']);models.add(r['model']);applied[j]+=1
@@ -141,14 +158,18 @@ def comms(f,c,n):
     return dict(packets=len(wire),delivered=len(arrivals),references=refs,actions=active,
             requested=len(issues),adopted=len(applied),models=sorted(models),image_count=image_count,
             missing_requests=[i for i in range(64) if i not in issues],missing_adoptions=[i for i in range(64) if i not in applied])
-def audit(f):
+def audit(f,write=True):
     cfg=read(f/'config.json');closed=c=read(f/'closed.json')
+    from settings6 import MAP
+    assert digest(MAP.read_bytes())==cfg['terrain_sha256'], 'Air terrain differs from this run'
     assert c['closed'] and (f/'exit').read_text()=='0'
     n=c['exposures'];steps=n*5;side=c['side']
     assert c['frames']==128*n and not cfg['agent_instances'] and c['duration']==n*.25
     assert cfg['counts']==[16,48] and cfg['sensor_dt']==.25 and cfg['dt']==.05
     assert cfg['near']==5 and cfg['hold']==5 and cfg['speed']==[4.,4.] and cfg['wingmen']==0
-    for k,v in read(f/'sources.json').items():assert digest((f/'source'/k).read_bytes())==v
+    for k,v in read(f/'sources.json').items():
+        path=(f/'source'/k).resolve()
+        assert path.is_relative_to((f/'source').resolve()) and digest(path.read_bytes())==v
     p,v,yaw,gim,gaze,flags=dc.trajectories(f,steps)
     deployment=dc.check_deployment(p[0])
     dynamics=dc.dynamics(p,v,yaw,gim,gaze,dict(min_sep=c['min_separation'],min_clearance=c['min_clearance']))
@@ -180,9 +201,10 @@ def audit(f):
     calls=comms(f,c,n)
     summary=dict(visible=sum(x['visible'] for x in targets),located=sum(x['located'] for x in targets),
            close=sum(x['closest_m']<=5. for x in targets),qualifying=sum(x['in_range_visible_frames']>0 for x in targets),found=len(events))
-    result(f/'audit.json',dict(ok=True,deployment=deployment,dynamics=dynamics,timing=timing,frames=frames,
-          model_and_radio=calls,status=status,score=summary,discoveries=events))
-    csvout(f/'targets.csv',targets)
+    if write:
+        result(f/'audit.json',dict(ok=True,deployment=deployment,dynamics=dynamics,timing=timing,frames=frames,
+              model_and_radio=calls,status=status,score=summary,discoveries=events))
+        csvout(f/'targets.csv',targets)
     print('passed',summary,calls['requested'],calls['adopted'],flush=True)
 if __name__=='__main__':
     f=OUT/sys.argv[2]

@@ -43,10 +43,16 @@ def prompt_contract(prompt):
             "The following list overrides any example rationale. For " + field +
             " copy one exact English phrase from " + json.dumps(choices))
 
+def _unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Repeated response field")
+    return obj
+
 def checked(text, air):
     # Decode first to catch escaped foreign-language strings and object keys.
     try:
-        data = json.loads(text)
+        data = json.loads(text, object_pairs_hook=_unique_fields)
     except (ValueError, TypeError, RecursionError):
         return False
     if not isinstance(data, dict) or not json.dumps(data, ensure_ascii=False).isascii():
@@ -60,9 +66,30 @@ def checked(text, air):
                 and data["radio"] in ("query", "report")
                 and isinstance(data["focus"], str)
                 and bool(re.fullmatch(r"(?:L\d+(?:,\s*L\d+)*)?", data["focus"])))
-    return (set(data) == {"key", "code", "skill", "why"}
-            and data["why"] in GROUND and data["skill"] in ("scan", "verify", "follow")
-            and type(data["key"]) is int and type(data["code"]) is int)
+    if (set(data) != {"key", "code", "skill", "why"} or data["why"] not in GROUND
+            or type(data["key"]) is not int or type(data["code"]) is not int):
+        return False
+    if data["skill"] == "scan":
+        return data["key"] == data["code"] == 0 and data["why"] == "empty view"
+    return (data["skill"] in ("verify", "follow") and data["key"] > 0
+            and 1 <= data["code"] <= 38 and data["why"] != "empty view")
+
+def measured_usage(raw):
+    """Keep provider counts only. Missing metadata must not look like a zero-token call."""
+    if not isinstance(raw, dict):
+        return {}
+    keys = ("prompt_tokens", "completion_tokens", "total_tokens")
+    if any(type(raw.get(k)) is not int or raw[k] < 0 for k in keys):
+        return {}
+    counts = {k: raw[k] for k in keys}
+    if counts["prompt_tokens"] + counts["completion_tokens"] != counts["total_tokens"]:
+        return {}
+    details = raw.get("prompt_tokens_details")
+    if isinstance(details, dict):
+        image = details.get("image_tokens")
+        if type(image) is int and 0 <= image <= counts["prompt_tokens"]:
+            counts["prompt_tokens_details"] = {"image_tokens": image}
+    return counts
 
 class Provider:
     def __init__(self):
@@ -97,11 +124,13 @@ class Provider:
             if response.status_code == 200:
                 item["error"] = "invalid_response"
                 data = response.json()
+                item["usage"] = measured_usage(data.get("usage"))
                 choice = data["choices"][0]
+                if choice.get("finish_reason") not in (None, "stop"):
+                    item["error"] = "incomplete_response"
+                    return dict(item, latency=time.perf_counter() - start)
                 text = choice["message"]["content"]
-                usage = {k: int(data.get("usage", {}).get(k, 0))
-                         for k in ("prompt_tokens","completion_tokens","total_tokens")}
-                item.update(usage=usage, error="invalid_english_contract")
+                item["error"] = "invalid_english_contract"
                 if (isinstance(text, str) and text.isascii()
                         and checked(text, prompt.startswith("Closed Tokyo simulation."))
                         and re.fullmatch(r"[A-Za-z0-9_.:-]+", data["id"])):

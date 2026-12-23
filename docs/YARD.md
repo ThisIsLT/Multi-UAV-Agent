@@ -14,6 +14,8 @@ The [yard controller](../agent/yard/README.md) uses a 140 by 140 m arena and 0.5
 
 Open `runs/coverage/coverage/events.jsonl` and select a round. In `state`, find the agent's visible entities and inbox. In `choices`, check the selected tool and any action constraints. In `execution`, compare the intended destination with the position after movement and follow packet IDs to their recipients.
 
+Each row starts at a simulation boundary. Row 0 contains the starting positions and the first decisions. Its `step` records movement to row 1, where the same events appear in `world.last_events`. The terminal row has no action. When rendering a handover, select the boundary after the action. Add `--labels` to the [render command](../agent/yard/README.md#render-a-recorded-round) to identify aircraft on the map and in the oblique view.
+
 Ordinary sensing reaches 45 m. Radio reaches 55 m and delivers packets the following round. The controller checks legal actions every half second. In online `plan` mode, a choice can remain active for up to three seconds. The English planner receives text. The evaluator's `world` field can include private goals and positions outside the agent's view. Use that field to interpret the map and oblique images.
 
 ## Coverage
@@ -38,7 +40,7 @@ Only the stationary speaker initially knows which of three landmarks is the goal
 
 `--task private_communication`
 
-A stationary sender and receiver share a game key. Only the sender initially knows the four-way symbol. The receiver decodes a delivered token. A fixed observer always guesses zero. After three rounds, success requires a correct reconstruction and an incorrect observer guess.
+A stationary sender and receiver share a game key. Only the sender initially knows the four-way symbol. The receiver and observer receive the same token. The receiver can decode it. The fixed observer always guesses zero. After three rounds, success requires a correct reconstruction and an incorrect observer guess. At the default seed the symbol is zero, so the observer guesses correctly even when the receiver reconstructs the symbol. Inspect `result.final.reconstructed` and `result.final.constant_wrong` separately.
 
 ## Circular formation
 
@@ -62,7 +64,9 @@ A leader with 100 m sensing can see into forest cover. Two pursuers help it cont
 
 `--task collection_delivery`
 
-Two collectors carry one package each. Red and blue receivers can approach compatible carriers. Pickup and handover require an explicit skill within 3 m. All four packages must reach the correct receivers. Contact rewards and penalties for close collectors also affect return.
+Two collectors can each carry one package. Red and blue receivers may approach compatible carriers. Pickup and handover require an explicit collector action and a distance of at most 3 m after movement. If both collectors claim the same package, the nearer collector wins. Exact ties go to the lower agent ID. Delivered packages remain on the receiver's manifest.
+
+Success requires four deliveries to the correct receivers. The reward counts proximity after transfers, so a contact can score without a delivery. The collector separation penalty applies below 7 m. Use `world.items` for package ownership and `result.final.delivered` for the delivery count.
 
 Use the [dispatch configuration](../agent/yard/configs/dispatch.json) with `--brief-id 0` through `--brief-id 7` to specify a first-pickup instruction. Check `dispatch_score.respected` for adherence to that instruction and `result.success` for completion of all four deliveries.
 
@@ -70,4 +74,4 @@ Use the [dispatch configuration](../agent/yard/configs/dispatch.json) with `--br
 
 `--task goal_concealment`
 
-Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent infers a goal from visible motion. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.
+Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent chooses the landmark nearest to any visible informed agent and patrols if neither is visible. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.

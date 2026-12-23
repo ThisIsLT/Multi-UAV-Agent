@@ -1,6 +1,7 @@
 """Offline English release checks. No provider or scene files are required."""
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -13,6 +14,7 @@ from .model import parse_response
 from .protocol import REASONS, reasons_for
 from .run import main
 from .runner import run_episode
+from .sky.rules_check import _check_packets
 
 
 # Team returns from the archived tools run at seed 4721603.
@@ -69,6 +71,11 @@ class ReleaseTests(unittest.TestCase):
                         self.assertEqual(len(frame["execution"]), len(row["roles"]))
                     self.assertTrue(json.dumps(frame, ensure_ascii=False).isascii())
                 requests = records(out / task / "requests.jsonl")
+                self.assertTrue(row["preview_only"])
+                self.assertEqual(row["request_mode"], "plan")
+                for stream in ("events", "requests"):
+                    raw = (out / task / f"{stream}.jsonl").read_bytes()
+                    self.assertEqual(row[f"{stream}_sha256"], sha256(raw).hexdigest())
                 self.assertEqual(requests[0]["prompt"], prompt_for(task, 4721603, 0))
                 self.assertTrue(all(q["status"] == "preview" for q in requests))
                 self.assertTrue(json.dumps(requests, ensure_ascii=False).isascii())
@@ -103,6 +110,59 @@ class ReleaseTests(unittest.TestCase):
         self.assertFalse(
             json.loads(prompt_for("guided_navigation", 7, 1).splitlines()[1])["private"]
         )
+
+    def test_report_setting_and_required_channels(self):
+        for mode in ("step", "plan"):
+            prompt = prompt_for("world_communication", 3, 0, mode=mode, reports=False)
+            self.assertIn("reports are disabled", prompt)
+        for task, kind in (("guided_navigation", "goal"), ("private_communication", "token")):
+            sim = Scenario(task, 2, reports=False)
+            before = sim.pos
+            step = sim.step({0: "B", 1: "A"})
+            self.assertEqual({m["kind"] for m in step["messages"]}, {kind})
+            _check_packets(before, step, sim)
+            step["messages"].clear()
+            sim.inbox = [[] for _ in sim.roles]
+            with self.assertRaises(AssertionError):
+                _check_packets(before, step, sim)
+
+    def test_provider_failures_do_not_modify_actions_or_options(self):
+        def provider(prompt, options):
+            role = json.loads(prompt.splitlines()[1])["actor"]
+            options.clear()
+            if role == 0:
+                raise TimeoutError("This provider detail must be discarded.")
+            if role == 1:
+                raise RuntimeError("This provider detail must be discarded.")
+            return None
+
+        with TemporaryDirectory() as root:
+            out = Path(root) / "unavailable"
+            row = run_episode(out, "coverage", 4721603, mode="plan", model=provider)
+            self.assertEqual(row["uses"]["adopted"], 0)
+            self.assertFalse(row["preview_only"])
+            self.assertEqual(row["requests"], {"timeout": 3, "provider_error": 6})
+            self.assertAlmostEqual(row["result"]["episode_return"], ARCHIVE["coverage"][1])
+            requests = records(out / "requests.jsonl")
+            self.assertTrue(all(q["options"] for q in requests))
+            self.assertNotIn("provider detail", json.dumps(requests))
+
+    def test_strict_input_and_offline_boundary(self):
+        with self.assertRaises(ValueError):
+            prompt_for("collection_delivery", 7, 0, brief_id=True)
+        with self.assertRaises(ValueError):
+            prompt_for("coverage", 7, False)
+        with TemporaryDirectory() as root:
+            dest = Path(root) / "untouched"
+            for flags in (["--mode", "plan"], ["--mode", "step"], ["--qwen"]):
+                with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                    main([*flags, "--out", str(dest)])
+                self.assertFalse(dest.exists())
+            cfg = Path(root) / "invalid.json"
+            cfg.write_text('{"qwen":true,"mode":"plan"}', encoding="utf-8")
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+                main(["--config", str(cfg), "--out", str(dest)])
+            self.assertFalse(dest.exists())
 
     def test_output_filter(self):
         options = [{"label": "A", "skill": "hold_position"}]

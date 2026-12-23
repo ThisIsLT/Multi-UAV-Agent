@@ -185,7 +185,11 @@ instances(new T.IcosahedronGeometry(.5,1),crowns,[0x426332,0x67804d,0x5d7c3d,0x7
 const water=mesh(new T.PlaneGeometry(20000,20000),new T.MeshLambertMaterial({color:0x487691}),false);
 water.rotation.x=-Math.PI/2;
 water.position.y=-1;
-function draw(p) {
+function draw(p, gridNorthDeg = GEO.frame?.bearingDeg) {
+  if (GEO.frame?.units !== 'm' || !Number.isFinite(gridNorthDeg) ||
+      GEO.frame.bearingDeg !== gridNorthDeg || !REAL_BUILDINGS.length || !REAL_TREES.length) {
+    throw new Error('The NYC grid or geographic layers differ from the expected scene.');
+  }
   const golden=p.time==='golden';
   camera.position.set(...p.from);
   camera.fov=p.fov;camera.aspect=innerWidth/innerHeight;

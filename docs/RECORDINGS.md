@@ -5,7 +5,7 @@ Choose **Air search**, **Ground search** or **Team tasks** in the [viewer](https
 ## Navigate a recording
 
 - Drag the time slider or step one sample at a time with the arrow buttons. The clock shows simulation time.
-- In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter.
+- In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter. A target qualifies after 5 s of continuous distance coverage within 5 m and positive visibility checks at all 21 exposures. Observers can hand off coverage. The aircraft retires and starts braking on the next 0.25 s boundary. The inspector shows **Stopped** at the first sample after the recorded stop time, or at that time if it falls on a sample. Visibility between exposures is unknown.
 - In ground search, switch on **Evaluation layer** to see reference positions on the map. The controller receives local observations. Reference identities and masks stay with the evaluator.
 - In team tasks, switch between the overhead and oblique views. Open **Cargo close-ups** during pickup and delivery to inspect the transfer.
 - Select **View JSON** to inspect identifiers and structured fields. **English agent I/O** opens a separate offline example for the selected task.
@@ -39,7 +39,7 @@ The air video uses illustrative facades, an external camera and enlarged aircraf
 
 ## Follow a decision
 
-Open the [five-module trace](https://thisislt.github.io/Multi-UAV-Agent/#trace). The numbered events use simulation time. **Play events** slows the sequence for reading. Select a number for the input, output and source reference. **Map** jumps to the corresponding sample. **Timing, packets and source records** shows cycle durations, the active request, delivery times and original image hashes.
+Open the [five-module trace](https://thisislt.github.io/Multi-UAV-Agent/#trace). The numbered events use simulation time. **Play events** slows the sequence for reading. Select a number for the input, output and source reference. **Map** jumps to the aircraft that performed the selected step. For a query and its reply, follow the sender and the receiving inbox separately. **Timing, packets and source records** shows cycle durations, the active request, delivery times and original image hashes.
 
 - **U58 alert to U36** follows a sparse detection through local track L036, a cover route, a query and a reply. The model receives a summary of local tracks. The packet number remains available to the controller for auditing.
 - **U63 alert to U34** shows a different interval between receiving a peer observation and adopting a plan.
@@ -49,6 +49,10 @@ Each **Qwen request** shows the original request images and an English summary o
 
 ## Read a sample
 
-The **Agent inspector** follows the selected aircraft. Air messages include a packet number, sender and availability time. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.
+The **Agent inspector** follows the selected aircraft. Air messages include the sender, packet ID, scheduled arrival and recorded inbox read time. The inspector shows the last 2.5 s. The JSON lists the intended recipients (`S` or `E` denotes the sender's teammates), the delivery count and any recipients excluded at read time. A pending message has no read time yet. The map displays headings in the range 0–359 degrees. JSON retains the recorded yaw. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.
 
-The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.
+The tool event field `observed` counts active local tracks, which can include earlier peer reports. The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.
+
+## Other records
+
+The [decision comparison](../data/decisions.csv) and [dispatch summary](../data/dispatch.json) come from separate historical task runs. The comparison pairs selected model changes with the local default. `d6` measures the difference in return at the six-round horizon and `dend` at the episode end. These selected changes cannot be used to estimate the overall success rate. In the dispatch summary, `correct` counts individual first pickups and `both` counts episodes where both collectors followed the requested order.

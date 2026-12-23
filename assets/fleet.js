@@ -29,13 +29,13 @@ window.stopSky=stop;
 function start(){
  starting=false;$('skyStart').hidden=true;
  pause();$('movie').pause();window.stopTrace?.();playing(true);
- if(v.ended){v.currentTime=0;tick(0)}
+ if(v.ended&&pending===null){v.currentTime=0;tick(0)}
  v.play().catch(error=>{if(error.name!=='AbortError'){playing(false);$('waitSky').hidden=true}});
 }
 function go(i,play=false){
  stop();starting=false;$('skyStart').hidden=true;tick(i);
  pending=index;
- if(v.readyState<1){v.preload='auto';v.load();$('waitSky').hidden=false}
+ if(v.readyState<1){v.preload='auto';if(!v.networkState||v.networkState===3)v.load();$('waitSky').hidden=false}
  else {v.currentTime=index/4;pending=null}
  if(play)start();
 }
@@ -44,7 +44,7 @@ function update(){
 }
 function toggle(){if(playWanted)stop();else start()}
 function load(view,u=-1){
- if(view===mode&&unit===u)return;
+ if(view===mode&&unit===u&&!v.error)return;
  const resume=playWanted;
  stop();
  if(view!=='single')lastMap=view;
@@ -64,7 +64,8 @@ function load(view,u=-1){
   $('ratePilot').value=String(u);showUnit(u);
  }else {v.style.left=v.style.top='0%'}
  v.setAttribute('aria-label',dual?'Forward and downward cameras on '+vehicle(u):view==='wall'?'Map and 128 cameras':'Map and four enlarged cameras');
- if(v.getAttribute('src')!==src){
+ if(v.getAttribute('src')!==src||v.error){
+  write('waitSky','Loading video…');
   $('waitSky').hidden=starting&&!dual;
   if(dual||!starting){starting=false;$('skyStart').hidden=true}
   v.poster=dual?'':'data/fleet/'+view+'.jpg';

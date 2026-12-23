@@ -79,15 +79,10 @@ class Clock:
             release_to_output_ms=stats((x['result_s']-x['release_s'] for x in r),1000.))
 def get_provider():
     d=HERE.parent/'flight16x48'
-    # Resolve the existing provider's constant without mixing ground or aircraft imports.
+    # The transport is self-contained. Keep the application's module state intact.
     spec=importlib.util.spec_from_file_location('rt_air_transport',d/'provider.py')
     m=importlib.util.module_from_spec(spec)
-    prev=sys.modules.pop('settings6',None)
-    sys.path.insert(0,str(d))
-    try:spec.loader.exec_module(m)
-    finally:
-        sys.path.remove(str(d));sys.modules.pop('settings6',None)
-        if prev:sys.modules['settings6']=prev
+    spec.loader.exec_module(m)
     return m.Provider()
 class Brain:
     """One in-flight request per local agent. No network wait in the control loop."""

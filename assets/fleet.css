@@ -6,7 +6,9 @@
 .viewSwitch{margin-bottom:12px;font-size:14px}
 .viewSwitch select,#ratePilot{padding:5px 8px;font-size:14px;min-height:32px}
 .viewSwitch .switches{padding:0;gap:15px}
-#theater{position:relative;background:#fff;border:1px solid #d5dce1}
+#theater{position:relative;background:#fff}
+#theater:is(:fullscreen,.expandedSky) .viewSwitch{width:100%;background:#fff;margin:0;padding:5px 0}
+#theater:is(:fullscreen,.expandedSky){overflow:auto}
 #skyScreen{aspect-ratio:16/9;position:relative;background:#f6f8fa;overflow:hidden;cursor:pointer;width:100%}
 #cropArea{position:absolute;inset:0;overflow:hidden}
 #skyVideo{display:block;position:absolute;max-width:none;width:100%;height:100%;object-fit:contain;inset:0}
@@ -25,7 +27,7 @@
 #skyPosition{accent-color:#225a7f;flex:1;min-width:70px}
 #skyClock,#skySim{white-space:nowrap}
 #theater:is(:fullscreen,.expandedSky){display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0e1924;position:fixed;inset:0;width:100%;height:100%;z-index:80;border:0}
-#theater:is(:fullscreen,.expandedSky) #skyScreen{max-width:calc((100dvh - 80px)*16/9);flex:none}
+#theater:is(:fullscreen,.expandedSky) #skyScreen{max-width:calc((100dvh - 108px)*16/9);flex:none}
 #theater:is(:fullscreen,.expandedSky) .skyControls{width:100%}
 .skyChapters{margin:12px auto 8px}
 .skyChapters button{background:none;color:var(--muted);font:14px var(--mono);padding:3px}
@@ -64,7 +66,7 @@
  .skyChapters{gap:2px 12px;display:grid;grid-template-columns:1fr 1fr}
  .skyChapters button,.skyChapters b{font-size:12px}
  #skyTip,.skyNote{padding:0 10px;font-size:13px}
- #theater:is(:fullscreen,.expandedSky) #skyScreen{max-width:calc((100dvh - 94px)*16/9)}
+ #theater:is(:fullscreen,.expandedSky) #skyScreen{max-width:calc((100dvh - 184px)*16/9)}
  #usageBars>div{gap:6px;font-size:13px}
  #usageBars span{flex-basis:99px}#usageBars strong{min-width:39px}
 }

@@ -17,7 +17,15 @@ def check(root):
 
     if not __debug__:
         raise RuntimeError("Use the standard Python interpreter without -O.")
-    for f in root.rglob("*"):
+    # Ignore downloaded scenes, recordings and virtual environments under this directory.
+    from itertools import chain
+    code_dirs = ("config", "flight16x48", "rt_suite")
+    files = chain(root.glob("*.py"), root.glob("requirements*.txt"),
+                  [root / "README.md", root / "vehicles/README.md"],
+                  *(root.joinpath(folder).rglob("*") for folder in code_dirs))
+    for f in files:
+        if not f.is_file():
+            continue
         if f.suffix not in {".py", ".json", ".mjs", ".md", ".txt"}:
             continue
         source = f.read_text(encoding="utf-8-sig")
@@ -50,11 +58,19 @@ def check(root):
     for invalid in [chr(0x4e2d), "sin contacto", ""]:
         assert not provider.checked(json.dumps(dict(request, reason=invalid)), True)
         assert not provider.checked(json.dumps(dict(key=1, code=1, skill="verify", why=invalid)), False)
+    assert not provider.checked('{"key":1,"key":2,"code":5,"skill":"verify","why":"body shape"}', False)
+    assert not provider.checked('{"key":0,"code":1,"skill":"scan","why":"empty view"}', False)
+    assert provider.measured_usage(None) == {}
+    assert provider.measured_usage({"prompt_tokens":2,"completion_tokens":1,"total_tokens":4}) == {}
+    counts = dict(prompt_tokens=14, completion_tokens=5, total_tokens=19, prompt_tokens_details={"image_tokens":9})
+    assert provider.measured_usage(counts) == counts
     # Send simulated error bodies through the complete async response handler.
     class Response:
         status_code = 200
+        finish = "stop"
         def json(self):
-            return {"id": "fixture", "choices": [{"message": {"content": self.payload}}]}
+            return {"id": "fixture", "choices": [{"message": {"content": self.payload},
+                                                   "finish_reason": self.finish}]}
 
     class LocalClient:
         async def post(self, url, json):
@@ -68,8 +84,13 @@ def check(root):
         client.client.response.payload = json.dumps(dict(request, reason=phrase))
         result = asyncio.run(client.ask(0, "Closed Tokyo simulation.", []))
         assert result["ok"] is valid
+        assert result["usage"] == {}
         if not valid:
             assert not result["text"] and result["error"] == "invalid_english_contract"
+    client.client.response.payload = json.dumps(request)
+    client.client.response.finish = "length"
+    result = asyncio.run(client.ask(0, "Closed Tokyo simulation.", []))
+    assert not result["ok"] and not result["text"] and result["error"] == "incomplete_response"
 
     # A valid handover at five seconds, an interrupted exposure and a distance gap.
     for mode in ("handover", "blind", "gap"):
@@ -208,6 +229,9 @@ def ground(domain):
             parsed = dict(key=opts[0]["key"], code=opts[0]["top"][0], skill=skill, why="body shape")
             assert provider.checked(json.dumps(parsed), False)
             q = dict(parsed=parsed, issued_sim=t, options=opts, context={"frame":key}, rid="fixture")
+            wrong = dict(q, parsed=dict(parsed, skill="verify" if moving else "follow"))
+            pilot.receive_model(wrong, t)
+            assert wrong["status"] == "invalid_option"
             pilot.receive_model(q, t)
             assert q["status"] == "applied"
             rgb = cv2.cvtColor(np.where(depth == 5540, 210, np.where(depth == 5605, 140, 40)).astype("uint8"), cv2.COLOR_GRAY2BGR)

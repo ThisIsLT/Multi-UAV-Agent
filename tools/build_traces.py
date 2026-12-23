@@ -7,7 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 import cv2
 import numpy as np
-from build_media import GROUPS, load_rows
+from build_media import GROUPS, load_rows, prepare_output, save as save_image
 
 def read(path):
     return json.loads(path.read_bytes())
@@ -31,7 +31,7 @@ def save(file, obj, prefix=''):
     s=json.dumps(normalized(obj),ensure_ascii=False,allow_nan=False,indent=None if prefix else 2,separators=(',',':') if prefix else None)
     m=re.search(r'[^\x00-\x7f]|[a-zA-Z]:\\\\|sk-[a-zA-Z0-9]{16,}',s)
     if m:
-        raise ValueError((str(file),s[m.start()-55:m.end()+55]))
+        raise ValueError(f'Invalid public field in {file.name} at offset {m.start()}')
     file.parent.mkdir(parents=True,exist_ok=True)
     file.write_text(prefix+s+(')\n' if prefix else '\n'),encoding='utf8')
 
@@ -47,7 +47,7 @@ def area():
         y,x=np.gradient(v)
         gray=np.clip(248-np.sqrt(np.maximum(v-3,0))*6+(x+y)*1.8,132,253)
         im=np.stack([gray+3,gray-3,gray-9],axis=2).clip(0,255).astype('uint8')
-        cv2.imwrite(str(out/'assets'/(name+'-relief.jpg')),im,[1,90])
+        save_image(out/'assets'/(name+'-relief.jpg'),im,90)
 
 def air():
     src=root/'air_dev/AirRT3Local'
@@ -57,6 +57,8 @@ def air():
     meta['air']=dict(group='air',frames=2160,hz=4,agents=64,config=config,summary=summary,found=found,chunk=120)
     save(out/'configs/air.json',config)
     wire=defaultdict(list)
+    deliveries=iter(load_rows(src/'delivery.jsonl'))
+    receipt=next(deliveries,None)
     for p in load_rows(src/'wire.jsonl'):
         data=p['data']
         details=keep(data,'query rid ref around last_frame skill slot event')
@@ -66,7 +68,24 @@ def air():
             details={}
         ids=p['targets']
         recipient='S' if ids==[i for i in range(16) if i!=p['i']] else 'E' if ids==[i for i in range(16,64) if i!=p['i']] else ids
-        wire[int(p['t']*4)].append([p['seq'],p['i'],p['kind'],p['at'],recipient,details])
+        # The scheduled recipients can differ from the active inboxes at delivery.
+        msg=[p['seq'],p['i'],p['kind'],p['at'],recipient,details]
+        if receipt and p['seq']==receipt['seq']:
+            if (p['i']!=receipt['i'] or receipt['t']!=p['at'] or
+                    p['t']!=receipt['shot'] or not set(receipt['targets']).issubset(ids)):
+                raise ValueError('Inconsistent packet receipt '+str(p['seq']))
+            msg.append(receipt['consumed_at'])
+            excluded=sorted(set(ids)-set(receipt['targets']))
+            if excluded:
+                msg.append(excluded)
+            receipt=next(deliveries,None)
+        elif p['at'] <= (meta['air']['frames']-1)/meta['air']['hz']:
+            raise ValueError('Missing packet receipt '+str(p['seq']))
+        else:
+            msg.append(None)
+        wire[int(p['t']*4)].append(msg)
+    if receipt:
+        raise ValueError('Unmatched delivery record')
     tools=defaultdict(dict)
     for p in load_rows(src/'tools.jsonl'):
         tools[int(p['t']*4)][p['i']]=dict(keep(p,'rid skill tool args'),result=keep(p['result'],'key available observed waypoint'))
@@ -125,6 +144,8 @@ def yard():
     config={}
     for s in read(src/'suite.json'):
         name=s['task']
+        if not name.isidentifier():
+            raise ValueError('Invalid task folder.')
         config[name]=keep(s,'task seed mode roles controlled')
         meta[name]=dict(group='yard',frames=s['result']['rounds']+1,hz=2,agents=len(s['roles']),summary=keep(s['result'],'success rounds episode_return returns messages invalid ended'),config=config[name],model=keep(s['model'],'model issued responses applied'),chunk=120)
         frames=[]
@@ -151,13 +172,13 @@ def reviews():
         writer.writerows(rows)
     save(out/'data/dispatch.json',dispatch)
     print('Review',len(rows))
-    
+
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('evidence',type=Path)
-    ap.add_argument('--out',type=Path,default=Path('.'))
+    ap.add_argument('--out',type=Path,required=True,help='New or empty directory for exported traces')
     args=ap.parse_args()
-    root,out=args.evidence,args.out
+    root,out=prepare_output(ap,args)
     meta={}
     area()
     reviews()

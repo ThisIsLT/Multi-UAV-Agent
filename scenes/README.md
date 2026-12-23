@@ -1,8 +1,8 @@
 # Tokyo and New York scenes
 
-Open the [camera gallery](index.html) to switch cities, select a camera, open the 1920 × 1080 image or download its pose. The gallery works online and offline. It needs no API credentials, package installation or online map service. The upstream demo links open separate websites.
+Open the [camera gallery](index.html) to switch cities and select a view. On a thumbnail, use the left and right arrow keys to move between views. Home and End select the first and last views. Use the expand button for the 1920 × 1080 image or **Save camera JSON** for the preset, measured pose, coordinate frame, viewport and image checksum. The gallery works offline without credentials or package installation. The upstream demos open separate websites.
 
-These eight images show the city models under controlled camera settings. They are separate from the mission replay data. In particular, the New York preview does not establish that the Tokyo flight experiments ran in New York.
+These eight images show the city models under controlled camera settings. The flight replays use Tokyo. New York is available for viewing and rendering.
 
 | Scene | Camera views | Image source |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ With Node.js installed, run from the project root.
 node scenes/check.mjs
 ```
 
-The check verifies the offline configuration, compares each JPEG with its SHA-256 digest, checks requested and measured poses, tests coordinate conversions and checks the code notices. The [camera records](records/) store the measured orientation, field of view, viewport, lighting and image digest. A hash identifies the distributed file. Animated traffic, tile timing, browser and driver differences can change a new rendering.
+The check verifies the offline configuration, JPEG dimensions and SHA-256 digests. It compares each camera’s measured position, viewing direction, field of view and lighting with its preset. It also tests coordinate conversions and checks the code notices. Each image has a matching record, such as the [Tokyo Station record](records/tokyo.jpg.json) or the [Midtown record](records/nyc.jpg.json). Animated traffic, tile timing, browser and driver differences can change a new rendering.
 
 ## Programs and settings
 
@@ -54,7 +54,12 @@ const view = viewFromAngles({
 console.log(describe(view, 29.02));
 ```
 
-For edited presets, run `node scenes/check.mjs --sync` to regenerate [catalog.js](catalog.js) for offline viewing. The check will keep flagging changed views until you also replace each image and record with matching captures.
+## Update a gallery view
+
+1. Edit the preset in [catalog.json](catalog.json). Render that view to a separate folder using the commands below.
+2. Inspect the result. Copy the JPEG to `assets/cities/` and its matching `.jpg.json` file to `scenes/records/`, keeping their filenames.
+3. Run `node scenes/check.mjs --sync` from the repository root. It checks all images and records before rebuilding [catalog.js](catalog.js) for offline viewing. If a check fails, the existing offline catalog stays in place.
+4. Run `node scenes/check.mjs` again and open the gallery to verify the view and its camera download.
 
 ## Render from local sources
 

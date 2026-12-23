@@ -1,6 +1,8 @@
 """Build the documentation, source package and optional archive of the experiment records."""
 from pathlib import Path
 import argparse
+import subprocess
+import tempfile
 from hashlib import sha256
 import json
 import zipfile
@@ -33,7 +35,7 @@ def docs():
     page=markdown.markdown(src,extensions=['tables','fenced_code','toc'])
     html="""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=4"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=6"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
 <nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide">"""+page+"""
@@ -44,14 +46,29 @@ def docs():
     examples={k:(ROOT/k).read_text(encoding='utf8') for k in PREVIEWS}
     (ROOT/'assets/library.js').write_text('window.receiveFiles('+json.dumps(examples,ensure_ascii=False)+')\n',encoding='utf8')
 
-def files():
-    for p in sorted(ROOT.rglob('*')):
-        rel=p.relative_to(ROOT)
-        if not p.is_file() or HIDDEN.intersection(rel.parts): continue
-        if p==MANIFEST: continue
-        if rel.parts[0] not in FOLDERS|TOP:
-            raise ValueError('Unexpected release file '+str(rel))
-        yield p,rel.as_posix()
+def inventory():
+    # Keep local recordings, credentials and downloads out of both archives.
+    if (ROOT/'.git').exists():
+        out=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT)
+        keys=set(out.decode('utf8').split('\0'))-{''}
+    elif MANIFEST.is_file():
+        keys={line.split('  ',1)[1] for line in MANIFEST.read_text(encoding='utf8').splitlines()}
+    else:
+        raise ValueError('Use a full checkout or full release archive to build the project.')
+    keys.discard('manifest.sha256')
+    keys.add(CODE.relative_to(ROOT).as_posix())
+    if 'index.html' not in keys or 'data/fleet/wall.mp4' not in keys:
+        raise ValueError('The full recording and site files are required.')
+    entries=[]
+    for key in sorted(keys):
+        rel=Path(key)
+        p=ROOT/rel
+        if (rel.parts[0] not in FOLDERS|TOP or HIDDEN.intersection(rel.parts)
+            or '..' in rel.parts or p.resolve()!=p or (p!=CODE and not p.is_file())
+            or re.search(r'(^|/)(\.env|\.secrets|credentials\.json|id_rsa|auth\.json)|\.(pem|key|log|pfx|token)$',key,re.I)):
+            raise ValueError('Unexpected release file '+key)
+        entries.append((p,key))
+    return entries
 
 def compact(rel):
     return (rel.startswith(('agent/','configs/','scenes/','docs/','tools/','assets/cities/','assets/architecture/','assets/inputs/'))
@@ -61,16 +78,21 @@ def compact(rel):
             'assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/demos/flight.jpg','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
             'data/dispatch.json','README.md','.gitignore','.gitattributes'}
 
-def make_zip(dest,full=False):
+def make_zip(dest,entries,full=False):
     dest.parent.mkdir(parents=True,exist_ok=True)
-    with zipfile.ZipFile(dest,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
-        for p,key in files():
-            if p in {dest,MANIFEST} or not (full or compact(key)):continue
-            if not full and key=='index.html':
-                z.write(p,'Multi-UAV-Agent/docs/site-template.html.txt')
-            else:
-                z.write(p,'Multi-UAV-Agent/'+key)
-        if full:z.write(MANIFEST,'Multi-UAV-Agent/manifest.sha256')
+    with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
+        work=Path(temp)/'bundle.zip'
+        with zipfile.ZipFile(work,'w') as z:
+            for p,key in entries+([(MANIFEST,'manifest.sha256')] if full else []):
+                if p==dest or not (full or compact(key)):
+                    continue
+                if not full and key=='index.html':
+                    key='docs/site-template.html.txt'
+                info=zipfile.ZipInfo('Multi-UAV-Agent/'+key)
+                info.create_system=3
+                info.external_attr=0o100644 << 16
+                z.writestr(info,p.read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=5)
+        work.replace(dest)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
@@ -78,13 +100,14 @@ def main():
     args=ap.parse_args()
     if args.archive and (args.archive.resolve().is_relative_to(ROOT) or args.archive.exists()):
         ap.error('Use a new archive path outside the repository.')
+    entries=inventory()
     docs()
-    make_zip(CODE)
-    checks=[sha256(p.read_bytes()).hexdigest()+'  '+rel for p,rel in files()]
+    make_zip(CODE,entries)
+    checks=[sha256(p.read_bytes()).hexdigest()+'  '+rel for p,rel in entries]
     MANIFEST.write_text('\n'.join(checks)+'\n',encoding='utf8')
     print('Manifest entries',len(checks),'Code package bytes',CODE.stat().st_size)
     if args.archive:
-        make_zip(args.archive,True)
+        make_zip(args.archive,entries,True)
         print('Full archive bytes',args.archive.stat().st_size)
 
 if __name__=='__main__':

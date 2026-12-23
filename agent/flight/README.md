@@ -14,7 +14,7 @@ python run.py demo air --details
 python run.py demo tracking --details
 ```
 
-Use `check` to validate the source files, English output and controller examples. A successful check ends with `CPU fixtures and English output checks passed.`
+Use `check` to validate the packaged source files, English response format and controller examples. A successful check ends with `CPU fixtures and English output checks passed.` The checks use a local response stub and do not contact a model service. They skip local recordings, downloaded scenes and Python environments.
 
 Use `demo` to print one JSON object per mode. Pass a mode name to select one example and add `--details` to include prompts, actions and messages. The air example uses a flat surface, synthetic camera patches and scripted decisions. The ground examples project a synthetic vehicle roof into a depth image. The tracking example also passes a previous observation to a second pilot.
 
@@ -29,7 +29,7 @@ Use `demo` to print one JSON object per mode. Pass a mode name to select one exa
 
 Air starts use the northwest 50 m square for the searchers and 48 other grid cells for the blue team. The two teams share the same 4 m/s speed limit and common motion bounds. Each aircraft has front and downward cameras with a 30 degree cone around each mounting axis. Cameras sample at 4 Hz, physics advances at 20 Hz and the nominal model request interval is 12 s per pilot. Air discovery requires 21 consecutive exposures across five seconds, with a visible pixel from an observer within 5 m at each exposure. The referee checks continuous distance coverage between samples. Handover can preserve continuity. Visibility between exposures is unmeasured.
 
-The ground detector uses simulated metric depth, camera calibration and a [2,560-example shape bank](config/roof7.npz). A 3D fit produces a shortlist. Agents receive the [class guide](config/atlas.jpg), measured proposals and current images when a candidate is present. Frame-local keys and class codes serve different purposes. A report ledger aggregates local observations. It cannot issue commands to a pilot. Instance masks and reference layouts reside on the renderer and evaluation side. They are excluded from online pilot inputs. Keep depth and camera calibration available when replacing the input source.
+The ground detector uses simulated metric depth, camera calibration and a [2,560-example shape bank](config/roof7.npz). A 3D fit produces a shortlist. A ground model request contains a 384 by 384 JPEG. When it has candidates, the request also includes labeled crops, the [class guide](config/atlas.jpg), the measured dimensions, motion flags and candidate class codes. A pilot's local track key can span frames. The key is independent of the vehicle class and team track ID. The controller can use the preceding exposure's peer reports to choose a handoff. The team report ledger cannot issue commands to a pilot. Instance masks and reference layouts stay on the rendering and evaluation side. Keep depth and camera calibration available when replacing the input source.
 
 ## Prepare local Tokyo assets
 
@@ -62,7 +62,7 @@ python build_surveys.py both
 
 Use `python build_surveys.py air` or `python build_surveys.py ground` to generate just one raster. Use `--output` to choose the parent directory and set `FLEET_TERRAIN` or `FLEET_SURVEY` to the new file path if needed. The air builder combines the highest visible surface with terrain elevations. The ground builder assigns code 7 to road and road-paint layers and code 0 to other surfaces. This mask controls where vehicles can park.
 
-Keep the generated rasters with their source tile versions. Preserve the upstream map, imagery and database notices when redistributing derivatives.
+Keep the generated rasters with their source tile versions. The archived ground layouts used a separate semantic road survey. Rebuilding that layer from the mesh may change parking locations and routes even with the same seed. Preserve the upstream map, imagery and database notices when redistributing derivatives.
 
 ## Run and audit
 
@@ -75,9 +75,24 @@ python run.py moving Mixed01 --seconds 12
 python run.py tracking Follow01 --seconds 12
 ```
 
-Allow enough disk space for camera recordings. The air default is 540 seconds and the ground default is 24 seconds. Start with a short run. The air camera archive includes all 128 views per exposure.
+Allow enough disk space for camera recordings. The air default is 540 seconds and the ground default is 24 seconds. Start with a short run. The air archive stores a 128 by 128 JPEG preview of each of the 128 camera views per exposure. The model receives the front and downward JPEGs from its own aircraft and an optional crop. The detector uses full 448 by 448 RGB and depth. The referee reads visibility masks and sends retirement notices after confirmation.
 
 Use `--seed` to set the layout. On the ground, `--n` accepts square team counts up to 64, `--count` accepts 1 through 120 vehicles and `--moving` selects up to 24 eligible vehicles in mixed modes. Some combinations exceed the available small vehicle variants or street capacity. The placement code rejects those cases. Use `--filter 13 14` to prioritize box and refrigerated trucks. Other vehicles remain in the scene. See [class codes](config/catalog.json), [air settings](config/air.json) and [ground settings](config/ground.json).
+
+## Load a recorded scenario
+
+The [air settings in the project root](../../configs/air.json) summarize the featured flight. The runtime reads [the local air settings](config/air.json). The two use the same seed, duration and motion limits. Model calls require explicit opt-in. Ground runs use [local defaults](config/ground.json) unless you choose a preset from [the six recorded configurations](../../configs/ground.json).
+
+```sh
+python run.py static Parked02 --preset StaticStable
+python run.py static Gallery02 --preset AtlasExtraStatic
+python run.py static Filter02 --preset TaskCodes
+python run.py moving Mixed02 --preset MixedV3
+python run.py tracking East02 --preset TurnEast
+python run.py tracking West02 --preset TurnWest
+```
+
+Presets load the recorded task parameters, filter and controller flags. For example, `MixedV3` allows peer following, while the default `moving` example disables it. `TurnEast` and `TurnWest` use the turn-aware reporting ledger. Command-line parameters such as `--seconds` and `--seed` override the preset. These commands start new runs. The English prompts, available assets and asynchronous model response times can change the resulting trajectories and reports.
 
 ## Optional Qwen calls
 
@@ -91,7 +106,7 @@ After a run finishes, pass its name to the auditor. For example, use the followi
 python run.py audit Air01
 ```
 
-The auditor reads the run under `FLEET_RUNS`. A successful audit prints `Audit passed for Air01`.
+The auditor reads a completed local run under `FLEET_RUNS` without rewriting results. Keep the same flight code, class guide and shape bank for ground audits. Keep the original `FLEET_TERRAIN` raster for air audits. The website replay extracts do not include the raw evidence needed for this command. A successful audit prints `Audit passed for Air01`.
 
 Air recordings include actions, wire packets, delivery records, tool use, requests, camera evidence and referee outcomes. Ground recordings include frame metadata, image hashes, reports and action histories. Per-frame private evaluation data stays in the local run directory. Keep these directories separate from public examples.
 

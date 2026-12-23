@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=4"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=6"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
 <nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide"><h1 id="multi-uav-agent">Multi-UAV-Agent</h1>
@@ -10,13 +10,13 @@
 <p>Use Python 3.10 or later. Download and extract the <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source package</a> for the offline examples. Run the following commands from the folder that contains <code>agent/</code>. The first example only uses the Python standard library.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --out runs/first
 </code></pre>
-<p>Open <code>runs/first/suite.json</code> for the task summary. To follow a single aircraft, read <code>runs/first/collection_delivery/events.jsonl</code> one line at a time. The <code>state</code> field contains its observation, <code>choices</code> gives its selected tool and <code>execution</code> records the action. Use a new or empty output directory for each run.</p>
+<p>Open <code>runs/first/suite.json</code> for the task summary. To follow a single aircraft, read <code>runs/first/collection_delivery/events.jsonl</code> one line at a time. Each record groups observations by aircraft ID in <code>state</code>. Look up the same ID in <code>choices</code> for the selected tool and check <code>execution</code> for the resulting action. The last record contains the terminal observation. Use a new or empty output directory for each run.</p>
 <h2 id="render-a-frame">Render a frame</h2>
 <p>Install the optional image dependencies and render round 5 of the task above.</p>
 <pre><code class="language-sh">python -m pip install -r agent/yard/requirements-render.txt
-python agent/yard/render.py runs/first/collection_delivery/events.jsonl --round 5 --agent 0 --side 1024 --out runs/cargo
+python agent/yard/render.py runs/first/collection_delivery/events.jsonl --round 5 --agent 0 --side 1024 --labels --out runs/cargo
 </code></pre>
-<p>Open <code>runs/cargo/005-oblique.png</code> for the scene or <code>005-U00-front.png</code> for the forward view. The local renderer uses a simplified yard. Add <code>--operations</code> for pickup and delivery illustrations.</p>
+<p>Open <code>runs/cargo/005-oblique.png</code> for the scene or <code>005-U00-front.png</code> for the forward view. The local renderer uses a simplified yard. <code>--labels</code> marks the aircraft on the overview. Add <code>--operations</code> for pickup and delivery illustrations.</p>
 <h2 id="select-a-task">Select a task</h2>
 <table>
 <thead>
@@ -55,7 +55,7 @@ python agent/flight/run.py check
 python agent/flight/run.py demo air --details
 python agent/flight/run.py demo tracking --details
 </code></pre>
-<p>The CPU examples print JSON using synthetic observations. Replace <code>air</code> with <code>static</code>, <code>moving</code> or <code>tracking</code> to change tasks. For 3D simulation, follow the <a href="agent/flight/README.md">flight setup guide</a> to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory.</p>
+<p>The CPU examples print JSON using synthetic observations. Replace <code>air</code> with <code>static</code>, <code>moving</code> or <code>tracking</code> to change tasks. For 3D simulation, follow the <a href="agent/flight/README.md">flight setup guide</a> to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory. To reuse a recorded layout and controller settings, choose one of the six <a href="configs/ground.json">ground presets</a> with <code>--preset</code>. See the <a href="agent/flight/README.md">run commands</a> for each task.</p>
 <h2 id="how-an-aircraft-makes-a-decision">How an aircraft makes a decision</h2>
 <p><img alt="Onboard perception, memory, planning, execution and communication" src="assets/architecture/agent.svg" /></p>
 <p>The air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.</p>
@@ -82,7 +82,7 @@ python agent/flight/run.py demo tracking --details
 <tbody>
 <tr>
 <td>Air search</td>
-<td>Visible within 5 m for five continuous seconds</td>
+<td>Within 5 m for 5 s and visible at all 21 samples</td>
 <td>24 of 48 aircraft</td>
 </tr>
 <tr>
@@ -118,7 +118,7 @@ python agent/flight/run.py demo tracking --details
 <h3 id="navigate-a-recording">Navigate a recording</h3>
 <ul>
 <li>Drag the time slider or step one sample at a time with the arrow buttons. The clock shows simulation time.</li>
-<li>In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter.</li>
+<li>In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter. A target qualifies after 5 s of continuous distance coverage within 5 m and positive visibility checks at all 21 exposures. Observers can hand off coverage. The aircraft retires and starts braking on the next 0.25 s boundary. The inspector shows <strong>Stopped</strong> at the first sample after the recorded stop time, or at that time if it falls on a sample. Visibility between exposures is unknown.</li>
 <li>In ground search, switch on <strong>Evaluation layer</strong> to see reference positions on the map. The controller receives local observations. Reference identities and masks stay with the evaluator.</li>
 <li>In team tasks, switch between the overhead and oblique views. Open <strong>Cargo close-ups</strong> during pickup and delivery to inspect the transfer.</li>
 <li>Select <strong>View JSON</strong> to inspect identifiers and structured fields. <strong>English agent I/O</strong> opens a separate offline example for the selected task.</li>
@@ -198,7 +198,7 @@ python agent/flight/run.py demo tracking --details
 </table>
 <p>The air video uses illustrative facades, an external camera and enlarged aircraft in some shots. Its clock shows simulation time. District B uses a different run and has no matching map in the viewer. The ground video uses evaluation overlays to identify the same vehicle across camera views. The vehicle outline and route are for inspection only. The team video illustrates winch motion and interpolates between recorded rounds.</p>
 <h3 id="follow-a-decision">Follow a decision</h3>
-<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#trace">five-module trace</a>. The numbered events use simulation time. <strong>Play events</strong> slows the sequence for reading. Select a number for the input, output and source reference. <strong>Map</strong> jumps to the corresponding sample. <strong>Timing, packets and source records</strong> shows cycle durations, the active request, delivery times and original image hashes.</p>
+<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#trace">five-module trace</a>. The numbered events use simulation time. <strong>Play events</strong> slows the sequence for reading. Select a number for the input, output and source reference. <strong>Map</strong> jumps to the aircraft that performed the selected step. For a query and its reply, follow the sender and the receiving inbox separately. <strong>Timing, packets and source records</strong> shows cycle durations, the active request, delivery times and original image hashes.</p>
 <ul>
 <li><strong>U58 alert to U36</strong> follows a sparse detection through local track L036, a cover route, a query and a reply. The model receives a summary of local tracks. The packet number remains available to the controller for auditing.</li>
 <li><strong>U63 alert to U34</strong> shows a different interval between receiving a peer observation and adopting a plan.</li>
@@ -206,8 +206,10 @@ python agent/flight/run.py demo tracking --details
 </ul>
 <p>Each <strong>Qwen request</strong> shows the original request images and an English summary of the archived prompt. Other camera views are reconstructions from the logged poses. The <a href="https://thisislt.github.io/Multi-UAV-Agent/#skills">prompt library</a> uses current English examples. Communication, track updates and command checks are controller operations. A received message alone does not establish that a later action depended on it.</p>
 <h3 id="read-a-sample">Read a sample</h3>
-<p>The <strong>Agent inspector</strong> follows the selected aircraft. Air messages include a packet number, sender and availability time. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.</p>
-<p>The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.</p>
+<p>The <strong>Agent inspector</strong> follows the selected aircraft. Air messages include the sender, packet ID, scheduled arrival and recorded inbox read time. The inspector shows the last 2.5 s. The JSON lists the intended recipients (<code>S</code> or <code>E</code> denotes the sender's teammates), the delivery count and any recipients excluded at read time. A pending message has no read time yet. The map displays headings in the range 0–359 degrees. JSON retains the recorded yaw. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.</p>
+<p>The tool event field <code>observed</code> counts active local tracks, which can include earlier peer reports. The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.</p>
+<h3 id="other-records">Other records</h3>
+<p>The <a href="data/decisions.csv">decision comparison</a> and <a href="data/dispatch.json">dispatch summary</a> come from separate historical task runs. The comparison pairs selected model changes with the local default. <code>d6</code> measures the difference in return at the six-round horizon and <code>dend</code> at the episode end. These selected changes cannot be used to estimate the overall success rate. In the dispatch summary, <code>correct</code> counts individual first pickups and <code>both</code> counts episodes where both collectors followed the requested order.</p>
 <h2 id="yard">Nine tasks in the flight yard</h2>
 <p>Choose a task ID from the sections below. From the repository root, run the following example with Python 3.10 or newer. Use a new or empty output directory each time.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task coverage --out runs/coverage
@@ -216,6 +218,7 @@ python agent/flight/run.py demo tracking --details
 <p>The <a href="agent/yard/README.md">yard controller</a> uses a 140 by 140 m arena and 0.5 s rounds. The usual limit is 24 rounds. Moving agents travel at up to 7 m/s, except for the faster evader in pursuit and evasion. The <a href="agent/yard/scenario3.py">scenario</a> scores horizontal positions. Fixed height lanes separate the rendered aircraft.</p>
 <h3 id="read-an-agent-decision">Read an agent decision</h3>
 <p>Open <code>runs/coverage/coverage/events.jsonl</code> and select a round. In <code>state</code>, find the agent's visible entities and inbox. In <code>choices</code>, check the selected tool and any action constraints. In <code>execution</code>, compare the intended destination with the position after movement and follow packet IDs to their recipients.</p>
+<p>Each row starts at a simulation boundary. Row 0 contains the starting positions and the first decisions. Its <code>step</code> records movement to row 1, where the same events appear in <code>world.last_events</code>. The terminal row has no action. When rendering a handover, select the boundary after the action. Add <code>--labels</code> to the <a href="agent/yard/README.md#render-a-recorded-round">render command</a> to identify aircraft on the map and in the oblique view.</p>
 <p>Ordinary sensing reaches 45 m. Radio reaches 55 m and delivers packets the following round. The controller checks legal actions every half second. In online <code>plan</code> mode, a choice can remain active for up to three seconds. The English planner receives text. The evaluator's <code>world</code> field can include private goals and positions outside the agent's view. Use that field to interpret the map and oblique images.</p>
 <h3 id="coverage">Coverage</h3>
 <p><code>--task coverage</code></p>
@@ -228,7 +231,7 @@ python agent/flight/run.py demo tracking --details
 <p>Only the stationary speaker initially knows which of three landmarks is the goal. The listener waits for the signal and then follows it. Each round costs <code>(listener distance in meters / 70)^2</code>. Success requires three consecutive rounds within 3 m.</p>
 <h3 id="private-communication">Private communication</h3>
 <p><code>--task private_communication</code></p>
-<p>A stationary sender and receiver share a game key. Only the sender initially knows the four-way symbol. The receiver decodes a delivered token. A fixed observer always guesses zero. After three rounds, success requires a correct reconstruction and an incorrect observer guess.</p>
+<p>A stationary sender and receiver share a game key. Only the sender initially knows the four-way symbol. The receiver and observer receive the same token. The receiver can decode it. The fixed observer always guesses zero. After three rounds, success requires a correct reconstruction and an incorrect observer guess. At the default seed the symbol is zero, so the observer guesses correctly even when the receiver reconstructs the symbol. Inspect <code>result.final.reconstructed</code> and <code>result.final.constant_wrong</code> separately.</p>
 <h3 id="circular-formation">Circular formation</h3>
 <p><code>--task circular_formation</code></p>
 <p>Five agents each receive a private slot on a public circle of radius 22 m. The controller approaches the assigned slot. Reward measures how closely the team fits an ideal circular arrangement. Success checks each owner's distance to its own slot, at most 3 m for three consecutive rounds.</p>
@@ -240,11 +243,12 @@ python agent/flight/run.py demo tracking --details
 <p>A leader with 100 m sensing can see into forest cover. Two pursuers help it contact two fixed-policy foragers near food and shelter. A leader report consumes a movement round. Each contact below 8.4 m earns five points, with a small distance penalty.</p>
 <h3 id="collection-and-delivery">Collection and delivery</h3>
 <p><code>--task collection_delivery</code></p>
-<p>Two collectors carry one package each. Red and blue receivers can approach compatible carriers. Pickup and handover require an explicit skill within 3 m. All four packages must reach the correct receivers. Contact rewards and penalties for close collectors also affect return.</p>
+<p>Two collectors can each carry one package. Red and blue receivers may approach compatible carriers. Pickup and handover require an explicit collector action and a distance of at most 3 m after movement. If both collectors claim the same package, the nearer collector wins. Exact ties go to the lower agent ID. Delivered packages remain on the receiver's manifest.</p>
+<p>Success requires four deliveries to the correct receivers. The reward counts proximity after transfers, so a contact can score without a delivery. The collector separation penalty applies below 7 m. Use <code>world.items</code> for package ownership and <code>result.final.delivered</code> for the delivery count.</p>
 <p>Use the <a href="agent/yard/configs/dispatch.json">dispatch configuration</a> with <code>--brief-id 0</code> through <code>--brief-id 7</code> to specify a first-pickup instruction. Check <code>dispatch_score.respected</code> for adherence to that instruction and <code>result.success</code> for completion of all four deliveries.</p>
 <h3 id="goal-concealment">Goal concealment</h3>
 <p><code>--task goal_concealment</code></p>
-<p>Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent infers a goal from visible motion. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.</p>
+<p>Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent chooses the landmark nearest to any visible informed agent and patrols if neither is visible. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.</p>
 <h2 id="models">Models and token usage</h2>
 <p>The replay viewer and offline examples make no model calls. To run online, set <code>QWEN_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> in your local environment and enable <code>--qwen</code>. To use the model identifier in the recordings, set <code>QWEN_MODEL</code> to <code>qwen3.7-flash</code>.</p>
 <h3 id="current-controllers">Current controllers</h3>
@@ -474,6 +478,17 @@ python agent/flight/run.py demo tracking --details
 <pre><code class="language-sh">python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests
 python agent/flight/run.py check
 </code></pre>
+<h3 id="check-a-full-checkout">Check a full checkout</h3>
+<p>Use <code>python tools/verify.py</code> to verify the file hashes, links, replay samples, packet receipts and model usage tables. It uses the standard library. Run <code>node scenes/check.mjs</code> for the gallery records. For the optional rendering tests, install <code>agent/yard/requirements-render.txt</code> and run <code>python -m unittest agent.yard.test_render</code>.</p>
+<p>To regenerate the examples and guide, install <code>requirements.txt</code> and Python Markdown. Run the following commands only in a full checkout. The packaging tool reads tracked files from the working tree. Stage new project files first. It replaces the generated guide, source preview, source ZIP and checksum list.</p>
+<pre><code class="language-sh">python -m pip install &quot;Markdown&gt;=3.5,&lt;4&quot;
+python tools/build_examples.py
+python tools/package.py
+python tools/verify.py
+</code></pre>
+<p>The compact ZIP supports the offline examples. The HTML template in <code>docs/</code> is a reference for the full site. Large recordings and model meshes are separate.</p>
+<h3 id="working-with-archived-logs">Working with archived logs</h3>
+<p>The optional exporters require the original simulator archive, which is separate from the public files. <code>tools/build_traces.py</code> reads the flight, receipt, task and evaluation logs and requires the adjacent Tokyo height cache. <code>tools/build_media.py</code> creates small diagnostic contact sheets. Both require <code>--out</code> pointing to a new or empty directory under <code>runs/</code> or outside the project. Keep the output separate from the original archive. These tools do not generate the HD video reconstructions.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
 <table>
 <thead>

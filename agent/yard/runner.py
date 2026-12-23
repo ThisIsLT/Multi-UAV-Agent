@@ -1,5 +1,6 @@
 """Plan from scoped observations and capture each simulation boundary."""
 from collections import Counter
+from copy import deepcopy
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from hashlib import sha256
@@ -32,8 +33,18 @@ def _request(pilot, observation):
 
 def _infer(model, req, start):
     req["issued_wall"] = monotonic() - start
-    reply = model(req["prompt"], req["options"])
-    req["returned_wall"] = monotonic() - start
+    try:
+        # Providers receive a copy. Their code cannot rewrite the legal menu or the trace.
+        reply = model(req["prompt"], deepcopy(req["options"]))
+    except TimeoutError:
+        reply = {"status": "timeout"}
+    except Exception:
+        # Keep a failed provider isolated from the other actors and discard diagnostics.
+        reply = {"status": "provider_error"}
+    finally:
+        req["returned_wall"] = monotonic() - start
+    if not isinstance(reply, dict):
+        reply = {"status": "provider_error"}
     # Injected providers share the same recording boundary as the Qwen adapter.
     # Copy only validated fields. Raw response bodies never enter the trace.
     status = reply.get("status")
@@ -54,7 +65,7 @@ def _infer(model, req, start):
         req["usage"] = {
             k: usage[k]
             for k in ("prompt_tokens", "completion_tokens", "total_tokens")
-            if type(usage.get(k)) is int
+            if type(usage.get(k)) is int and usage[k] >= 0
         }
 
 
@@ -64,13 +75,13 @@ def _run_round(sim, actors, state, model, pool, start, requests):
     if sim.round % 6 == 0:
         batch = {i: _request(pilot, state[i]) for i, pilot in actors.items()}
         requests.extend(batch.values())
-        if model:
+        if model is not None:
             futures = [pool.submit(_infer, model, req, start) for req in batch.values()]
             for future in futures:
                 future.result()
     commands, choices = {}, {}
     for i, pilot in actors.items():
-        reply = batch.get(i) if model else None
+        reply = batch.get(i) if model is not None else None
         if reply is not None:
             reply["considered_wall"] = monotonic() - start
         choice = pilot.act(state[i], reply, state[i]["time"])
@@ -127,12 +138,16 @@ def run_episode(
     """Create one fresh episode directory. A model callable is optional and injectable."""
     if mode not in ("tools", "local", "firstword", "plan", "step"):
         raise ValueError("Unknown policy mode.")
-    if (mode in ("plan", "step")) != bool(model):
+    if (mode in ("plan", "step")) != (model is not None) or (
+        model is not None and not callable(model)
+    ):
         raise ValueError("Supply a model only for plan or step mode.")
+    if type(seed) is not int or type(reports) is not bool or type(paced) is not bool:
+        raise ValueError("Use an integer seed and booleans for reports and paced.")
     if brief_id is not None and (
         task != "collection_delivery"
         or mode not in ("plan", "tools", "firstword")
-        or brief_id not in range(len(BRIEFS))
+        or type(brief_id) is not int or brief_id not in range(len(BRIEFS))
     ):
         raise ValueError(
             "Use dispatch 0 to 7 on collection_delivery with plan, tools or firstword."
@@ -143,14 +158,14 @@ def run_episode(
     sim = Scenario(task, seed, reports=reports)
     path = Path(path)
     path.mkdir(parents=True, exist_ok=False)
-    actors = {i: Executive(mode, brief) for i in sim.controlled}
+    actors = {i: Executive(mode, brief, reports=reports) for i in sim.controlled}
     requests = []
     ledger = Counter()
     sent = set()
     observed = set()
     first_pickups = {}
     events_path = path / "events.jsonl"
-    workers = ThreadPoolExecutor(max_workers=len(actors)) if model else nullcontext()
+    workers = ThreadPoolExecutor(max_workers=len(actors)) if model is not None else nullcontext()
     start = monotonic()
     with events_path.open("x", encoding="utf-8", newline="\n") as stream, workers as pool:
         while True:
@@ -199,6 +214,10 @@ def run_episode(
         mode=mode,
         brief_id=brief_id,
         brief=brief,
+        reports=reports,
+        paced=paced,
+        request_mode="step" if mode == "step" else "plan",
+        preview_only=model is None,
         dispatch_score=_dispatch_score(brief_id, first_pickups),
         roles=sim.roles,
         controlled=sim.controlled,
@@ -212,4 +231,5 @@ def run_episode(
         model=getattr(model, "model", None),
         result=sim.report(),
         events_sha256=sha256(events_path.read_bytes()).hexdigest(),
+        requests_sha256=sha256((path / "requests.jsonl").read_bytes()).hexdigest(),
     )

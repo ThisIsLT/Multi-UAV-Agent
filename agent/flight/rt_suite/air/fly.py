@@ -27,8 +27,9 @@ def stats(data):
 def config(args):
     cfg=json.loads((BASE/'air.json').read_bytes())
     cfg['terrain_sha256']=sha(MAP.read_bytes())
-    from provider import model_name
-    cfg['model']=model_name()
+    if args.qwen:
+        from provider import model_name
+        cfg['model']=model_name()
     assert (CACHE/'geometry.json').is_file(),'Needs existing GPU mesh cache'
     cfg.update(duration=args.duration,side=args.side,seed=args.seed,spacing=args.spacing,
         runtime='rt_air_v1',paced=args.paced,api_enabled=args.qwen,

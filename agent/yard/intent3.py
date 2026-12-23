@@ -22,7 +22,7 @@ BRIEFS = [
 NOTES = {
     "coverage": "Every landmark needs an occupant. Separation below 21 m costs points. Consider the assignment that reduces the longest route for visible teammates. ",
     "pursuit_evasion": "Two pursuers must arrive at the same time. Refresh stale information and prefer direct sightings over reports. ",
-    "guided_navigation": "The speaker sends the goal. The listener should use the most recent signal. Patrol only before receiving guidance. ",
+    "guided_navigation": "The speaker sends the goal. The listener waits for the first signal, then follows the most recent assignment. ",
     "private_communication": "The sender transmits and the receiver acts after receiving the symbol. A fixed observer also affects the result. ",
     "line_formation": "Hold your own slot for three rounds at a distance strictly below 3 m. ",
     "circular_formation": "Remain in your own assigned slot for three consecutive rounds. ",
@@ -327,9 +327,10 @@ def stage(o, history):
 class Executive:
     """Only this role's observations and received messages are passed in."""
 
-    def __init__(self, mode, brief=""):
+    def __init__(self, mode, brief="", *, reports=True):
         self.mode = mode
         self.brief = brief
+        self.reports = reports
         self.h = []
         self.lease = None
         self.used = set()
@@ -344,7 +345,14 @@ class Executive:
             round=o["round"],
             phase=list(stage(o, self.h)),
         )
-        return prompt(o, self.h, self.brief, self.mode, a), options, context
+        message = prompt(o, self.h, self.brief, self.mode, a)
+        if not self.reports:
+            message = (
+                "Optional intent and target reports are disabled. A signal_target action "
+                "uses a round without sending a report. Required goal and symbol signals "
+                "remain available. "
+            ) + message
+        return message, options, context
 
     def act(self, o, q, t):
         raw = old_action(o, None, t, True, False)["selected"]

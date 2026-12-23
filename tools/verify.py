@@ -71,11 +71,17 @@ def main():
     total=0
     ranges='['+chr(0x3400)+'-'+chr(0x9fff)+chr(0xf900)+'-'+chr(0xfaff)+']'
     pattern=re.compile(ranges+r'|\\u(?:[4-9][a-f0-9]{3}|3[4-9a-f][a-f0-9]{2})|(?<![a-z0-9_])[a-z]:[\\/]+(?:users|desktop|projects|work|temp|data|program|codex)|sk-[a-z0-9]{20,}|gh[pousr]_[a-z0-9]{26,}|-----BEGIN [A-Z ]*PRIVATE KEY-----',re.I)
-    for file in BASE.rglob('*'):
-        if not file.is_file():continue
-        name=file.relative_to(BASE).as_posix()
-        if name=='manifest.sha256' or set(file.relative_to(BASE).parts).intersection({'.git','runs','.venv','__pycache__','node_modules'}):continue
-        require(name in expected,'Unexpected file in publication tree '+name)
+    if (BASE/'.git').exists():
+        import subprocess
+        listing=subprocess.check_output(['git','ls-files','-z'],cwd=BASE)
+        tracked=set(listing.decode('utf8').split('\0'))-{'','manifest.sha256'}
+        require(tracked==set(expected),'Manifest does not match the tracked files')
+    else:
+        for file in BASE.rglob('*'):
+            if not file.is_file():continue
+            name=file.relative_to(BASE).as_posix()
+            if name=='manifest.sha256' or set(file.relative_to(BASE).parts).intersection({'.git','runs','.venv','__pycache__','node_modules'}):continue
+            require(name in expected,'Unexpected file in publication tree '+name)
     for rel,h in expected.items():
         p=BASE/rel
         require(p.is_file() and not p.is_symlink() and digest(p)==h,'Missing or changed file '+rel)
@@ -142,6 +148,29 @@ def main():
         require((BASE/key).read_text(encoding='utf8')==text,'Stale preview '+key)
     samples=Counter()
     actions=messages=0
+    delivery_counts=Counter()
+    seen=set()
+    recent={}
+    def check_packet(packet,frame):
+        seq,src,kind,arrives,targets,details,read_at,*rest=packet
+        require(seq not in seen and 0<=src<64,'Invalid packet sequence or sender')
+        seen.add(seq)
+        if isinstance(targets,str):
+            require(targets==('S' if src<16 else 'E'),'Packet team')
+            targets=[i for i in range(64) if i!=src and (i<16)==(src<16)]
+        require(len(set(targets))==len(targets) and src not in targets,'Packet recipients')
+        require(all(0<=i<64 and (i<16)==(src<16) for i in targets),'Cross-team transmission')
+        if read_at is None:
+            require(arrives>(runs['air']['frames']-1)/4 and not rest,'Missing receipt')
+            return
+        require(frame/4<=arrives<=read_at<arrives+.25,'Receipt timing')
+        excluded=rest[0] if rest else []
+        require(len(rest)<=1 and set(excluded).issubset(targets),'Exclusions')
+        retired=runs['air']['summary']['found']
+        require(sorted(excluded)==sorted(i for i in targets if retired[i] is not None and retired[i]<=read_at),'Retired recipient')
+        delivery_counts[kind]+=len(targets)-len(excluded)
+        if kind!='state':
+            recent[seq]=(src,frame/4+runs['air']['config']['packet_issue_offset'],read_at,set(targets)-set(excluded))
     for name,run in runs.items():
         group=run['group']
         step=run['chunk']
@@ -160,11 +189,19 @@ def main():
                 if group=='air':
                     actions+=len(row['a'])
                     messages+=len(row['w'])
+                    for packet in row['w']:
+                        check_packet(packet,j)
                 samples[group]+=1
     require(samples==Counter(air=2160,ground=1088,yard=135),str(samples))
     air=runs['air']
     require(actions==air['summary']['actions'] and messages==sum(air['summary']['sent'].values()),'Air totals')
+    require(delivery_counts==air['summary']['deliveries'],'Read counts by message type')
+    print('Reconciled',len(seen),'transmissions and',sum(delivery_counts.values()),'individual deliveries.')
     require(len(air['found'])==24 and all(r['t']-r['start']==5 for r in air['found']),'Windows')
+    for event in air['found']:
+        i=event['i']
+        require(event['t']+.25==event['effective']==air['summary']['found'][i]
+                and event['effective']<=air['summary']['stopped'][i],'Retirement and stop times')
     lift=runs['collection_delivery']['lift']
     require(len(lift)==8 and all(e['frames']==11 for e in lift),'Cargo events')
     for i in range(8):
@@ -212,6 +249,22 @@ def main():
     for case in show['cases']:
         require(case['request']<case['adopted']<case['effective'],'Request timing')
         require(case['decision']['tool']==case['action']['tool'],'Tool mapping')
+        for event in case['events']:
+            require(event['actor'] in (case['sender'],case['receiver']),'Unexpected event actor')
+            if event['module']=='Communication':
+                # A reply can also cite a query read on an earlier cycle.
+                times=[]
+                for seq in re.findall(r'#(\d+)',event['input']+' '+event['output']):
+                    src,issued,read_at,dest=recent[int(seq)]
+                    actor=int(event['actor'][1:])
+                    require(src==actor or actor in dest,'Wrong participant for #'+seq)
+                    times.append(issued if src==actor else read_at)
+                if times:
+                    require(max(times)==event['t'],'Incorrect communication time')
+        for packet in case['radio']:
+            src,issued,read_at,dest=recent[packet['seq']]
+            require(packet['sender']==f'U{src:02}' and issued==packet['issued']
+                    and read_at==packet['consumed'] and len(dest)==packet['deliveryCount'],'Trace receipt')
         for img in case['images']:
             require(expected.get('assets/inputs/'+Path(img['path']).name)==img['sha256'],'Request JPEG mismatch')
         ids=[case['sourceFrame'],case['tool']['frame']]
@@ -233,12 +286,15 @@ def main():
     print('Checked',dict(samples),'samples,',actions,'air actions,',messages,'air transmissions and',len(models),'GLBs')
     with zipfile.ZipFile(BASE/'downloads/multi-uav-agent-code.zip') as z:
         require(z.testzip() is None,'Invalid code ZIP')
+        require(len(z.namelist())==len(set(z.namelist())),'Duplicate ZIP entry')
+        names={key.removeprefix('Multi-UAV-Agent/') for key in z.namelist()}
+        require({'README.md','requirements.txt','agent/yard/run.py','agent/flight/run.py','configs/ground.json'}<=names,'Missing offline entry point')
         for path in z.namelist():
+            require(path.startswith('Multi-UAV-Agent/'),'Invalid archive root')
             key=path.removeprefix('Multi-UAV-Agent/')
             if key=='docs/site-template.html.txt':key='index.html'
             require(key in expected and key!='downloads/multi-uav-agent-code.zip',path)
-            if key!='README.md':require(sha256(z.read(path)).hexdigest()==expected[key],path)
-            else:require(not pattern.search(z.read(path).decode('utf8')),path)
+            require(sha256(z.read(path)).hexdigest()==expected[key],path)
         print('Verified',len(z.namelist()),'code package files.')
     print('Publication checks passed.')
 

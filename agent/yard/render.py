@@ -3,14 +3,86 @@ import argparse
 import json
 from pathlib import Path
 import sys
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+try:
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    if __package__:
+        from . import geometry as g
+    else:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from yard import geometry as g
+except ModuleNotFoundError as exc:
+    if __name__ != "__main__" or exc.name not in ("numpy", "PIL"):
+        raise
+    raise SystemExit(
+        "The renderer needs NumPy and Pillow. From the project root run "
+        "python -m pip install -r agent/yard/requirements-render.txt"
+    ) from None
 
-if __package__:
-    from . import geometry as g
-else:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-    from yard import geometry as g
+
+def overview(world):
+    """Keep the original viewing angle and frame all aircraft and task objects."""
+    center = g.xyz(np.mean(world["positions"], axis=0), 6.5)
+    offset = np.asarray([33.0, 30.0, 41.0])
+    view = g.view(center + offset, center, 74)
+    distance = 30.0
+    width = np.tan(np.deg2rad(view["fov"] / 2)) * 0.93
+    points = [(g.xyz(a["pos"], g.lane(world["task"], a["i"])), 3.0)
+              for a in world["agents"]]
+    points.extend((g.xyz(obj["pos"]), max(3.5, obj.get("radius", 0.0)))
+                  for obj in world["objects"])
+    points.extend((g.xyz(item["origin"]), 2.0) for item in world["items"])
+    for point, radius in points:
+        delta = point - center
+        extent = max(abs(delta @ view["right"]), abs(delta @ view["up"]))
+        distance = max(distance, (extent + radius) / width - delta @ view["dir"] + radius)
+    view["pos"] = center - distance * view["dir"]
+    return view
+
+
+def label_aircraft(image, world, view):
+    """Mark aircraft only in the two evaluator views. Keep the local captures untouched."""
+    size = image.width
+    draw = ImageDraw.Draw(image)
+    font = None
+    for face in ("DejaVuSans-Bold.ttf", "arialbd.ttf", "LiberationSans-Bold.ttf"):
+        try:
+            font = ImageFont.truetype(face, max(10, round(size / 52)))
+            break
+        except OSError:
+            pass
+    font = font or ImageFont.load_default()
+    focal = 0.5 * size / np.tan(np.deg2rad(view["fov"] * 0.5))
+    centers = []
+    for a in world["agents"]:
+        d = g.xyz(a["pos"], g.lane(world["task"], a["i"])) - view["pos"]
+        scale = focal / (d @ view["dir"])
+        centers.append((size / 2 + scale * (d @ view["right"]),
+                        size / 2 - scale * (d @ view["up"]), 2 * scale))
+    labels = []
+    for a, (x, y, radius) in zip(world["agents"], centers):
+        text = f"U{a['i']:02d}"
+        l, t, r, b = draw.textbbox((0, 0), text, font=font)
+        w, h = r - l + 8, b - t + 6
+        places = []
+        for ring in (1, 2, 3):
+            for i, (dx, dy) in enumerate(((1,-1), (-1,-1), (1,1), (-1,1), (1,0), (-1,0))):
+                u = round(min(size - w - 2, max(2, x + dx * (radius + ring * w * 0.65) - w / 2)))
+                v = round(min(size - h - 2, max(2, y + dy * (radius + ring * h) - h / 2)))
+                overlaps = sum(u-2 < X+W and u+w+2 > X and v-2 < Y+H and v+h+2 > Y
+                               for X, Y, W, H, *_ in labels)
+                covers = sum(u-R < X < u+w+R and v-R < Y < v+h+R for X, Y, R in centers)
+                places.append((overlaps * 1000 + covers * 250 + ring * 10 + i, u, v))
+        _, u, v = min(places)
+        labels.append((u, v, w, h, text, u + 4 - l, v + 3 - t))
+        d = np.asarray([u + w / 2 - x, v + h / 2 - y])
+        start = np.asarray([x, y]) + d * min(1, radius / max(1, np.linalg.norm(d)))
+        line = [*start, u + w / 2, v + h / 2]
+        draw.line(line, fill="white", width=3)
+        draw.line(line, fill="#183951", width=1)
+    for u, v, w, h, text, tx, ty in labels:
+        draw.rounded_rectangle((u, v, u + w, v + h), 3, fill="#183951", outline="white")
+        draw.text((tx, ty), text, fill="white", font=font)
 
 
 def shadow_map(points):
@@ -124,24 +196,33 @@ class Yard:
         views = [dict(pos=eye, dir=f, right=x, up=y, fov=g.FOV) for f, x, y in g.DIRECTIONS]
         return dict(zip(g.NAMES, self.draw(mesh, views)))
 
-    def survey(self, world):
+    def survey(self, world, labels=False):
         """Separate global map and oblique views for the reviewer."""
         pads = [dict(pos=z["origin"], color=z["color"]) for z in world["items"]]
         mesh = g.geometry(
             world["task"], world["objects"], world["agents"], world["time"], pads=pads
         )
-        center = g.xyz(np.mean(world["positions"], axis=0), 6.5)
         views = [
             g.view(g.xyz([0, 0], 105), g.xyz([0, 0]), 82, (0.0, 0.0, -1.0)),
-            g.view(center + [33, 30, 41], center, 74),
+            overview(world),
         ]
-        return dict(zip(("map", "oblique"), self.draw(mesh, views)))
+        frames = dict(zip(("map", "oblique"), self.draw(mesh, views)))
+        if labels:
+            for image, view in zip(frames.values(), views):
+                label_aircraft(image, world, view)
+        return frames
 
 
-def render(path, out, rounds, agents, side, operations):
+def render(path, out, rounds, agents, side, operations, labels=False):
     lens = Yard(side)
     records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    if not records or not all(isinstance(row, dict) and isinstance(row.get("state"), dict)
+                              and isinstance(row.get("world"), dict) for row in records):
+        raise ValueError("Expected a nonempty events.jsonl from agent/yard/run.py.")
     available = set(records[0]["state"])
+    for i, row in enumerate(records):
+        if row["world"].get("round") != i or set(row["state"]) != available:
+            raise ValueError("Replay rounds must be consecutive with the same actor IDs.")
     actors = sorted(available) if agents == "all" else [] if agents is None else [agents]
     if set(actors) - available:
         raise ValueError("Unknown actor. Choose one of " + ", ".join(sorted(available)))
@@ -154,7 +235,7 @@ def render(path, out, rounds, agents, side, operations):
         if rounds != "all" and i != int(rounds):
             continue
         w = row["world"]
-        for name, image in lens.survey(w).items():
+        for name, image in lens.survey(w, labels).items():
             image.save(out / f"{i:03d}-{name}.png")
         for actor in actors:
             for name, image in lens.capture(row["state"][actor]).items():
@@ -182,6 +263,7 @@ def main():
     p.add_argument("--agent", help="Add five local views for an actor number or all")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--side", type=int, default=320)
+    p.add_argument("--labels", action="store_true", help="Add aircraft IDs to map and oblique views")
     p.add_argument(
         "--operations",
         action="store_true",
@@ -191,9 +273,11 @@ def main():
     if not 96 <= args.side <= 1024:
         p.error("Use a side between 96 and 1024 pixels.")
     try:
-        render(args.events, args.out, args.round, args.agent, args.side, args.operations)
+        render(args.events, args.out, args.round, args.agent, args.side, args.operations, args.labels)
     except (ValueError, OSError) as e:
         p.error(str(e))
+    except (KeyError, IndexError, TypeError, AssertionError, StopIteration):
+        p.error("Incomplete or inconsistent yard replay. Use events.jsonl from agent/yard/run.py.")
 
 
 if __name__ == "__main__":

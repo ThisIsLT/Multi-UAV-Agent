@@ -10,7 +10,7 @@ const entry=(k,t)=>'<div class="entry"><strong>'+clean(k)+'</strong>'+t+'</div>'
 const stamp=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 const tabs=(area,attr,key)=>$(area).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===key));
 const tasks={
- air:['Search and evasion','Sixteen searchers leave one corner of a 1.5 km square. A target qualifies after five continuous seconds within 5 m of a searcher that can see it. Both teams have a 4 m/s speed limit.'],
+ air:['Search and evasion','Sixteen searchers leave one corner of a 1.5 km square. A target needs continuous coverage within 5 m for 5 s and visibility at all 21 exposures. Searchers can hand off coverage. Both teams have a 4 m/s speed limit.'],
  StaticStable:['Static vehicles','Localize and classify 120 parked vehicles. Match reports to distinct vehicles within 3 m.'],
  AtlasExtraStatic:['Extended gallery','Compare candidates with extra reference views. Classify and localize 120 parked vehicles.'],
  TaskCodes:['Class filter','Find the 30 vehicles in the requested set of 15 classes among 76 vehicles. Reports on other classes count separately.'],
@@ -24,7 +24,7 @@ const tasks={
  circular_formation:['Circle formation','Hold assigned slots on a circle of radius 22 m for three rounds.'],
  line_formation:['Line formation','Hold slots on a 56 m line with less than 3 m of error for three rounds.'],
  world_communication:['Team communication','Use a leader’s reports to keep contact with foragers. Compare cumulative reward over a fixed horizon.'],
- collection_delivery:['Pickup and delivery','Carry one package at a time. Collectors must use the appropriate skill within 3 m of an item or its matching depot. Open the close-ups to inspect the eight transfers.'],
+ collection_delivery:['Pickup and delivery','Each collector can carry one package. Use pickup or handover within 3 m of the package or the matching receiver. Open the close-ups to inspect the eight transfers.'],
  goal_concealment:['Goal concealment','Approach the true goal while limiting what the adversary can infer. Compare team reward over a fixed horizon.']
 };
 const chunks={},loads={},images=new Map();
@@ -48,7 +48,7 @@ window.receiveFrames=([name,n,data])=>{chunks[name+'-'+n]=data};
 function frames(name,n){
  const id=name+'-'+n;
  if(chunks[id])return Promise.resolve(chunks[id]);
- return script('data/'+name+'/trace-'+n+'.js').then(()=>chunks[id]);
+ return script('data/'+name+'/trace-'+n+'.js?v=6').then(()=>chunks[id]);
 }
 function get(k){return chunks[key+'-'+Math.floor(k/run.chunk)]?.[k%run.chunk]}
 function choose(name,at,user){
@@ -95,18 +95,27 @@ async function seek(k){
  const start=performance.now();
  $('tick').value=tick;$('time').textContent=stamp(tick/run.hz);
  $('status').hidden=true;
+ raw=null;$('raw').disabled=true;
+ const loading=setTimeout(()=>{
+  if(v!==version||raw)return;
+  $('logBody').textContent='Loading sample…';
+  $('survey').hidden=$('plot').hidden=true;positions=[];
+ },180);
  try{
-  const [data,bg]=await Promise.all([frames(key,n),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
+  const [data,bg]=await Promise.all([frames(key,n),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg?v=6'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
   if(v!==version)return;
-  focus=data[tick%run.chunk];map(focus,bg);inspect(focus);
+  focus=data[tick%run.chunk];map(focus,bg);inspect(focus);$('raw').disabled=false;
   if(playing){
    if(tick+1>=run.frames){pause();return}
    const nextSrc='data/'+key+'/'+(tick+1);
-   if(group==='yard')picture(nextSrc+(mode?'-map.jpg':'-oblique.jpg')).catch(()=>{});
+   if(group==='yard')picture(nextSrc+(mode?'-map.jpg':'-oblique.jpg?v=6')).catch(()=>{});
    if((tick+1)%run.chunk===0)frames(key,n+1).catch(()=>{});
    timer=setTimeout(()=>seek(tick+1),Math.max(12,1000/run.hz/Number($('speed').value)-(performance.now()-start)));
   }
- }catch(err){if(v!==version)return;pause();notice('Replay unavailable. '+err.message);console.error(err)}
+ }catch(err){if(v!==version)return;pause();$('logBody').textContent='Sample unavailable.';
+  $('survey').hidden=$('plot').hidden=true;positions=[];
+  notice('Replay unavailable. '+err.message);console.error(err)
+ }finally{clearTimeout(loading)}
 }
 function notice(s){$('status').hidden=false;$('status').textContent=s}
 function select(i){actor=i;$('actor').value=actor;seek(tick)}
@@ -182,12 +191,16 @@ $('plot').onclick=e=>{const rect=e.target.getBoundingClientRect();let min=48,id=
 function airMessages(){
  const sent=[],inbox=[];
  for(let k=Math.max(0,tick-9);k<=tick;k++)for(const r of get(k)?.w||[]){
-  const [seq,who,kind,at,to,info]=r;
-  const me=who===actor,delivered=at<=tick/4&&((to==='S'&&actor<16)||(to==='E'&&actor>=16)||(Array.isArray(to)&&to.includes(actor)));
+  const [seq,who,kind,at,to,info,readAt,excluded=[]]=r;
+  const me=who===actor,logged=readAt!=null&&readAt<=tick/4;
+  const delivered=logged&&!excluded.includes(actor)&&
+   ((to==='S'&&actor<16)||(to==='E'&&actor>=16)||(Array.isArray(to)&&to.includes(actor)));
   if(me?k/4+run.config.packet_issue_offset>tick/4:!delivered)continue;
   const count=to==='S'?15:to==='E'?47:to.length;
-  const label=me?'Sent to '+count+' · '+stamp(k/4+run.config.packet_issue_offset):vehicle(who)+' → '+vehicle(actor)+' · '+stamp(at);
-  const msg={sequence:seq,sender:who,kind,issued:k/4+run.config.packet_issue_offset,available:at,recipients:to,...info};
+  const label=me?'Sent to '+count+' · '+stamp(k/4+run.config.packet_issue_offset)+
+   (logged?' · delivered to '+(count-excluded.length):' · pending'):
+   vehicle(who)+' → '+vehicle(actor)+' · arrived '+stamp(at)+' · read '+stamp(readAt);
+  const msg={sequence:seq,sender:who,kind,issued:k/4+run.config.packet_issue_offset,scheduled_arrival:at,recipients:to,inbox_read:logged?readAt:null,...(logged?{excluded,delivery_count:count-excluded.length}:{}),...info};
   const extra=(info.query?' · query #'+info.query:'')+(info.observations?' · '+info.observations.length+' contacts':'');
   const html='<div class="packet">'+cap(kind)+' #'+seq+extra+'<small>'+label+'</small></div>';
   (me?sent:inbox).push({msg,html,sort:kind==='state'?0:1});
@@ -203,13 +216,15 @@ function inspect(d){
   const [skill,rid,tool,target,velocity,goal,seq,fov]=a;
   const [sent,received]=airMessages(),t=d.tools[actor];
   const found=run.summary.found[actor],evader=actor>=16,detected=evader&&found!=null&&found<=tick/4;
-  metrics=pair('Team',evader?'Evasion':'Search')+pair('Altitude',p[1].toFixed(1)+' m')+pair('Ground position',vec([p[0],p[2]])+' m')+pair('Heading',p[3]+'°')+pair('Qualified',run.found.filter(e=>e.effective<=tick/4).length+' of 48')+pair('Status',detected?'Found':cap(skill));
-  raw={...raw,position:p.slice(0,3),yaw:p[3],action:{skill,rid,tool,target,velocity,goal,source_sequence:seq,next_front_fov:fov},tool_event:t||null,outgoing:sent.map(x=>x.msg),inbox:received.map(x=>x.msg)};
+  const stopped=run.summary.stopped[actor],qualified=evader&&run.found.some(e=>e.i===actor&&e.t<=tick/4);
+  const status=detected?(stopped!=null&&stopped<=tick/4?'Stopped':'Braking'):qualified?'Qualified':cap(skill);
+  metrics=pair('Team',evader?'Evasion':'Search')+pair('Altitude',p[1].toFixed(1)+' m')+pair('Ground position',vec([p[0],p[2]])+' m')+pair('Heading',((p[3]%360+360)%360)+'°')+pair('Qualified',run.found.filter(e=>e.t<=tick/4).length+' of 48')+pair('Status',status);
+  raw={...raw,position:p.slice(0,3),yaw:p[3],status,action:{skill,rid,tool,target,velocity,goal,source_sequence:seq,next_front_fov:fov},tool_event:t||null,outgoing:sent.map(x=>x.msg),inbox:received.map(x=>x.msg)};
   html=entry('Execution',pair('Skill',cap(skill))+pair('Velocity',vec(velocity)+' m/s')+pair('Waypoint',vec(goal))+(rid?pair('Request',rid):'')+(seq?pair('Source packet','#'+seq):'')+pair('Tool',tool?cap(tool):'Local control')+
-  (t?'<p>'+clean(cap(t.tool))+' returned '+t.result.observed+' observations.</p>':''));
+  (t?'<p>'+clean(cap(t.tool))+' · '+t.result.observed+' active local tracks.</p>':''));
   html+=entry('Outgoing · recent',sent.slice(0,3).map(o=>o.html).join('')||'No new packets.');
   html+=entry('Inbox · available',received.slice(0,4).map(o=>o.html).join('')||'No packets available.');
-  html+='<small>Non-periodic packets appear first. The JSON includes state updates in the same window.</small>';
+  html+='<small>Last 2.5 s, with state updates listed last. Inbox reads indicate delivery, not use in a decision.</small>';
  }else if(group==='ground'){
   const [act,rid,target,aim,source]=a,b=d.b[actor],w=d.w.filter(x=>x[0]===actor),reports=d.r.filter(x=>x[0]===actor);
   metrics=pair('Position',vec(p))+pair('Next aim',vec(aim))+pair('Reports',reports.length)+pair('Frame',id+'-F'+String(tick).padStart(6,'0'));
@@ -253,7 +268,7 @@ window.receiveFiles=files=>{
  $('file').onchange=()=>{const k=$('file').value;$('source').textContent=files[k];$('source').scrollTop=0;$('save').href=k};
  $('file').onchange()
 };
-script('assets/library.js').catch(()=>$('source').textContent='Source preview unavailable. Download the code package above.');
+script('assets/library.js?v=6').catch(()=>$('source').textContent='Source preview unavailable. Download the code package above.');
 
 $('example').onclick=()=>{
  const id=group==='air'?'air':group==='yard'?key:key==='MixedV3'?'moving':key.startsWith('Turn')?'tracking':'static';
@@ -268,7 +283,7 @@ $('example').onclick=()=>{
 };
 function stopClips(){window.stopSky?.();$('movie').pause(); window.stopTrace?.()}
 $('survey').onclick=()=>{
- if(group!=='yard')return;
+ if(group!=='yard'||!raw)return;
  $('modal').classList.add('expanded');
  modal($('mapTitle').textContent+' · '+stamp(tick/run.hz),'<img id="viewFull" alt="Full simulation view" src="'+clean($('survey').src)+'"><a download href="'+clean($('survey').src)+'">Save image</a>');
 };

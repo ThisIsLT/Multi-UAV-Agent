@@ -14,7 +14,7 @@ Use Python 3.10 or later. Download and extract the [source package](https://this
 python agent/yard/run.py --task collection_delivery --out runs/first
 ```
 
-Open `runs/first/suite.json` for the task summary. To follow a single aircraft, read `runs/first/collection_delivery/events.jsonl` one line at a time. The `state` field contains its observation, `choices` gives its selected tool and `execution` records the action. Use a new or empty output directory for each run.
+Open `runs/first/suite.json` for the task summary. To follow a single aircraft, read `runs/first/collection_delivery/events.jsonl` one line at a time. Each record groups observations by aircraft ID in `state`. Look up the same ID in `choices` for the selected tool and check `execution` for the resulting action. The last record contains the terminal observation. Use a new or empty output directory for each run.
 
 ## Render a frame
 
@@ -22,10 +22,10 @@ Install the optional image dependencies and render round 5 of the task above.
 
 ```sh
 python -m pip install -r agent/yard/requirements-render.txt
-python agent/yard/render.py runs/first/collection_delivery/events.jsonl --round 5 --agent 0 --side 1024 --out runs/cargo
+python agent/yard/render.py runs/first/collection_delivery/events.jsonl --round 5 --agent 0 --side 1024 --labels --out runs/cargo
 ```
 
-Open `runs/cargo/005-oblique.png` for the scene or `005-U00-front.png` for the forward view. The local renderer uses a simplified yard. Add `--operations` for pickup and delivery illustrations.
+Open `runs/cargo/005-oblique.png` for the scene or `005-U00-front.png` for the forward view. The local renderer uses a simplified yard. `--labels` marks the aircraft on the overview. Add `--operations` for pickup and delivery illustrations.
 
 ## Select a task
 
@@ -54,7 +54,7 @@ python agent/flight/run.py demo air --details
 python agent/flight/run.py demo tracking --details
 ```
 
-The CPU examples print JSON using synthetic observations. Replace `air` with `static`, `moving` or `tracking` to change tasks. For 3D simulation, follow the [flight setup guide](agent/flight/README.md) to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory.
+The CPU examples print JSON using synthetic observations. Replace `air` with `static`, `moving` or `tracking` to change tasks. For 3D simulation, follow the [flight setup guide](agent/flight/README.md) to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory. To reuse a recorded layout and controller settings, choose one of the six [ground presets](configs/ground.json) with `--preset`. See the [run commands](agent/flight/README.md) for each task.
 
 ## How an aircraft makes a decision
 
@@ -88,7 +88,7 @@ In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a ta
 
 | Recording | Measure | Result |
 | --- | --- | --- |
-| Air search | Visible within 5 m for five continuous seconds | 24 of 48 aircraft |
+| Air search | Within 5 m for 5 s and visible at all 21 samples | 24 of 48 aircraft |
 | Extended gallery | Correct fine class and position within 3 m | 105 of 120 vehicles |
 | East and west turns | Moving-vehicle IDF1 | 0.825 and 0.813 |
 | Team tasks | Binary success | 6 of 7 tasks, with two additional reward-only tasks |

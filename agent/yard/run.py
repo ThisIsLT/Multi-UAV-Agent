@@ -50,6 +50,8 @@ def parse_args(argv):
             custom = json.loads(args.config.read_text(encoding="utf-8-sig"))
         except (ValueError, OSError):
             p.error("Cannot read the configuration as UTF-8 JSON.")
+        if isinstance(custom, dict) and set(custom) == set(TASKS):
+            p.error("This file describes archived runs. Use agent/yard/configs/suite.json for an offline run.")
         if not isinstance(custom, dict) or custom.keys() - cfg.keys():
             p.error("Use only task, seed, mode, reports, paced and brief_id in the configuration.")
         cfg.update(custom)
@@ -78,6 +80,7 @@ def parse_args(argv):
                     args.prompt,
                     mode="step" if cfg["mode"] == "step" else "plan",
                     brief_id=cfg["brief_id"],
+                    reports=cfg["reports"],
                 )
             )
         except ValueError as e:
@@ -85,12 +88,12 @@ def parse_args(argv):
         return None
     if args.qwen != (cfg["mode"] in ("plan", "step")):
         p.error("Use --qwen together with --mode plan or --mode step. Other modes are offline.")
+    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+        p.error("Use a new or empty output directory. Existing runs are preserved.")
     try:
         model = Qwen() if args.qwen else None
     except ValueError as e:
         p.error(str(e))
-    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
-        p.error("Use a new or empty output directory. Existing runs are preserved.")
     return cfg, args.out, model
 
 
@@ -100,7 +103,7 @@ def main(argv=None):
         return
     cfg, out, model = options
     out.mkdir(exist_ok=True, parents=True)
-    (out / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    (out / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8", newline="\n")
     task = cfg.pop("task")
     results = []
     for key in TASKS if task == "all" else (task,):
@@ -113,7 +116,7 @@ def main(argv=None):
             print("    First pickup order", row["dispatch_score"])
         if model:
             print("    Model decisions", row["requests"])
-    (out / "suite.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    (out / "suite.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(
         f"Saved {len(results)} episode(s). See suite.json for verified returns and packet counts."
     )

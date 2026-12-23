@@ -450,7 +450,31 @@ def verify_observation(sim, i, o):
 
 def _check_packets(initial, step, sim):
     inbox = [[] for _ in initial]
-    for m in step["messages"]:
+    expected = []
+    for action in step["decisions"]:
+        if not action["valid"]:
+            continue
+        src, skill = action["i"], action["skill"]
+        channels = []
+        if skill == "signal_goal":
+            channels.append(("goal", [1]))
+        if skill == "encode_message":
+            channels.append(("token", [1, 2]))
+        if sim.reports and src in sim.controlled:
+            if skill == "signal_target" or (
+                sim.task == "pursuit_evasion" and skill == "pursue_target"
+            ):
+                channels.append(("target", sim.controlled))
+            if sim.task in {"coverage", "collection_delivery", "line_formation",
+                            "circular_formation", "world_communication", "pursuit_evasion"}:
+                channels.append(("intent", sim.controlled))
+        for kind, recipients in channels:
+            expected.extend((src, j, kind) for j in recipients
+                            if src != j and distance(initial[src], initial[j]) <= 55)
+    require(expected == [(m["sender"], m["to"], m["kind"]) for m in step["messages"]],
+            "missing or unexpected packet")
+    for offset, m in enumerate(step["messages"], start=sim.seq - len(expected) + 1):
+        require(m["seq"] == offset, "packet sequence")
         src, dst = m["sender"], m["to"]
         require(distance(initial[src], initial[dst]) <= 55 and src != dst, "range violation")
         require(m["round"] + 1 == m["available_round"] == step["round"], "packet age")
@@ -470,7 +494,7 @@ def _check_packets(initial, step, sim):
                 sim.task == "private_communication"
                 and src == 0
                 and dst in (1, 2)
-                and set(m["data"]) == {"symbol"},
+                and m["data"] == {"symbol": sim.symbol ^ sim.key},
                 "symbol channel",
             )
         else:
@@ -485,6 +509,8 @@ def _check_packets(initial, step, sim):
                 equal(m["data"]["pos"], initial[target], "stale target")
             else:
                 require(kind == "intent" and m["data"]["skill"] == origin["skill"], "intent")
+                require(m["data"]["target_id"] == origin["params"].get("target_id"),
+                        "intent target")
                 equal(m["data"]["pos"], initial[src], "sender position")
         inbox[dst].append(m)
     require(inbox == sim.inbox, "radio delivery")

@@ -27,22 +27,32 @@ def check_api(f,c):
             p=f/m['path'];assert p.resolve().is_relative_to(f.resolve()) and digest(p.read_bytes())==m['sha']
     if c:assert len(q)==c['issued'] and len(ids)==c['responses']
     return q
-def verify_ground(f):
+def verify_ground(f,write=True):
     cfg=load(f/'plan.json');c=cfg['config'];r=load(f/'closed.json')
     for k,h in cfg['source_sha'].items():
-        path=HERE/k
-        if 'coast' not in c and (HERE/'baseline4'/k).is_file():path=HERE/'baseline4'/k
-        if 'stable' not in c and (HERE/'baseline3'/k).is_file():path=HERE/'baseline3'/k
-        if 'pipelined' not in c and (HERE/'baseline2'/k).is_file():path=HERE/'baseline2'/k
-        if 'refined' not in c and (HERE/'baseline1'/k).is_file():path=HERE/'baseline1'/k
+        path=(HERE/k).resolve()
+        assert path.is_relative_to(HERE) or path==HERE.parent/'flight16x48/provider.py'
         assert digest(path.read_bytes())==h,(f,k)
-    for filename,h in load(f/'asset_hashes.json').items():
+    assets=load(f/'asset_hashes.json')
+    assert set(assets)=={'atlas.jpg','roof7.npz'}
+    for filename,h in assets.items():
         assert digest((HERE.parent/'config'/filename).read_bytes())==h
+    assert digest((f/'sensor/atlas.jpg').read_bytes())==assets['atlas.jpg']
     verify_time(f,r['clock']);api=check_api(f,r['model'])
+    from provider import checked, prompt_contract
+    from ground.catalog import PUBLIC
+    for q in api:
+        reply=q['reply']
+        if reply['ok']:
+            assert checked(reply['text'],False) and q['parsed']==json.loads(reply['text'])
+            assert reply['system']==prompt_contract(q['prompt'])
+        else:
+            assert q['parsed'] is None and q['status']=='error'
     cat=load(f/'sensor/catalog.json')
-    assert len(cat)==38
+    assert cat==PUBLIC
     catalog=' '.join(f"{v['code']} {v['name']}({v['feature']})" for v in cat)
     prompts={(q['issued_sim'],q['i']):q for q in api}
+    assert len(prompts)==len(api)
     arrivals={(q['considered_sim'],q['i']):q for q in api if q['considered_sim']<c['seconds']}
     from refinement import RefinedPilot,Merge,packet
     from protocol3 import SinglePilot
@@ -112,7 +122,7 @@ def verify_ground(f):
     assert not prompts and not arrivals and len(timeline)==c['seconds']*4
     out=dict(verified=True,actions=seq,counts=stats,requests=len(api),min_agent_separation=float(min(timeline)),samples=len(timeline),
       verified_model_images=sum(len(z["images"]) for z in api),events_digest=digest((f/'events.jsonl').read_bytes()))
-    save(f/'integrity.json',out)
+    if write:save(f/'integrity.json',out)
     print(f.name,out['actions'],out['requests'],dict(stats),flush=True)
 def verify_aero(f):
     res=load(f/'suite.json');all_ids=set()

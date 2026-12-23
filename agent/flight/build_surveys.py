@@ -7,7 +7,6 @@ from pathlib import Path
 import sys
 
 import cv2
-import moderngl as gl
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "flight16x48"))
@@ -15,6 +14,7 @@ from airtiles import CACHE, TOKYO, load
 
 
 def render(ctx, rows, n, x0, z0, extent):
+    import moderngl as gl
     # Every urban triangle projects onto the highest surface in the cell.
     vertex = """#version 330
     in vec3 position;
@@ -97,6 +97,10 @@ def main():
     p.add_argument("domain", choices=("air", "ground", "both"))
     p.add_argument("--output", type=Path, default=Path(os.environ.get("FLEET_DATA", "data")))
     a = p.parse_args()
+    try:
+        import moderngl as gl
+    except ImportError:
+        p.error("Install requirements-full.txt to build the Tokyo surveys.")
     jobs = [("air", "tokyo1700.npz", air), ("ground", "ground/tokyo.npz", ground)]
     jobs = [job for job in jobs if a.domain in ("both", job[0])]
     if any((a.output / path).exists() for _, path, _ in jobs):

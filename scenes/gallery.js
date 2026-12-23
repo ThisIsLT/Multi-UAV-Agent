@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { cities } = window.FLEET_CITIES;
+  const { cities, unit, viewport } = window.FLEET_CITIES;
   const get = id => document.getElementById(id);
   const cityButtons = [...document.querySelectorAll('[data-city]')];
   const degrees = value => value.toFixed(1) + '°';
@@ -27,16 +27,15 @@
     get('scene').src = source(view);
     get('scene').alt = view.alt;
     get('large').href = source(view);
-    get('place').textContent = city.district + '  /  0' + (current + 1);
+    get('place').textContent = city.district + '  /  ' + (current + 1) + ' of ' + city.views.length;
     get('shot').textContent = view.title;
     get('note').textContent = view.alt;
-    const [x,y,z] = view.at.map((v,i) => v - view.from[i]);
-    const bearing = (360 + city.gridNorthDeg + Math.atan2(x,-z) * 180 / Math.PI) % 360;
+    const { actual, angles, sha256 } = window.FLEET_CAPTURES[view.file];
     const rows = [
       ['Position (m)', view.from.join(', ')],
       ['Look point (m)', view.at.join(', ')],
-      ['True bearing', degrees(bearing)],
-      ['Elevation', degrees(Math.atan2(y,Math.hypot(x,z)) * 180 / Math.PI)],
+      ['True bearing', angles.bearingDeg === null ? 'Vertical view' : degrees(angles.bearingDeg)],
+      ['Elevation', degrees(angles.elevationDeg)],
       ['Vertical FOV', view.fov + '°'],
       ['Lighting', time(view.time)]
     ];
@@ -48,9 +47,14 @@
       div.append(term,detail);
       return div;
     }));
-    get('pose').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(
-      JSON.stringify({city:city.id,gridNorthDeg:city.gridNorthDeg,view},null,2) + '\n');
+    const pose = {
+      city:city.id, unit, gridNorthDeg:city.gridNorthDeg, frame:city.frame,
+      origin:city.origin, vertical:city.vertical, ...(tokyo ? {lon:city.lon, lat:city.lat} : {}),
+      view, actual, angles, viewport, sha256, renderer:city.renderer, upstream:city.upstream
+    };
+    get('pose').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pose,null,2) + '\n');
     get('pose').download = city.id + '-' + view.id + '.json';
+    get('record').href = 'records/' + view.file + '.json';
     get('live').href = city.demo;
     get('frame').textContent = tokyo
       ? 'Tokyo uses east, up and south axes around Tokyo Station. Height follows the Tokyo Peil datum. The local renderer streams 256 m tiles from a compiled city model.'
@@ -74,12 +78,23 @@
     update(address);
   }
   get('strip').addEventListener('keydown', event => {
-    const change = { ArrowLeft:-1, ArrowRight:1 }[event.key];
-    if (!change) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const n = city.views.length;
+    const i = [...get('strip').children].indexOf(event.target);
+    const next = { ArrowLeft:(i+n-1)%n, ArrowRight:(i+1)%n, Home:0, End:n-1 }[event.key];
+    if (i < 0 || !Number.isInteger(next)) return;
     event.preventDefault();
-    current = (current + change + city.views.length) % city.views.length;
+    current = next;
     update();
     get('strip').children[current].focus();
+  });
+  get('scene').addEventListener('error', () => {
+    get('loadError').hidden = false;
+    get('large').hidden = true;
+  });
+  get('scene').addEventListener('load', () => {
+    get('loadError').hidden = true;
+    get('large').hidden = false;
   });
   cityButtons.forEach(button => button.addEventListener('click', () => {
     if (button.dataset.city !== city.id) selectCity(button.dataset.city);

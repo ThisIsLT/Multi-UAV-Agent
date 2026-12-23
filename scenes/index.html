@@ -6,9 +6,10 @@
   <title>Scene gallery · Multi-UAV-Agent</title>
   <meta name="description" content="Inspect the simulated Tokyo and New York scenes, download camera poses and review credits for each geographic layer.">
   <link rel="icon" href="../assets/mark.svg">
-  <link rel="stylesheet" href="gallery.css?v=2">
-  <script defer src="catalog.js"></script>
-  <script defer src="gallery.js"></script>
+  <link rel="stylesheet" href="gallery.css?v=6">
+  <script defer src="catalog.js?v=6"></script>
+  <script defer src="gallery.js?v=6"></script>
+  <noscript><style>.switch,.stage,.creditline,.camera-guide{display:none}</style></noscript>
 </head>
 <body id="top">
   <header>
@@ -29,11 +30,18 @@
         <button type="button" data-city="nyc" aria-pressed="false">New York</button>
       </div>
     </div>
-    <noscript>Use the <a href="README.md">scene guide</a> to open each image without JavaScript.</noscript>
+    <noscript>
+      <h2>Tokyo Station</h2>
+      <p class="links"><a href="../assets/cities/tokyo.jpg">Station overview</a><a href="../assets/cities/tokyo-corridor.jpg">Rail corridor</a><a href="../assets/cities/tokyo-detail.jpg">Platform roofs</a><a href="../assets/cities/tokyo-evening.jpg">Late sunlight</a></p>
+      <h2>Midtown Manhattan</h2>
+      <p class="links"><a href="../assets/cities/nyc.jpg">Midtown overview</a><a href="../assets/cities/nyc-east.jpg">Eastern approach</a><a href="../assets/cities/nyc-grid.jpg">Street grid</a><a href="../assets/cities/nyc-evening.jpg">Golden hour</a></p>
+      <p><a href="catalog.json">Camera presets</a> · <a href="#credits">Attribution and source data</a></p>
+    </noscript>
     <section class="stage" aria-label="Camera viewer">
       <div class="camera">
         <div class="image">
           <img id="scene" alt="Simulated aerial view of Tokyo Station" width="1920" height="1080">
+          <p role="status" id="loadError" hidden>Image unavailable. Check that the city images are installed alongside the gallery.</p>
           <a id="large" target="_blank" rel="noopener" aria-label="Open full resolution image in a new tab" title="Open full resolution image">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M4 14v6h6M4 20l7-7"/></svg>
           </a>
@@ -59,12 +67,13 @@
       <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
       · <a href="#credits">Source details</a>
     </p>
-    <section class="info">
+    <section class="info camera-guide">
       <h2>Reading the camera</h2>
       <div>
         <p id="frame"></p>
-        <p>Positions use metres. The look point sets the viewing direction. Camera height uses the scene’s vertical reference and may differ from height above the ground. The images are fixed camera studies, separate from the mission replays.</p>
-        <div class="links"><a href="catalog.json">City configurations</a><a href="bridge.mjs">Camera bridge</a><a href="capture.mjs">Capture program</a><a href="README.md">Scene guide</a></div>
+        <p>Positions use metres. The look point sets the viewing direction. Camera height uses the scene’s vertical reference and may differ from height above the ground. The images are separate from the mission replays.</p>
+        <p>Use the arrow keys on a thumbnail to change views. The camera download includes the preset, measured pose, viewport and image checksum.</p>
+        <div class="links"><a id="record">Capture record</a><a href="catalog.json">City configurations</a><a href="bridge.mjs">Camera bridge</a><a href="capture.mjs">Capture program</a><a href="README.md">Scene guide</a></div>
       </div>
     </section>
     <section class="info" id="credits">
@@ -74,7 +83,8 @@
         <p>Rendered in a local build of <a href="https://github.com/jeantimex/tokyo">Procedural Tokyo</a> by Yong Su.
           <a href="licenses/tokyo.txt">MIT code notice</a>. The city model and roof textures come from
           <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a>.
-          The terrain and aerial imagery were processed from tiles supplied by the <a href="https://maps.gsi.go.jp/development/ichiran.html">Geospatial Information Authority of Japan</a>. These are independent scene renderings.
+          The renderer uses terrain and aerial imagery processed from <a href="https://maps.gsi.go.jp/development/ichiran.html">Geospatial Information Authority of Japan tiles</a>.
+          OpenStreetMap supplies roads, railways and place data.
           Texture and rendering credits include <a href="https://polyhaven.com/">Poly Haven</a>,
           <a href="https://github.com/dgreenheck/ez-tree">ez-tree</a> and
           <a href="https://github.com/takram-design-engineering/three-geospatial">takram three-geospatial</a>.
@@ -82,9 +92,13 @@
         <h3>New York</h3>
         <p>Multi-UAV-Agent renders selected data layers from <a href="https://github.com/mrdoob/slop-newyork">Slop New York</a> by Mr.doob.
           <a href="licenses/nyc.txt">MIT code notice</a>.
-          <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a> provides building footprints, heights, streets, parks and tree locations.
-          The full upstream scene also uses <a href="https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja">MTA station entrances</a>.
-          Our <a href="manhattan.mjs">WebGL 2 renderer</a> adds illustrative facades, roof details, vehicles and lighting.
+          <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a> provides
+          <a href="https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue">building footprints and heights</a>,
+          <a href="https://data.cityofnewyork.us/d/inkn-q76z">street centerlines</a>,
+          <a href="https://data.cityofnewyork.us/d/enfh-gkve">parks</a> and
+          <a href="https://data.cityofnewyork.us/Environment/Forestry-Tree-Points/hn5i-inap">tree locations</a>.
+          The <a href="manhattan.mjs">gallery renderer</a> adds illustrative facades, roof details, vehicles and lighting.
+          The upstream project also uses <a href="https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja">MTA station entrances</a>. The gallery omits that layer.
         </p>
         <h3>Shared sources</h3>
         <p>Both scenes use data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
@@ -98,4 +112,3 @@
   <footer><div class="wrap"><a href="../index.html">← Back to Multi-UAV-Agent</a><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>
-
