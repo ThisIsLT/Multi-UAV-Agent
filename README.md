@@ -2,7 +2,7 @@
 
 [Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [Flight replay](https://thisislt.github.io/Multi-UAV-Agent/index.html#replay) · [Decision analysis](https://thisislt.github.io/Multi-UAV-Agent/index.html#review) · [Scenes](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [Research guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html) · [Code](https://github.com/ThisIsLT/Multi-UAV-Agent)
 
-Multi-UAV-Agent studies how teams of simulated aircraft search an urban area, track moving targets and coordinate under partial observation. The recordings align camera frames with messages, tool calls and control actions. This makes it possible to compare what an agent knew when it requested a plan with what it knew when the reply arrived.
+This repository contains code and recordings for 16 multi-UAV simulations in Tokyo. The tasks include aerial search and evasion, vehicle recognition, tracking and team coordination. The recordings pair camera frames with messages, tool calls and control actions.
 
 ![Tokyo Station rendered in Procedural Tokyo](assets/cities/tokyo.jpg)
 
