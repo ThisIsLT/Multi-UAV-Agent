@@ -1,91 +1,68 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Research guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=2"></head><body>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=3"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
-<nav aria-label="Guide"><a href="#recordings">Recordings</a><a href="#yard">Team tasks</a><a href="#evidence">Evaluation</a><a href="#build">Validation</a></nav>
+<nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide"><h1 id="multi-uav-agent">Multi-UAV-Agent</h1>
-<p>This repository contains code and recordings for 16 multi-UAV simulations in Tokyo. The tasks include aerial search and evasion, vehicle recognition, tracking and team coordination. The recordings pair camera frames with messages, tool calls and control actions.</p>
-<p><img alt="Tokyo Station rendered in Procedural Tokyo" src="assets/cities/tokyo.jpg" /></p>
-<p>Tokyo Station in <a href="https://github.com/jeantimex/tokyo">Procedural Tokyo by Yong Su</a>. Sources include Project PLATEAU (MLIT Japan), GSI and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="scenes/README.md">Scene credits</a>.</p>
-<h2 id="method">Method</h2>
-<p>Each aircraft maintains local observations and receives messages from teammates. A planner selects a skill or an action from the available options. The controller checks whether the choice still applies before execution and falls back to local control if necessary. A separate evaluator uses target identities and visibility to score the resulting trajectories.</p>
-<ul>
-<li><strong>Air search and evasion.</strong> Sixteen searchers and 48 evaders each carry a forward and a downward camera. The <a href="agent/flight/rt_suite/air/focus3_sight.py">detector</a> combines team colors with simulated depth. The <a href="agent/flight/rt_suite/air/focus3_local.py">controller</a> updates flights while the planner runs asynchronously. The <a href="agent/flight/flight16x48/referee.py">evaluator</a> checks whether different observers maintain coverage through a handoff.</li>
-<li><strong>Vehicle search and tracking.</strong> Sixteen aircraft survey a 240 m square. <a href="agent/flight/rt_suite/ground/vision.py">Depth projection</a> estimates vehicle positions. <a href="agent/flight/rt_suite/ground/roof.py">Shape matching</a> proposes classes from a <a href="agent/flight/config/atlas.jpg">38-class reference guide</a>. The <a href="agent/flight/rt_suite/coast.py">tracker</a> links observations across frames. Instance labels remain on the evaluation side.</li>
-<li><strong>Team coordination.</strong> <a href="#yard">Nine tasks</a> test coverage, pursuit, navigation, communication, formation control, delivery and goal concealment. Each role receives its own observations, messages and <a href="agent/yard/scenario3.py">legal actions</a>. The <a href="agent/yard/runner.py">controller</a> records the selected plan and the action it executes.</li>
-</ul>
-<h2 id="recordings">Recordings</h2>
-<p>All 16 <a href="data/runs.json">recorded runs</a> use Tokyo. The <a href="scenes/index.html">scene gallery</a> also includes New York City for visual comparison. The two cities have eight <a href="scenes/catalog.json">camera presets</a> in total.</p>
+<p>Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">replay viewer</a> without installing anything.</p>
+<h2 id="quick-start">Quick start</h2>
+<p>Use Python 3.10 or later. Download and extract the <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source package</a> for the offline examples. Run the following commands from the folder that contains <code>agent/</code>. The first example only uses the Python standard library.</p>
+<pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --out runs/first
+</code></pre>
+<p>Open <code>runs/first/suite.json</code> for the task summary. To follow a single aircraft, read <code>runs/first/collection_delivery/events.jsonl</code> one line at a time. The <code>state</code> field contains its observation, <code>choices</code> gives its selected tool and <code>execution</code> records the action. Use a new or empty output directory for each run.</p>
+<h2 id="render-a-frame">Render a frame</h2>
+<p>Install the optional image dependencies and render round 5 of the task above.</p>
+<pre><code class="language-sh">python -m pip install -r agent/yard/requirements-render.txt
+python agent/yard/render.py runs/first/collection_delivery/events.jsonl --round 5 --agent 0 --side 1024 --out runs/cargo
+</code></pre>
+<p>Open <code>runs/cargo/005-oblique.png</code> for the scene or <code>005-U00-front.png</code> for the forward view. The local renderer uses a simplified yard. Add <code>--operations</code> for pickup and delivery illustrations.</p>
+<h2 id="select-a-task">Select a task</h2>
 <table>
 <thead>
 <tr>
-<th>Run</th>
-<th>Task</th>
-<th>Result</th>
+<th>Goal</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>AirRT3Local</td>
-<td>540 s of air search with 4 Hz cameras and 20 Hz physics</td>
-<td>24 of 48 evaders met the discovery criterion</td>
+<td>List task and controller options</td>
+<td><code>python agent/yard/run.py --help</code></td>
 </tr>
 <tr>
-<td>StaticStable</td>
-<td>Parked vehicles</td>
-<td>96 of 120 jointly correct</td>
+<td>Preview a collector’s initial prompt</td>
+<td><code>python agent/yard/run.py --task collection_delivery --prompt 0</code></td>
 </tr>
 <tr>
-<td>AtlasExtraStatic</td>
-<td>Additional reference views</td>
-<td>105 of 120 jointly correct</td>
+<td>Run one task with a fixed seed</td>
+<td><code>python agent/yard/run.py --task coverage --seed 42 --out runs/coverage</code></td>
 </tr>
 <tr>
-<td>TaskCodes</td>
-<td>Search restricted to 15 requested classes</td>
-<td>25 of 30 eligible vehicles jointly correct</td>
-</tr>
-<tr>
-<td>MixedV3</td>
-<td>Moving and stationary vehicles</td>
-<td>71 of 76 jointly correct</td>
-</tr>
-<tr>
-<td>TurnEast</td>
-<td>Tracking through turns</td>
-<td>71 of 76 jointly correct, IDF1 0.825</td>
-</tr>
-<tr>
-<td>TurnWest</td>
-<td>Second turn layout</td>
-<td>68 of 76 jointly correct, IDF1 0.813</td>
-</tr>
-<tr>
-<td>Y3PlanA</td>
-<td>Nine team tasks</td>
-<td>Six succeeded, one failed and two report reward only</td>
+<td>Run all nine team tasks</td>
+<td><code>python agent/yard/run.py --config agent/yard/configs/suite.json --out runs/yard</code></td>
 </tr>
 </tbody>
 </table>
-<p>An air discovery requires five continuous seconds within 5 m of a searcher, with direct visibility from a nearby searcher at every camera sample. A vehicle counts as jointly correct when the <a href="agent/flight/rt_suite/score_ground.py">scorer</a> matches its position within 3 m and verifies its fine class. <a href="#evidence">Evaluation details</a> include false tracks, duplicates and identity retention.</p>
-<p>The simulator supplies calibrated depth and distinctive team colors. These results cannot establish performance with RGB alone. Runs also differ in seed and duration. For example, the two parked-vehicle runs lasted 16 and 24 seconds, so their score difference cannot isolate the effect of the reference guide.</p>
-<h2 id="decision-analysis">Decision analysis</h2>
-<p>In a separate audit of <a href="data/decisions.csv">152 model overrides</a>, the model improved six-step reward in 22 cases, matched the local default in 23 and reduced reward in 107. In 84 of those 107 losses, the same proposed action matched or beat the default when evaluated from the earlier request state. Both the agent's state and the available alternative can change while a reply is pending.</p>
-<p>A separate <a href="data/dispatch.json">dispatch experiment</a> measured whether two collectors followed the requested first-pickup order and completed delivery. One initial model assignment met both requirements in 11 of 12 cases. The first-color heuristic met them in seven and the tool baseline in none.</p>
-<h2 id="reproducibility">Reproducibility</h2>
-<p>The nine-task baseline runs offline with Python 3.10 or later. The second command prints the initial prompt for the first collector. The tests compare recorded and simulated outcomes at the reference seed.</p>
-<pre><code class="language-sh">python agent/yard/run.py --config agent/yard/configs/suite.json --out runs/yard
-python agent/yard/run.py --task collection_delivery --prompt 0
-python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests
+<p>See <a href="#yard">team tasks</a> for the roles and rules. The <a href="agent/yard/README.md">controller guide</a> describes the input format, communication settings and output files.</p>
+<h2 id="run-the-flight-examples">Run the flight examples</h2>
+<p>For a full checkout with the replay assets and vehicle meshes, clone the repository. If you already have the source package, skip this step for the CPU examples.</p>
+<pre><code class="language-sh">git clone https://github.com/ThisIsLT/Multi-UAV-Agent.git
+cd Multi-UAV-Agent
 </code></pre>
-<p>The CPU examples exercise air and ground controllers on synthetic observations. The last command renders a delivery event from the preceding task run.</p>
 <pre><code class="language-sh">python -m pip install -r requirements.txt
 python agent/flight/run.py check
-python agent/flight/run.py demo --details
-python agent/yard/render.py runs/yard/collection_delivery/events.jsonl --round 5 --agent 0 --operations --out runs/cargo
+python agent/flight/run.py demo air --details
+python agent/flight/run.py demo tracking --details
 </code></pre>
-<p>Full Tokyo simulations require the upstream city assets, mesh cache and surface rasters. The GPU ground simulation uses Windows shared memory. See the <a href="agent/flight/README.md">flight experiments</a>, <a href="agent/yard/README.md">team task configurations</a> and <a href="#build">validation notes</a>. Recorded settings for <a href="configs/air.json">air</a>, <a href="configs/ground.json">ground</a> and <a href="configs/yard.json">team tasks</a> can differ from the launcher defaults.</p>
-<p>The <a href="data/english.json">English examples</a> show prompts, tool calls and actions from offline tests. Optional Qwen calls use images and text in the flight controller and text alone in the current team task controller. The archived model runs used earlier prompts in Chinese. The English replay presents selected fields and a labeled translation of one air response. The recorded scores do not measure the effect of changing the prompt language.</p>
+<p>The CPU examples print JSON using synthetic observations. Replace <code>air</code> with <code>static</code>, <code>moving</code> or <code>tracking</code> to change tasks. For 3D simulation, follow the <a href="agent/flight/README.md">flight setup guide</a> to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory.</p>
+<h2 id="optional-qwen-integration">Optional Qwen integration</h2>
+<p>The examples above run offline. For a model-backed task, set <code>QWEN_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> and <code>QWEN_MODEL</code> in your local environment. Keep keys out of configuration files and browser code.</p>
+<pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --qwen --out runs/online
+</code></pre>
+<p>The <code>--qwen</code> flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.</p>
+<h2 id="browse-scenes-and-replays">Browse scenes and replays</h2>
+<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/scenes/">Tokyo and New York City gallery</a> to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.</p>
+<p>In the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>, choose a task and aircraft, then move the time slider. <strong>View JSON</strong> opens the selected sample. <strong>Copy replay link</strong> saves the current task, time and aircraft in a URL. See <a href="#evidence">viewer controls</a> and <a href="#build">setup notes</a>.</p>
 <h2 id="scene-and-task-references">Scene and task references</h2>
 <ul>
 <li><a href="https://github.com/jeantimex/tokyo">Procedural Tokyo</a> by Yong Su. Scene sources include <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a> and <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI</a>.</li>
@@ -96,162 +73,97 @@ python agent/yard/render.py runs/yard/collection_delivery/events.jsonl --round 5
 </ul>
 <h2 id="rights">Rights and reuse</h2>
 <p>Third-party code, geographic data, fonts and vehicle meshes retain their own terms. Preserve notices and attribution. The research code and experiment records have no blanket open-source license in this edition. Contact the repository owner for permissions not already granted by a source license.</p>
-<h2 id="evidence">Recorded flights and evaluation</h2>
-<p>The <a href="data/runs.json">recordings</a> cover one air search, six vehicle surveys and nine team tasks in Tokyo. Each sample aligns aircraft positions, compressed images and selected fields from the controller logs.</p>
-<h3 id="reading-a-replay">Reading a replay</h3>
-<p>The timeline advances after each camera sheet loads. Use the displayed simulation time when measuring durations. Selecting an aircraft exposes its observations, messages and actions. The map shows the evaluator's wider view.</p>
+<h2 id="evidence">Replay viewer</h2>
+<p>Choose <strong>Air search</strong>, <strong>Ground search</strong> or <strong>Team tasks</strong> in the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>. Use <strong>Aircraft</strong> to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.</p>
+<h3 id="navigate-a-recording">Navigate a recording</h3>
 <ul>
-<li><strong>View JSON</strong> shows the selected record with identifiers preserved and free text omitted.</li>
-<li><strong>English agent I/O</strong> shows a separate offline example of a prompt, tool call and action. It is independent of the selected time.</li>
-<li><strong>Qwen example</strong> pairs the original front and downward images from request U00-Q001 with its accepted response. The two 448-pixel images were captured at 0.00 s. The controller adopted the action at 1.00 s. The reason and tool note are English translations.</li>
-<li><strong>Vehicle guide</strong> shows the current English overhead and oblique references. The archived runs used an earlier guide.</li>
-<li><strong>Cargo close-ups</strong> illustrate four pickups and four handovers using eleven poses per event. The intermediate poses are interpolated. Only the recorded boundary states enter the simulation.</li>
+<li>Drag the time slider or step one sample at a time with the arrow buttons. The clock shows simulation time.</li>
+<li>In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter.</li>
+<li>In ground search, switch on <strong>Evaluation layer</strong> to see reference positions on the map. The controller receives local observations. Reference identities and masks stay with the evaluator.</li>
+<li>In team tasks, switch between the overhead and oblique views. Open <strong>Cargo close-ups</strong> during pickup and delivery to inspect the transfer.</li>
+<li>Select <strong>View JSON</strong> to inspect identifiers and structured fields. <strong>English agent I/O</strong> opens a separate offline example for the selected task.</li>
+<li>Use <strong>Copy replay link</strong> to share the current task, aircraft and sample. A full local checkout also works by opening <code>index.html</code>.</li>
 </ul>
-<h3 id="airrt3local">AirRT3Local</h3>
-<p>Seed 190581. Searchers U00 through U15 launch within a 50 m square near a corner. U16 through U63 start dispersed. The teams share limits of 4 m/s, 2 m/s² acceleration and 90°/s yaw. The two cameras are mounted forward and downward, with a 30° steering cone and 15°/s slew. Aircraft positions use metres, east X, up Y, south Z. Higher aircraft appear larger and lighter on the map. Map colours distinguish the teams for readability. Physical airframes have orange and cyan paint.</p>
-<p>The simulator computed 10,800 physics updates over 540 s. It collected 2,160 exposure sets, one every 250 ms, giving 276,480 camera views. The flight record measured 17 deadline misses. Qwen requests were asynchronous. Of 2,614 issued requests, 2,530 were adopted, 80 expired with their track and four were retired. A camera tick therefore need not contain a new model call.</p>
-<p>A target qualifies after five continuous seconds with a searcher within 5 m and direct image visibility. The evaluator checks the union of close intervals between physics states. At each camera sample at least one close searcher must have a depth-tested pixel of that target. Observers may change. This is an evaluator condition, distinct from the agent's own detection output. The first qualifying interval runs from 62.75 s through 67.75 s for U19. The state becomes effective at 68.00 s. Stopping can take longer. Twenty-four targets qualify.</p>
-<p>The map uses an evaluator overview. Distances measured on rounded web coordinates do not certify this condition. The underlying controller receives local RGB and depth-derived observations and messages. The referee uses hidden identity information. The original camera depth and instance buffers are excluded from the website.</p>
-<h3 id="ground-recordings">Ground recordings</h3>
-<p>The survey area is 240 m square. Sixteen aircraft collect images at 4 Hz. Candidate geometry comes from simulated depth and projection. A studio template library suggests classes, so the measured joint score includes a strong geometry prior. The agent is not given an instance segmentation mask. The offline scorer associates evidence to truth, checks a 3 m error gate and evaluates the most frequent confirmed class on the dominant track for each eligible vehicle.</p>
+<h3 id="camera-views">Camera views</h3>
+<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">demo clips</a> show selected views rendered at 1280 × 1280. Use the native video controls to pause, seek and enter full screen. <strong>Save frame</strong> exports the displayed frame at its encoded resolution.</p>
+<p>The flight clips use recorded camera poses at four samples per second. Team views use the stored scene state. The cargo sequence uses interpolated poses to illustrate the transfer. These visualizations are separate from the camera inputs used by the controller.</p>
+<h3 id="read-a-sample">Read a sample</h3>
+<p>The <strong>Agent inspector</strong> follows the selected aircraft. Air messages include a packet number, sender and availability time. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.</p>
+<p>The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.</p>
+<h2 id="yard">Nine tasks in the flight yard</h2>
+<p>Choose a task ID from the sections below. From the repository root, run the following example with Python 3.10 or newer. Use a new or empty output directory each time.</p>
+<pre><code class="language-sh">python agent/yard/run.py --task coverage --out runs/coverage
+</code></pre>
+<p>Read <code>runs/coverage/suite.json</code> for the task summary and <code>runs/coverage/config.json</code> for the settings. The team return averages the cumulative rewards of the controlled agents. Fixed opponents have separate rewards. The reward scale depends on the task. The <code>world_communication</code> and <code>goal_concealment</code> tasks report a return without a success flag.</p>
+<p>The <a href="agent/yard/README.md">yard controller</a> uses a 140 by 140 m arena and 0.5 s rounds. The usual limit is 24 rounds. Moving agents travel at up to 7 m/s, except for the faster evader in pursuit and evasion. The <a href="agent/yard/scenario3.py">scenario</a> scores horizontal positions. Fixed height lanes separate the rendered aircraft.</p>
+<h3 id="read-an-agent-decision">Read an agent decision</h3>
+<p>Open <code>runs/coverage/coverage/events.jsonl</code> and select a round. In <code>state</code>, find the agent's visible entities and inbox. In <code>choices</code>, check the selected tool and any action constraints. In <code>execution</code>, compare the intended destination with the position after movement and follow packet IDs to their recipients.</p>
+<p>Ordinary sensing reaches 45 m. Radio reaches 55 m and delivers packets the following round. The controller checks legal actions every half second. In online <code>plan</code> mode, a choice can remain active for up to three seconds. The English planner receives text. The evaluator's <code>world</code> field can include private goals and positions outside the agent's view. Use that field to interpret the map and oblique images.</p>
+<h3 id="coverage">Coverage</h3>
+<p><code>--task coverage</code></p>
+<p>Three searchers choose among three public landmarks. They can balance routes across visible teammates or follow the nearest unclaimed landmark. Each landmark needs an agent within 3 m for three consecutive rounds. Distance and pair separation below 21 m cost points.</p>
+<h3 id="pursuit-and-evasion">Pursuit and evasion</h3>
+<p><code>--task pursuit_evasion</code></p>
+<p>Three pursuers can follow a sighting or a teammate's report. An evader following a fixed policy can move at 8.5 m/s. Each pursuer closer than 8.75 m earns the team a contact worth 10 points. Success requires at least two pursuers within 6 m simultaneously.</p>
+<h3 id="guided-navigation">Guided navigation</h3>
+<p><code>--task guided_navigation</code></p>
+<p>Only the stationary speaker initially knows which of three landmarks is the goal. The listener waits for the signal and then follows it. Each round costs <code>(listener distance in meters / 70)^2</code>. Success requires three consecutive rounds within 3 m.</p>
+<h3 id="private-communication">Private communication</h3>
+<p><code>--task private_communication</code></p>
+<p>A stationary sender and receiver share a game key. Only the sender initially knows the four-way symbol. The receiver decodes a delivered token. A fixed observer always guesses zero. After three rounds, success requires a correct reconstruction and an incorrect observer guess.</p>
+<h3 id="circular-formation">Circular formation</h3>
+<p><code>--task circular_formation</code></p>
+<p>Five agents each receive a private slot on a public circle of radius 22 m. The controller approaches the assigned slot. Reward measures how closely the team fits an ideal circular arrangement. Success checks each owner's distance to its own slot, at most 3 m for three consecutive rounds.</p>
+<h3 id="line-formation">Line formation</h3>
+<p><code>--task line_formation</code></p>
+<p>Five agents occupy assigned slots 14 m apart on a 56 m line. Reward uses the best matching of positions to slots. Each owner must stay <strong>strictly below 3 m</strong> from its assigned slot for three consecutive rounds. The two endpoints are also the outer slots.</p>
+<h3 id="world-communication">World communication</h3>
+<p><code>--task world_communication</code></p>
+<p>A leader with 100 m sensing can see into forest cover. Two pursuers help it contact two fixed-policy foragers near food and shelter. A leader report consumes a movement round. Each contact below 8.4 m earns five points, with a small distance penalty.</p>
+<h3 id="collection-and-delivery">Collection and delivery</h3>
+<p><code>--task collection_delivery</code></p>
+<p>Two collectors carry one package each. Red and blue receivers can approach compatible carriers. Pickup and handover require an explicit skill within 3 m. All four packages must reach the correct receivers. Contact rewards and penalties for close collectors also affect return.</p>
+<p>Use the <a href="agent/yard/configs/dispatch.json">dispatch configuration</a> with <code>--brief-id 0</code> through <code>--brief-id 7</code> to specify a first-pickup instruction. Check <code>dispatch_score.respected</code> for adherence to that instruction and <code>result.success</code> for completion of all four deliveries.</p>
+<h3 id="goal-concealment">Goal concealment</h3>
+<p><code>--task goal_concealment</code></p>
+<p>Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent infers a goal from visible motion. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.</p>
+<h2 id="build">Setup notes</h2>
+<h3 id="choose-a-package">Choose a package</h3>
+<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source ZIP</a> includes the offline controllers, task configurations and tests. Use a <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">full checkout</a> for the interactive viewer, media and vehicle meshes. City tiles and terrain caches are separate downloads.</p>
+<h3 id="check-the-installation">Check the installation</h3>
+<p>Run these commands from the repository root. The team tests use the standard library. Install <code>requirements.txt</code> before running the flight checks.</p>
+<pre><code class="language-sh">python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests
+python agent/flight/run.py check
+</code></pre>
+<h3 id="troubleshooting">Troubleshooting</h3>
 <table>
 <thead>
 <tr>
-<th>ID</th>
-<th style="text-align: right;">Eligible</th>
-<th style="text-align: right;">Located</th>
-<th style="text-align: right;">Joint</th>
-<th>Moving joint</th>
-<th style="text-align: right;">False tracks</th>
-<th style="text-align: right;">Duplicate tracks</th>
-<th>Identity retained at handoff</th>
+<th>Symptom</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>StaticStable</td>
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">109</td>
-<td style="text-align: right;">96</td>
-<td>n/a</td>
-<td style="text-align: right;">3</td>
-<td style="text-align: right;">2</td>
-<td>n/a</td>
+<td>The task refuses to write output</td>
+<td>Select an empty directory with <code>--out</code>.</td>
 </tr>
 <tr>
-<td>AtlasExtraStatic</td>
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">111</td>
-<td style="text-align: right;">105</td>
-<td>n/a</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">1</td>
-<td>n/a</td>
+<td>A flight demo cannot import a package</td>
+<td>Install the requirements with the same Python interpreter used to launch the demo.</td>
 </tr>
 <tr>
-<td>TaskCodes</td>
-<td style="text-align: right;">30</td>
-<td style="text-align: right;">27</td>
-<td style="text-align: right;">25</td>
-<td>n/a</td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">1</td>
-<td>n/a</td>
+<td>The renderer cannot find Tokyo tiles</td>
+<td>Follow the <a href="agent/flight/README.md">flight guide</a> to configure the tile, surface and mesh locations.</td>
 </tr>
 <tr>
-<td>MixedV3</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">74</td>
-<td style="text-align: right;">71</td>
-<td>11/12</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">32</td>
-<td>53/56</td>
+<td>A local replay cannot find its files</td>
+<td>Open the top-level <code>index.html</code> in a full checkout and keep <code>assets/</code>, <code>data/</code> and <code>scenes/</code> together.</td>
 </tr>
 <tr>
-<td>TurnEast</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">74</td>
-<td style="text-align: right;">71</td>
-<td>11/12</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">12</td>
-<td>201/207</td>
-</tr>
-<tr>
-<td>TurnWest</td>
-<td style="text-align: right;">76</td>
-<td style="text-align: right;">75</td>
-<td style="text-align: right;">68</td>
-<td>9/12</td>
-<td style="text-align: right;">11</td>
-<td style="text-align: right;">19</td>
-<td>220/225</td>
+<td>A scene is missing from the city viewer</td>
+<td>Check the <a href="scenes/README.md">scene setup guide</a> for the renderer and required source assets.</td>
 </tr>
 </tbody>
 </table>
-<p>TaskCodes also produced six off-instruction tracks. The evaluation overlay is off by default. Purple evaluation points in the overview are rendered only on request. Yellow boxes in the camera view are candidate regions. Their leading class is a suggestion, which may differ from the reported track label. Timeline reports can include observations before confirmation.</p>
-<h3 id="team-tasks">Team tasks</h3>
-<p>The <a href="#yard">task guide</a> details each role, goal and outcome. The Y3PlanA recordings span nine tasks with 126 transitions, 135 state boundaries and a final observation for every task. The archived planner received five images per request. The current team task interface sends text only. For fixed opponents the evaluator can show their location, but there is no controlled-agent camera stream.</p>
-<h3 id="paired-decision-analysis">Paired decision analysis</h3>
-<p><a href="data/decisions.csv">The 152 cases</a> come from an earlier override audit. For each changed action, compare the simulated outcome of the model choice with the local default at the time the action was considered. The reward change is model minus default. Positive means improved. Decisions sharing an episode are dependent observations.</p>
-<ul>
-<li>At six steps there are 22 gains, 23 ties and 107 losses. The losses break down into 57 goal concealment, 29 world communication, 13 delivery, seven guidance and one coverage.</li>
-<li>At episode end there are 23 gains, 23 ties and 106 losses. Only one of the 107 six-step losses becomes a final gain.</li>
-<li>Scoring the proposed action from its earlier issue state instead gives 57 gains, 68 ties and 27 losses at six steps. Of the 107 later losses, 84 were neutral or beneficial under that earlier comparison. This suggests stale decisions deserve testing. The issue-time replay changes the starting state and possibly the local alternative, so the contrast cannot isolate network delay.</li>
-<li><a href="data/dispatch.json">The dispatch check</a> is a different experiment. Across 12 orders, first assignment and completion were both correct in 11 episodes with the one-time model assignment, seven with the first-word heuristic, one with the old rule and zero with the tool baseline. An explicitly supplied reference assignment succeeds in 12. This evaluates instruction following on that order set.</li>
-</ul>
-<h3 id="file-format">File format</h3>
-<p>The browser reads <code>data/runs.js</code>, the offline companion of <a href="data/runs.json">runs.json</a>. For each run, <code>trace-N.js</code> calls <code>window.receiveFrames</code> with a run ID, zero-based chunk number and at most 120 samples. Time in seconds is the sample number divided by the run frequency. <code>K.jpg</code> is the corresponding camera sheet at sample K.</p>
-<ul>
-<li>Air positions contain X, Y, Z and yaw. Action fields are skill, request ID, tool, target, command velocity, goal, referenced packet and next forward field of view. Packets list sequence, sender, kind, availability time, recipients and selected fields. The compact recipient codes S and E mean the sender's entire search or evasion team excluding the sender. Air packets are grouped by exposure time. The inspector uses the configured 0.25 s issue offset and availability time. Receipt does not establish use. Camera sheets have 16 columns and eight rows of 96-pixel preview tiles, paired front then down.</li>
-<li>Ground positions contain X, Y and Z. Candidate entries are X, Y, width, height, top class codes, measured position and quality. Packet entries give sender, sequence, availability, recipient count and item count. Reports record source aircraft, track, class, location, moving flag and frame. Evaluation rows carry object ID, class, X, Y, Z and moving flag. Four columns by four rows of 160-pixel tiles preserve aircraft order.</li>
-<li>Yard records contain local inputs, decisions, choices, transmissions, evaluator objects and score. Each row of tiles follows controlled aircraft order. Views are north, east, south, west and down. Separate map and oblique files share the sample index.</li>
-</ul>
-<p>The <a href="tools/build_media.py">media exporter</a> selects camera previews, and the <a href="tools/build_traces.py">trace exporter</a> selects structured records. The original full-resolution archives and numeric maps are separate from the replay data.</p>
-<h2 id="yard">Nine tasks in the flight yard</h2>
-<p>The <a href="data/runs.json">replay summaries</a> cover one <strong>Y3PlanA</strong> run per task at seed <strong>4721603</strong>. Six tasks met their success conditions, the symbol game failed, and two tasks report a score only. Each return below averages the controlled agents' cumulative rewards. Fixed opponents have separate scores. Reward scales differ across tasks.</p>
-<p>All nine simulations use a 140 by 140 m arena and 0.5 s rounds. The usual limit is 24 rounds. Moving agents travel at up to 7 m/s, with one faster evader. The <a href="agent/yard/scenario3.py">scenario</a> scores horizontal positions. Fixed height lanes separate the rendered aircraft.</p>
-<h3 id="reading-a-decision">Reading a decision</h3>
-<p>Each controlled agent had its own planner. Archived <code>qwen3.7-flash</code> requests included five local views facing north, east, south, west and down. The accompanying text described the role, private assignments, visible entities, delivered messages, recent decisions and available plans. Ordinary sensing reaches 45 m. Radio reaches 55 m and delivers packets the following round. A plan could remain active for three seconds, while the controller checked legal actions every half second.</p>
-<p>The evaluator sees all positions, hidden goals, ownership, rewards and final outcomes. Map and oblique views show that broader world. To understand a choice, inspect the selected agent at <strong>request time</strong>, then compare its inbox and legal actions at <strong>execution time</strong>.</p>
-<p>All 77 requests returned. The controller applied 69 replies. Three arrived after a mission change and five after an episode ended. Only six of 401 controlled actions differed from the tool default, all during one decoy plan. An applied reply can endorse the action the controller already preferred.</p>
-<p>The archived prompts were in Chinese. The <a href="agent/yard/README.md">English release</a> provides new English prompts and text-only model calls. The recorded scores describe the archived runs. The portable CPU renderer creates separate review images.</p>
-<h3 id="coverage">Coverage</h3>
-<p>Three searchers choose among three public landmarks. They can balance routes across visible teammates or follow the nearest unclaimed landmark. Each landmark needs an agent within 3 m for three consecutive rounds. Distance and pair separation below 21 m cost points.</p>
-<p><strong>Satisfied in 16 rounds. Return -9.5280.</strong> All final gaps were zero. Earlier movement and 12 close-pair observations across rounds still counted against the team.</p>
-<h3 id="pursuit-and-evasion">Pursuit and evasion</h3>
-<p>Three pursuers can follow a sighting or a teammate's report. An evader following a fixed policy can move at 8.5 m/s. Each pursuer closer than 8.75 m earns the team a contact worth 10 points. Success requires at least two pursuers within 6 m simultaneously.</p>
-<p><strong>Satisfied in 5 rounds. Return 60.0000.</strong> All three pursuers saw the evader initially and finished within 6 m. The team earned six contacts. This run offers little evidence about recovering a lost target.</p>
-<h3 id="guided-navigation">Guided navigation</h3>
-<p>Only the stationary speaker initially knows which of three landmarks is the goal. The listener waits for the signal and then follows it. Each round costs <code>(listener distance in meters / 70)^2</code>. Success requires three consecutive rounds within 3 m.</p>
-<p><strong>Satisfied in 15 rounds. Return -1.8364.</strong> The listener waited once, followed the signal to L0 for 14 rounds and ended on the landmark. The speaker sent 15 packets, including one at the terminal boundary.</p>
-<h3 id="private-communication">Private communication</h3>
-<p>A stationary sender and receiver share a game key. Only the sender initially knows the four-way symbol. The receiver decodes a delivered token. A fixed observer always guesses zero. After three rounds, success requires a correct reconstruction and an incorrect observer guess.</p>
-<p><strong>Unsatisfied after 3 rounds. Return 0.0000.</strong> The receiver recovered the symbol. The observer also guessed correctly, so the protocol's second condition failed. One of two model replies arrived after the run ended.</p>
-<h3 id="circular-formation">Circular formation</h3>
-<p>Five agents each receive a private slot on a public circle of radius 22 m. The controller approaches the assigned slot. Reward measures how closely the team fits an ideal circular arrangement. Success checks each owner's distance to its own slot, at most 3 m for three consecutive rounds.</p>
-<p><strong>Satisfied in 16 rounds. Return -4.5861.</strong> All five final owner gaps were zero. A visually regular ring alone would leave ownership unverified.</p>
-<h3 id="line-formation">Line formation</h3>
-<p>Five agents occupy assigned slots 14 m apart on a 56 m line. Reward uses the best matching of positions to slots. Each owner must stay <strong>strictly below 3 m</strong> from its assigned slot for three consecutive rounds. The two endpoints are also the outer slots.</p>
-<p><strong>Satisfied in 10 rounds. Return -2.2363.</strong> All five final gaps were zero. The strict cutoff matters when testing an agent exactly 3 m away.</p>
-<h3 id="world-communication">World communication</h3>
-<p>A leader with 100 m sensing can see into forest cover. Two pursuers help it contact two fixed-policy foragers near food and shelter. A leader report consumes a movement round. Each contact below 8.4 m earns five points, with a small distance penalty.</p>
-<p><strong>Score only after 24 rounds. Return 94.3849.</strong> The team recorded 19 contacts. Two leader broadcasts produced four recipient packets. One pursuer explicitly followed a report in the next round. Packet counts alone cannot establish the value of those reports.</p>
-<h3 id="collection-and-delivery">Collection and delivery</h3>
-<p>Two collectors carry one package each. Red and blue receivers can approach compatible carriers. Pickup and handover require an explicit skill within 3 m. All four packages must reach the correct receivers. Contact rewards and penalties for close collectors also affect return.</p>
-<p><strong>Satisfied in 13 rounds. Return 24.7565.</strong> T0 and T1 reached their receivers at 2.5 s, T2 at 5.5 s and T3 at 6.5 s. This run had no priority instruction. The winch animations illustrate the handovers between recorded states.</p>
-<p><strong>Dispatch example.</strong> The separate <a href="agent/yard/configs/dispatch.json">dispatch configuration</a> asks both collectors to avoid blue on their first trip. The literal first-color control picks blue twice. It still delivers all four packages. Check <code>dispatch_score.respected</code> separately from <code>result.success</code>. The <a href="data/dispatch.json">12-episode dispatch comparison</a> reports both collectors following the order in 7 of 12 literal-control episodes.</p>
-<h3 id="goal-concealment">Goal concealment</h3>
-<p>Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent infers a goal from visible motion. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70. No radio packets were sent.</p>
-<p><strong>Score only after 24 rounds. Return 3.0559.</strong> Agent 1 switched from L0 to L1 for six actions before returning to L0. The first informed agent reached L2 at 5 s and the opponent at 7.5 s. The <a href="agent/yard/README.md">tools run on this seed</a> scored 8.5082. One paired layout cannot establish how often the model helps or hurts.</p>
-<h2 id="build">Reproducibility and validation</h2>
-<h3 id="simulation-checks">Simulation checks</h3>
-<p>At seed 4721603, the English offline controller reproduced the archived tool baseline's round counts, team returns, message counts and outcomes across all nine tasks. These comparisons use a single layout per task. The recorded Qwen runs used a different controller.</p>
-<p>Short offscreen OpenGL runs tested the full Tokyo rendering and logging paths without model calls. Air search and static vehicle search ran for 2 seconds each, mixed traffic for 3 seconds and tracking for 4 seconds. Each passed its replay audit. The air run ended before the five-second discovery threshold, so these checks establish execution and recording integrity only.</p>
-<h3 id="scene-and-sensor-assumptions">Scene and sensor assumptions</h3>
-<p>The <a href="agent/flight/README.md">flight simulator</a> uses a terrain surface for flight and a road mask for vehicle placement. Regenerating the air surface reproduced the reference file exactly on the validation system. The projected road mask differs from the historical semantic raster and can change where vehicles appear, even with the same seed.</p>
-<p>The <a href="scenes/README.md">scene gallery</a> uses the Procedural Tokyo renderer and a separate WebGL 2 renderer for New York. The original New York WebGPU renderer did not complete a capture. All eight camera presets and corresponding images passed the <a href="scenes/check.mjs">scene checks</a>. Only Tokyo has flight recordings.</p>
-<h3 id="model-inputs">Model inputs</h3>
-<p>The archived team planner received five camera views per request. The current English team planner receives role-specific text. The English flight planner accepts images and text. Live English Qwen performance remains unmeasured. The <a href="data/english.json">offline examples</a> demonstrate the input and output formats.</p>
 <p><a href="index.html">← Return to Multi-UAV-Agent</a></p></main></body></html>

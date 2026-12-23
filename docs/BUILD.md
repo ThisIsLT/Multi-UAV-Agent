@@ -1,17 +1,24 @@
-# Reproducibility and validation
+# Setup notes
 
-## Simulation checks
+## Choose a package
 
-At seed 4721603, the English offline controller reproduced the archived tool baseline's round counts, team returns, message counts and outcomes across all nine tasks. These comparisons use a single layout per task. The recorded Qwen runs used a different controller.
+The [source ZIP](https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip) includes the offline controllers, task configurations and tests. Use a [full checkout](https://github.com/ThisIsLT/Multi-UAV-Agent) for the interactive viewer, media and vehicle meshes. City tiles and terrain caches are separate downloads.
 
-Short offscreen OpenGL runs tested the full Tokyo rendering and logging paths without model calls. Air search and static vehicle search ran for 2 seconds each, mixed traffic for 3 seconds and tracking for 4 seconds. Each passed its replay audit. The air run ended before the five-second discovery threshold, so these checks establish execution and recording integrity only.
+## Check the installation
 
-## Scene and sensor assumptions
+Run these commands from the repository root. The team tests use the standard library. Install `requirements.txt` before running the flight checks.
 
-The [flight simulator](../agent/flight/README.md) uses a terrain surface for flight and a road mask for vehicle placement. Regenerating the air surface reproduced the reference file exactly on the validation system. The projected road mask differs from the historical semantic raster and can change where vehicles appear, even with the same seed.
+```sh
+python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests
+python agent/flight/run.py check
+```
 
-The [scene gallery](../scenes/README.md) uses the Procedural Tokyo renderer and a separate WebGL 2 renderer for New York. The original New York WebGPU renderer did not complete a capture. All eight camera presets and corresponding images passed the [scene checks](../scenes/check.mjs). Only Tokyo has flight recordings.
+## Troubleshooting
 
-## Model inputs
-
-The archived team planner received five camera views per request. The current English team planner receives role-specific text. The English flight planner accepts images and text. Live English Qwen performance remains unmeasured. The [offline examples](../data/english.json) demonstrate the input and output formats.
+| Symptom | What to check |
+| --- | --- |
+| The task refuses to write output | Select an empty directory with `--out`. |
+| A flight demo cannot import a package | Install the requirements with the same Python interpreter used to launch the demo. |
+| The renderer cannot find Tokyo tiles | Follow the [flight guide](../agent/flight/README.md) to configure the tile, surface and mesh locations. |
+| A local replay cannot find its files | Open the top-level `index.html` in a full checkout and keep `assets/`, `data/` and `scenes/` together. |
+| A scene is missing from the city viewer | Check the [scene setup guide](../scenes/README.md) for the renderer and required source assets. |

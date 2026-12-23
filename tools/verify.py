@@ -33,6 +33,31 @@ class Links(HTMLParser):
                 require(value not in self.ids,'Duplicate HTML id '+value)
                 self.ids.add(value)
 
+def jpeg_size(f):
+    """Find the JPEG frame header without decoding the image."""
+    f.seek(2)
+    while f.read(1)==b'\xff':
+        marker=f.read(1)
+        while marker==b'\xff':
+            marker=f.read(1)
+        length=int.from_bytes(f.read(2),'big')
+        if length<2:break
+        if marker in (b'\xc0',b'\xc1',b'\xc2'):
+            f.read(1)
+            return int.from_bytes(f.read(2),'big'),int.from_bytes(f.read(2),'big')
+        f.seek(length-2,1)
+    raise ValueError('Missing JPEG frame header')
+
+def check_clip(path):
+    clips={'air.mp4':56,'parked.mp4':40,'delivery.mp4':22}
+    data=path.read_bytes()
+    require(path.name in clips and data[4:8]==b'ftyp',path.name)
+    i=data.find(b'avc1',data.index(b'stsd'))
+    require(i>0 and data[i+28:i+32]==b'\x05\x00\x05\x00','Expected H.264 at 1280 x 1280')
+    j=data.index(b'stsz')
+    require(int.from_bytes(data[j+12:j+16],'big')==clips[path.name],'Incorrect clip length')
+    require(data.index(b'moov')<data.index(b'mdat'),'Missing fast-start header')
+
 def main():
     expected={}
     for line in (BASE/'manifest.sha256').read_text(encoding='utf8').splitlines():
@@ -57,11 +82,16 @@ def main():
         require(n<25*1024**2,'Oversized public file '+rel)
         require(not pattern.search(rel),'Invalid name '+rel)
         require(not re.search(r'(^|/)(\.env|\.secrets|credentials\.json|id_rsa|auth\.json)|\.(pem|key|log|pfx|token)$',rel,re.I),'Private file '+rel)
+        if p.suffix=='.mp4':
+            check_clip(p)
+            continue
         if p.suffix=='.jpg':
             with p.open('rb') as f:
                 start=f.read(2)
                 f.seek(-2,2)
                 require(start==b'\xff\xd8' and f.read()==b'\xff\xd9','Invalid JPEG '+rel)
+                if rel.startswith('data/'):
+                    require(jpeg_size(f)==(1280,1280),'Unexpected demo resolution '+rel)
             continue
         if p.suffix in ('.woff2','.zip','.npz'):continue
         if p.suffix=='.glb':
@@ -97,6 +127,8 @@ def main():
                 require(u.fragment in tags[key],rel+' missing anchor '+link)
             count+=1
     print('Checked',len(expected),'manifest entries,',total,'bytes and',count,'local links')
+    for name in ('air','parked','delivery'):
+        require('data/demos/'+name+'.mp4' in expected,'Missing demonstration clip')
     runs=read('data/runs.json')
     require(len(runs)==16 and len(read('data/english.json'))==13,'Missing runs or demos')
     require((BASE/'data/runs.js').read_text(encoding='utf8').startswith('window.receiveRuns('),'Loader')
@@ -116,7 +148,7 @@ def main():
             require(key==name and idx==start//step and len(rows)==min(step,run['frames']-start),name)
             for j,row in enumerate(rows,start):
                 prefix='data/'+name+'/'+str(j)
-                require(prefix+'.jpg' in expected,prefix)
+                require(prefix+'.jpg' not in expected,'Remove the low-resolution camera sheet '+prefix)
                 require(len(row['p'])==run['agents'],prefix+' positions')
                 if group=='yard':
                     for angle in ('map','oblique'):require(prefix+'-'+angle+'.jpg' in expected,prefix)

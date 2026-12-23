@@ -1,68 +1,74 @@
 # Multi-UAV-Agent
 
-[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [Flight replay](https://thisislt.github.io/Multi-UAV-Agent/index.html#replay) · [Decision analysis](https://thisislt.github.io/Multi-UAV-Agent/index.html#review) · [Scenes](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [Research guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html) · [Code](https://github.com/ThisIsLT/Multi-UAV-Agent)
+[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [Demos](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html)
 
-This repository contains code and recordings for 16 multi-UAV simulations in Tokyo. The tasks include aerial search and evasion, vehicle recognition, tracking and team coordination. The recordings pair camera frames with messages, tool calls and control actions.
+Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the [replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) without installing anything.
 
-![Tokyo Station rendered in Procedural Tokyo](assets/cities/tokyo.jpg)
+## Quick start
 
-Tokyo Station in [Procedural Tokyo by Yong Su](https://github.com/jeantimex/tokyo). Sources include Project PLATEAU (MLIT Japan), GSI and © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Scene credits](scenes/README.md).
-
-## Method
-
-Each aircraft maintains local observations and receives messages from teammates. A planner selects a skill or an action from the available options. The controller checks whether the choice still applies before execution and falls back to local control if necessary. A separate evaluator uses target identities and visibility to score the resulting trajectories.
-
-- **Air search and evasion.** Sixteen searchers and 48 evaders each carry a forward and a downward camera. The [detector](agent/flight/rt_suite/air/focus3_sight.py) combines team colors with simulated depth. The [controller](agent/flight/rt_suite/air/focus3_local.py) updates flights while the planner runs asynchronously. The [evaluator](agent/flight/flight16x48/referee.py) checks whether different observers maintain coverage through a handoff.
-- **Vehicle search and tracking.** Sixteen aircraft survey a 240 m square. [Depth projection](agent/flight/rt_suite/ground/vision.py) estimates vehicle positions. [Shape matching](agent/flight/rt_suite/ground/roof.py) proposes classes from a [38-class reference guide](agent/flight/config/atlas.jpg). The [tracker](agent/flight/rt_suite/coast.py) links observations across frames. Instance labels remain on the evaluation side.
-- **Team coordination.** [Nine tasks](docs/YARD.md) test coverage, pursuit, navigation, communication, formation control, delivery and goal concealment. Each role receives its own observations, messages and [legal actions](agent/yard/scenario3.py). The [controller](agent/yard/runner.py) records the selected plan and the action it executes.
-
-## Recordings
-
-All 16 [recorded runs](data/runs.json) use Tokyo. The [scene gallery](scenes/index.html) also includes New York City for visual comparison. The two cities have eight [camera presets](scenes/catalog.json) in total.
-
-| Run | Task | Result |
-| --- | --- | --- |
-| AirRT3Local | 540 s of air search with 4 Hz cameras and 20 Hz physics | 24 of 48 evaders met the discovery criterion |
-| StaticStable | Parked vehicles | 96 of 120 jointly correct |
-| AtlasExtraStatic | Additional reference views | 105 of 120 jointly correct |
-| TaskCodes | Search restricted to 15 requested classes | 25 of 30 eligible vehicles jointly correct |
-| MixedV3 | Moving and stationary vehicles | 71 of 76 jointly correct |
-| TurnEast | Tracking through turns | 71 of 76 jointly correct, IDF1 0.825 |
-| TurnWest | Second turn layout | 68 of 76 jointly correct, IDF1 0.813 |
-| Y3PlanA | Nine team tasks | Six succeeded, one failed and two report reward only |
-
-An air discovery requires five continuous seconds within 5 m of a searcher, with direct visibility from a nearby searcher at every camera sample. A vehicle counts as jointly correct when the [scorer](agent/flight/rt_suite/score_ground.py) matches its position within 3 m and verifies its fine class. [Evaluation details](docs/RECORDINGS.md) include false tracks, duplicates and identity retention.
-
-The simulator supplies calibrated depth and distinctive team colors. These results cannot establish performance with RGB alone. Runs also differ in seed and duration. For example, the two parked-vehicle runs lasted 16 and 24 seconds, so their score difference cannot isolate the effect of the reference guide.
-
-## Decision analysis
-
-In a separate audit of [152 model overrides](data/decisions.csv), the model improved six-step reward in 22 cases, matched the local default in 23 and reduced reward in 107. In 84 of those 107 losses, the same proposed action matched or beat the default when evaluated from the earlier request state. Both the agent's state and the available alternative can change while a reply is pending.
-
-A separate [dispatch experiment](data/dispatch.json) measured whether two collectors followed the requested first-pickup order and completed delivery. One initial model assignment met both requirements in 11 of 12 cases. The first-color heuristic met them in seven and the tool baseline in none.
-
-## Reproducibility
-
-The nine-task baseline runs offline with Python 3.10 or later. The second command prints the initial prompt for the first collector. The tests compare recorded and simulated outcomes at the reference seed.
+Use Python 3.10 or later. Download and extract the [source package](https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip) for the offline examples. Run the following commands from the folder that contains `agent/`. The first example only uses the Python standard library.
 
 ```sh
-python agent/yard/run.py --config agent/yard/configs/suite.json --out runs/yard
-python agent/yard/run.py --task collection_delivery --prompt 0
-python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests
+python agent/yard/run.py --task collection_delivery --out runs/first
 ```
 
-The CPU examples exercise air and ground controllers on synthetic observations. The last command renders a delivery event from the preceding task run.
+Open `runs/first/suite.json` for the task summary. To follow a single aircraft, read `runs/first/collection_delivery/events.jsonl` one line at a time. The `state` field contains its observation, `choices` gives its selected tool and `execution` records the action. Use a new or empty output directory for each run.
+
+## Render a frame
+
+Install the optional image dependencies and render round 5 of the task above.
+
+```sh
+python -m pip install -r agent/yard/requirements-render.txt
+python agent/yard/render.py runs/first/collection_delivery/events.jsonl --round 5 --agent 0 --side 1024 --out runs/cargo
+```
+
+Open `runs/cargo/005-oblique.png` for the scene or `005-U00-front.png` for the forward view. The local renderer uses a simplified yard. Add `--operations` for pickup and delivery illustrations.
+
+## Select a task
+
+| Goal | Command |
+| --- | --- |
+| List task and controller options | `python agent/yard/run.py --help` |
+| Preview a collector’s initial prompt | `python agent/yard/run.py --task collection_delivery --prompt 0` |
+| Run one task with a fixed seed | `python agent/yard/run.py --task coverage --seed 42 --out runs/coverage` |
+| Run all nine team tasks | `python agent/yard/run.py --config agent/yard/configs/suite.json --out runs/yard` |
+
+See [team tasks](docs/YARD.md) for the roles and rules. The [controller guide](agent/yard/README.md) describes the input format, communication settings and output files.
+
+## Run the flight examples
+
+For a full checkout with the replay assets and vehicle meshes, clone the repository. If you already have the source package, skip this step for the CPU examples.
+
+```sh
+git clone https://github.com/ThisIsLT/Multi-UAV-Agent.git
+cd Multi-UAV-Agent
+```
 
 ```sh
 python -m pip install -r requirements.txt
 python agent/flight/run.py check
-python agent/flight/run.py demo --details
-python agent/yard/render.py runs/yard/collection_delivery/events.jsonl --round 5 --agent 0 --operations --out runs/cargo
+python agent/flight/run.py demo air --details
+python agent/flight/run.py demo tracking --details
 ```
 
-Full Tokyo simulations require the upstream city assets, mesh cache and surface rasters. The GPU ground simulation uses Windows shared memory. See the [flight experiments](agent/flight/README.md), [team task configurations](agent/yard/README.md) and [validation notes](docs/BUILD.md). Recorded settings for [air](configs/air.json), [ground](configs/ground.json) and [team tasks](configs/yard.json) can differ from the launcher defaults.
+The CPU examples print JSON using synthetic observations. Replace `air` with `static`, `moving` or `tracking` to change tasks. For 3D simulation, follow the [flight setup guide](agent/flight/README.md) to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory.
 
-The [English examples](data/english.json) show prompts, tool calls and actions from offline tests. Optional Qwen calls use images and text in the flight controller and text alone in the current team task controller. The archived model runs used earlier prompts in Chinese. The English replay presents selected fields and a labeled translation of one air response. The recorded scores do not measure the effect of changing the prompt language.
+## Optional Qwen integration
+
+The examples above run offline. For a model-backed task, set `QWEN_API_KEY` or `DASHSCOPE_API_KEY` and `QWEN_MODEL` in your local environment. Keep keys out of configuration files and browser code.
+
+```sh
+python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --qwen --out runs/online
+```
+
+The `--qwen` flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.
+
+## Browse scenes and replays
+
+Open the [Tokyo and New York City gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.
+
+In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a task and aircraft, then move the time slider. **View JSON** opens the selected sample. **Copy replay link** saves the current task, time and aircraft in a URL. See [viewer controls](docs/RECORDINGS.md) and [setup notes](docs/BUILD.md).
 
 ## Scene and task references
 

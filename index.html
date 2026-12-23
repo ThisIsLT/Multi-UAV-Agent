@@ -3,51 +3,42 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Multi-UAV-Agent · Multi-agent flight simulation</title>
-<meta name="description" content="Multi-UAV-Agent studies aerial search, tracking and team coordination in urban simulation. The project includes 16 simulated flights in Tokyo, a decision analysis and scene files for Tokyo and New York City.">
+<meta name="description" content="Python tools for multi-UAV search, tracking and team coordination. Browse simulation views, inspect agent messages and run a task locally.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/main.css?v=2">
-<script defer src="assets/app.js?v=2"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script><script defer src="data/review.js"></script>
+<link rel="stylesheet" href="assets/main.css?v=3">
+<script defer src="assets/app.js?v=3"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script>
 </head>
 <body id="top">
 <main>
 <section class="summary" aria-labelledby="title">
 <h1 id="title">Multi-UAV-Agent</h1>
-<p class="subtitle">Search, tracking and coordination in simulated urban environments</p>
+<p class="subtitle">Multi-UAV search, tracking and team coordination in urban simulation</p>
 <nav class="resources" aria-label="Project resources">
-<a href="https://github.com/ThisIsLT/Multi-UAV-Agent">Code</a>
-<a href="#replay" id="watch">Replays</a>
+<a href="https://github.com/ThisIsLT/Multi-UAV-Agent">GitHub</a>
+<a href="guide.html#quick-start">Quick start</a>
+<a href="#replay">Replay viewer</a>
 <a href="scenes/index.html">Scenes</a>
 <a href="guide.html">Guide</a>
 </nav>
-<figure class="teaser">
-<div class="panels">
-<a href="scenes/index.html?city=tokyo"><img width="1920" height="1080" src="assets/cities/tokyo.jpg" alt="Oblique view of the Tokyo Station simulation" fetchpriority="high"><span>(a) Tokyo Station</span></a>
-<a href="?run=circular_formation&amp;frame=16#replay" data-run="circular_formation" data-frame="16"><img width="640" height="640" src="data/circular_formation/16-oblique.jpg" alt="Five aircraft approaching assigned positions on a circle"><span>(b) Formation flight</span></a>
-<a href="?run=collection_delivery&amp;frame=2#replay" data-run="collection_delivery" data-frame="2"><img width="680" height="680" src="data/lift/0-5.jpg" alt="Illustration of the winch lifting a parcel from a landing pad"><span>(c) Pickup illustration</span></a>
-</div>
-<figcaption><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></figcaption>
+<div id="demos" aria-label="Video examples">
+<figure data-start="228" data-run="air" data-aircraft="11" data-poster="256">
+<video controls playsinline preload="none" poster="data/demos/air.jpg" src="data/demos/air.mp4" aria-label="Aerial tracking through a forward camera"></video>
+<figcaption>Aerial tracking</figcaption>
+<div><a href="?run=air&amp;actor=11&amp;frame=256#replay">View trace</a><button type="button">Save frame</button></div>
 </figure>
-</section>
-<section class="reading" id="abstract">
-<h2>Abstract</h2>
-<p>We recorded 16 multi-UAV simulations in Tokyo. One run covers aerial search and evasion, six cover vehicle recognition and tracking, and nine cover team tasks such as formation flight and delivery. Each replay pairs camera frames with messages and control actions. A separate analysis compares 152 decisions by Qwen with the controller’s default actions.</p>
-</section>
-<section id="results" class="reading findings">
-<h2>Results</h2>
-<p>The air search experiment placed 16 searchers and 48 evaders in a 1.5 km square. Both teams had a 4 m/s speed limit. To qualify as found, an evader had to remain within 5 m of a searcher for five seconds, with direct visibility at each camera sample. In the vehicle experiments, a correct match required both a position within 3 m and the correct class.</p>
-<div class="tableFrame" role="region" aria-label="Recorded results" tabindex="0">
-<table><thead><tr><th scope="col">Experiment</th><th scope="col">Evaluation</th><th scope="col">Outcome</th></tr></thead>
-<tbody>
-<tr><td><a data-run="air" href="?run=air#replay">Aerial search</a></td><td>Continuous observation</td><td>24 / 48</td></tr>
-<tr><td><a data-run="StaticStable" href="?run=StaticStable#replay">Parked vehicles</a></td><td>Position and class</td><td>96 / 120</td></tr>
-<tr><td><a data-run="AtlasExtraStatic" href="?run=AtlasExtraStatic#replay">Extra reference views</a></td><td>Position and class</td><td>105 / 120</td></tr>
-<tr><td><a data-run="TaskCodes" href="?run=TaskCodes#replay">Class filter</a></td><td>Eligible vehicles matched</td><td>25 / 30</td></tr>
-<tr><td><a data-run="MixedV3" href="?run=MixedV3#replay">Mixed traffic</a></td><td>Position and class</td><td>71 / 76</td></tr>
-<tr><td><a data-run="TurnEast" href="?run=TurnEast#replay">East turns</a></td><td>Tracking IDF1</td><td>0.825</td></tr>
-<tr><td><a data-run="TurnWest" href="?run=TurnWest#replay">West turns</a></td><td>Tracking IDF1</td><td>0.813</td></tr>
-<tr><td><a href="guide.html#yard">Team coordination</a></td><td>Tasks meeting a binary criterion</td><td>6 / 7</td></tr>
-</tbody></table></div>
-<p class="note">Two other team tasks report cumulative reward. These simulations use calibrated depth and team colors for aerial detection. The two parked-vehicle runs differ in duration and seed, so their scores cannot isolate the effect of the extra reference views. <a href="guide.html#evidence">Evaluation details</a> · <a data-run="collection_delivery" href="?run=collection_delivery#replay">Delivery replay</a></p>
+<figure data-start="0" data-run="StaticStable" data-aircraft="13" data-poster="20">
+<video controls playsinline preload="none" poster="data/demos/parked.jpg" src="data/demos/parked.mp4" aria-label="Overhead view of parked vehicles in Tokyo"></video>
+<figcaption>Vehicle search</figcaption>
+<div><a href="?run=StaticStable&amp;actor=13&amp;frame=20#replay">View trace</a><button type="button">Save frame</button></div>
+</figure>
+<figure data-start="2" data-run="collection_delivery" data-aircraft="0" data-poster="2">
+<video controls playsinline preload="none" poster="data/lift/0-5.jpg" src="data/demos/delivery.mp4" aria-label="Illustration of a package pickup and handover"></video>
+<figcaption>Pickup and delivery</figcaption>
+<div><a href="?run=collection_delivery&amp;actor=0&amp;frame=2#replay">View trace</a><button type="button">Save frame</button></div>
+</figure>
+</div>
+<p class="caption">The flight clips use recorded camera poses. The delivery clip illustrates the motion between recorded states.<br>Pause a clip to save a 1280 × 1280 frame or open the corresponding point in the replay.</p>
+<p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>
 <section class="wrap section" id="replay">
 <div class="row spread"><h2>Flight replay</h2><div class="tabs" id="group" role="group" aria-label="Replay family"><button data-group="air" aria-pressed="true">Air search</button><button data-group="ground">Ground search</button><button data-group="yard">Team tasks</button></div></div>
@@ -57,13 +48,8 @@
 <div class="screen">
 <div class="map">
 <div class="panelTitle"><strong id="mapTitle">Flight paths</strong><div class="row"><button class="flat" id="mapMode">Zoom in</button><label id="truthWrap" hidden><input id="truth" type="checkbox">Evaluation layer</label></div></div>
-<div class="plot"><canvas width="900" height="900" id="plot" aria-label="Overhead positions and flight trails"></canvas><img id="survey" alt="Recorded wide survey view" hidden></div>
+<div class="plot"><canvas width="900" height="900" id="plot" aria-label="Overhead positions and flight trails"></canvas><img id="survey" alt="Open full scene view" role="button" tabindex="0" hidden></div>
 <div class="legend" id="legend"></div>
-</div>
-<div class="lens">
-<div class="panelTitle"><strong id="cameraTitle">Camera views</strong><div class="row"><button class="flat" id="wall">All cameras</button><button class="flat" id="expand" aria-label="Expand camera image" title="Expand camera image"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M9 21H3v-6m18 0v6h-6"/></svg></button></div></div>
-<div class="camBody"><canvas id="camera" aria-label="Synchronized onboard frames"></canvas><div id="camLegend" class="legend"></div></div>
-<div id="telemetry"></div>
 </div>
 <div class="log">
 <div class="panelTitle"><strong>Agent inspector</strong><button class="flat" id="raw">View JSON</button></div>
@@ -76,35 +62,26 @@
 <output id="time"></output><input id="tick" aria-label="Playback position" min="0" value="0" type="range">
 <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
 </div>
-<div class="bar bottom"><div id="events"></div><div class="row"><button class="flat" id="example">English agent I/O</button><button class="flat" id="receipt">Qwen example</button><a id="config" class="flat" download href="configs/air.json">Run config</a><button id="lift" hidden class="flat">Cargo close-ups</button><button id="catalog" hidden class="flat">Vehicle guide</button></div></div>
+<div class="bar bottom"><div id="events"></div><div class="row"><button class="flat" id="example">English agent I/O</button><a id="config" class="flat" download href="configs/air.json">Run config</a><button id="lift" hidden class="flat">Cargo close-ups</button><button id="catalog" hidden class="flat">Vehicle guide</button></div></div>
 <div id="status" role="status" hidden></div>
 </article>
-<div class="context"><p id="objective"></p><p id="result"></p></div>
-<p class="note">All recordings use the Tokyo scene. The <a href="scenes/index.html?city=nyc">New York City gallery</a> provides a visual comparison. The viewer shows compressed frames and selected fields in English. The original model exchanges used Chinese. <a href="guide.html#recordings">Recording details</a></p>
+<div class="context"><p id="objective"></p></div>
+<p class="note">Select an aircraft to inspect its position, messages and actions. For team tasks, select the scene image to open it at full resolution. <a href="guide.html#evidence">Viewer controls</a></p>
 </section>
-<section id="review"><div class="wrap section">
-<div class="row spread"><h2>Decision review</h2><a class="flat" href="data/decisions.csv" download>Download 152 cases</a></div>
-<div class="study">
-<div><h3>Qwen and the local controller</h3>
-<p>After six steps, 22 of 152 changes by Qwen increased reward, 23 left it unchanged and 107 reduced it. The comparison below also shows reward at the end of each episode.</p>
-<div class="tabs" id="horizons"><button data-horizon="6" aria-pressed="true">Six steps</button><button data-horizon="end">Episode end</button></div>
-<div id="comparison"></div><div id="counts"></div>
-<p class="note" id="analysis"></p><a class="flat" href="guide.html#paired-decision-analysis">Review the timing comparison</a>
-</div>
-<div class="dispatch"><h3>First pickup assignments</h3><p>On 12 held-out dispatch orders, both collectors had to start with the requested items and complete the delivery.</p><div id="bars"></div><p class="note">The explicit assignment is a reference with the answer supplied. These orders test instruction following on a single task. <a href="data/dispatch.json" download>Results</a></p></div>
-</div>
-<details id="cases"><summary>Inspect individual overrides</summary>
-<div class="filters row"><label>Task <select id="filter"><option value="">All tasks</option></select></label><label>Outcome <select id="outcome"><option value="">All outcomes</option><option>loss</option><option>tie</option><option>gain</option></select></label><span id="matches"></span></div>
-<div class="scroll"><table><thead><tr><th>Case</th><th>Role</th><th>Tool default</th><th>Model choice</th><th>Lag</th><th>Reward change</th></tr></thead><tbody id="rows"></tbody></table></div>
-</details>
-</div></section>
+<section class="wrap" id="gallery">
+<h2>Scenes</h2>
+<div><a href="scenes/index.html?city=tokyo"><img src="assets/cities/tokyo.jpg" width="1920" height="1080" loading="lazy" alt="Rendered aerial view of Tokyo Station">Tokyo</a>
+<a href="scenes/index.html?city=nyc"><img src="assets/cities/nyc.jpg" width="1920" height="1080" loading="lazy" alt="Rendered view of New York City">New York City</a></div>
+<p class="note">Select a city to browse viewpoints and download camera poses. Tokyo is the flight environment.</p>
+<p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su · Slop New York by Mr.doob</a> · PLATEAU · GSI · NYC Open Data · MTA · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+</section>
 <section class="wrap section" id="code">
-<h2>Code and data</h2>
+<h2>Getting started</h2>
 <div class="library"><div id="links">
-<a href="https://github.com/ThisIsLT/Multi-UAV-Agent"><strong>GitHub repository</strong><span>Agent code, simulation settings and recordings</span></a>
-<a href="downloads/multi-uav-agent-code.zip" download><strong>Source package (ZIP)</strong><span>Programs, configurations and tests</span></a>
-<a href="data/runs.json" download><strong>Run summaries (JSON)</strong><span>Settings and outcomes for 16 simulations</span></a>
-<a href="guide.html#reproducibility"><strong>Reproducibility</strong><span>Requirements, commands and evaluation criteria</span></a>
+<a href="guide.html#quick-start"><strong>Quick start</strong><span>Run a delivery task with Python 3.10 or later</span></a>
+<a href="downloads/multi-uav-agent-code.zip" download><strong>Source package (ZIP)</strong><span>Offline examples, controllers and configurations</span></a>
+<a href="https://github.com/ThisIsLT/Multi-UAV-Agent"><strong>GitHub repository</strong><span>Full source, vehicle meshes and replay files</span></a>
+<a href="guide.html#yard"><strong>Task reference</strong><span>Roles, actions and communication settings</span></a>
 </div><div class="snippet"><div class="panelTitle"><select id="file" aria-label="Preview source file"></select><a id="save" download>Save file</a></div><pre id="source" tabindex="0"></pre></div></div>
 </section></main>
 <footer><div class="wrap row"><a href="scenes/index.html#credits">Scene credits</a><a href="guide.html#rights">Rights and reuse</a><a href="#top">Back to top</a></div></footer>

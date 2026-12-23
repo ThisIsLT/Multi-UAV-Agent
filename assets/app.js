@@ -28,7 +28,7 @@ const tasks={
  goal_concealment:['Goal concealment','Approach the true goal while limiting what the adversary can infer. Compare team reward over a fixed horizon.']
 };
 const chunks={},loads={},images=new Map();
-let runs,key,run,group,tick=0,actor=0,playing=false,timer,zoom=false,wall=false,mode=0,focus,raw,version=0,positions=[],liftTimer;
+let runs,key,run,group,tick=0,actor=0,playing=false,timer,zoom=false,mode=0,focus,raw,version=0,positions=[],liftTimer;
 function script(src){
  if(loads[src])return loads[src];
  return loads[src]=new Promise((resolve,reject)=>{
@@ -55,7 +55,7 @@ function choose(name,at,user){
  if(!Object.hasOwn(runs,name))name='air';
  pause();key=name;run=runs[key];group=run.group;
  const air=group==='air',yard=group==='yard',ground=group==='ground',sum=run.summary;
- wall=zoom=false; mode=0;$('truth').checked=false;
+ zoom=false; mode=0;$('truth').checked=false;
  const ids=yard?run.config.controlled:Array.from({length:run.agents},(_,i)=>i);
  actor=ids.includes(user)?user:air?11:ground?1:0;
  $('actor').innerHTML=ids.map(i=>option(i,vehicle(i)+' · '+(air?(i<16?'Search':'Evasion'):yard?cap(run.config.roles[i]):'Survey'))).join('');$('actor').value=actor;
@@ -64,11 +64,7 @@ function choose(name,at,user){
  $('mission').textContent=tasks[key][0];
  $('detail').textContent='Tokyo  /  '+run.agents+' aircraft  /  '+run.hz+' Hz  /  '+(yard?sum.rounds/run.hz:run.frames/run.hz)+' s  /  Seed '+run.config.seed;
  $('objective').innerHTML='<strong>Objective. </strong>'+tasks[key][1];
- let result=air?'24 of 48 targets qualified. Qwen supplied 2,530 adopted decisions from 2,614 calls. Seventeen of 2,160 camera cycles missed their deadlines.':
- ground?sum.joint+' of '+sum.task_n+' targets jointly correct, '+sum.false_tracks+' false and '+sum.duplicate_tracks+' duplicate tracks. '+(sum.moving_n?sum.moving_joint+' of '+sum.moving_n+' moving vehicles jointly correct. IDF1 '+sum.idf1.toFixed(3)+'.':sum.located+' localized.'+(sum.off_instruction_tracks?' '+sum.off_instruction_tracks+' off-task tracks.':'')):
- (sum.success===null?'Reward only':sum.success?'Satisfied':'Unsatisfied')+' after '+sum.rounds+' rounds. Team return '+sum.episode_return.toFixed(3)+'. '+run.model.applied+' model replies applied. '+(key==='private_communication'?'The observer also guessed correctly.':'');
- $('result').innerHTML='<strong>Recorded outcome. </strong>'+result;
- $('config').href='configs/'+group+'.json';$('receipt').hidden=!air;$('lift').hidden=key!=='collection_delivery';$('catalog').hidden=!ground;
+ $('config').href='configs/'+group+'.json';$('lift').hidden=key!=='collection_delivery';$('catalog').hidden=!ground;
  $('truthWrap').hidden=!ground;
  $('legend').innerHTML=air?'<span style="--c:#2059d5">Search</span><span style="--c:#cf5726">Evasion</span><span style="--c:#66758c">Found</span> Higher aircraft appear larger.':
  ground?'<span style="--c:#2059d5">Aircraft</span><span style="--c:#00826e">Reported track</span> 240 m square':
@@ -87,6 +83,7 @@ window.receiveRuns=data=>{
 function pause(){clearTimeout(timer);playing=false;$('play').textContent='▶';$('play').setAttribute('aria-label','Play')}
 function play(){
  if(playing)return;
+ stopClips();
  playing=true;$('play').textContent='Ⅱ';$('play').setAttribute('aria-label','Pause');
  seek(tick===run.frames-1?0:tick);
 }
@@ -99,13 +96,12 @@ async function seek(k){
  $('tick').value=tick;$('time').textContent=stamp(tick/run.hz);
  $('status').hidden=true;
  try{
-  const [data,tiles,bg]=await Promise.all([frames(key,n),picture(src+'.jpg'),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
+  const [data,bg]=await Promise.all([frames(key,n),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
   if(v!==version)return;
-  focus=data[tick%run.chunk];map(focus,bg);camera(focus,tiles);inspect(focus);
+  focus=data[tick%run.chunk];map(focus,bg);inspect(focus);
   if(playing){
    if(tick+1>=run.frames){pause();return}
    const nextSrc='data/'+key+'/'+(tick+1);
-   picture(nextSrc+'.jpg').catch(()=>{});
    if(group==='yard')picture(nextSrc+(mode?'-map.jpg':'-oblique.jpg')).catch(()=>{});
    if((tick+1)%run.chunk===0)frames(key,n+1).catch(()=>{});
    timer=setTimeout(()=>seek(tick+1),Math.max(12,1000/run.hz/Number($('speed').value)-(performance.now()-start)));
@@ -118,18 +114,9 @@ $('actor').onchange=()=>select(+$('actor').value);
 $('tick').oninput=()=>next(+$('tick').value);
 $('prev').onclick=()=>next(tick-1);$('next').onclick=()=>next(tick+1);
 $('play').onclick=()=>playing?pause():play();
-document.querySelectorAll('a[data-run]').forEach(a=>a.addEventListener('click',e=>{
- if(!runs||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
- e.preventDefault();
- choose(a.dataset.run,parseInt(a.dataset.frame,10));
- if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',a.href);
- else if(location.hash!=='#replay')location.hash='replay';
- $('replay').scrollIntoView();
-}));
-$('watch').onclick=()=>{if(run)play()};
 $('group').onclick=e=>{let g=e.target.dataset.group;if(g)choose({air:'air',ground:'TurnEast',yard:'collection_delivery'}[g])};
 $('tasks').onclick=e=>{let k=e.target.dataset.task;if(k)choose(k)};
-$('truth').onchange=()=>seek(tick);$('wall').onclick=()=>{wall=!wall;seek(tick)};
+$('truth').onchange=()=>seek(tick);
 $('mapMode').onclick=()=>{if(group==='yard')mode=1-mode;else zoom=!zoom;seek(tick)};
 $('share').onclick=async()=>{
  const u=new URL(location.href);u.search=new URLSearchParams({run:key,frame:tick,actor});u.hash='replay';
@@ -192,44 +179,6 @@ function map(d,bg){
 }
 $('plot').onclick=e=>{const rect=e.target.getBoundingClientRect();let min=48,id=-1;positions.forEach(([x,y],i)=>{let dist=Math.hypot(x-e.offsetX*900/rect.width,y-e.offsetY*900/rect.height);if(dist<min){min=dist;id=i}});if(id>=0)select(id)};
 
-function camera(d,tiles){
- const c=$('camera'),ctx=c.getContext('2d'),air=group==='air',yard=group==='yard',id=vehicle(actor);
- $('wall').textContent=wall?'Selected aircraft':'All cameras';
- $('cameraTitle').textContent=wall?(air?'128':yard?run.config.controlled.length*5:'16')+' camera views':id+' cameras';
- c.dataset.wall=String(wall);
- if(wall){
-  c.width=tiles.width;c.height=tiles.height;ctx.drawImage(tiles,0,0);
-  const i=yard?run.config.controlled.indexOf(actor):actor;
-  ctx.strokeStyle='#fff642';ctx.lineWidth=4;
-  const w=air?192:yard?900:160,h=air?96:yard?180:160,cols=air?8:yard?1:4;
-  ctx.strokeRect((i%cols)*w+2,Math.floor(i/cols)*h+2,w-4,h-4);
-  $('camLegend').textContent=(air?'Front and down in pairs. ':yard?'One aircraft per row. ':'Rows of four. ')+'Select a view to inspect it.';
- }else if(air){
-  c.width=600;c.height=296;
-  for(let j=0;j<2;j++)ctx.drawImage(tiles,(actor%8)*192+j*96,Math.floor(actor/8)*96,96,96,j*304,0,296,296);
-  $('camLegend').innerHTML='<b>Front</b> · '+(d.a[actor][7]??'—')+'° next FOV <b style="margin-left:auto">Down</b>';
- }else if(yard){
-  c.width=600;c.height=400;ctx.fillStyle='#eff4fc';ctx.fillRect(0,0,600,400);
-  for(let j=0;j<5;j++)ctx.drawImage(tiles,j*180,run.config.controlled.indexOf(actor)*180,180,180,(j%3)*201,Math.floor(j/3)*201,198,198);
-  ctx.fillStyle='#254974';ctx.font='bold 32px monospace';ctx.textAlign='center';ctx.fillText(id,500,295);ctx.font='24px monospace';ctx.fillText('Round '+tick,500,332);
-  $('camLegend').textContent='North · East · South · West · Down';
- }else{
-  c.width=c.height=500;
-  ctx.drawImage(tiles,actor%4*160,Math.floor(actor/4)*160,160,160,0,0,500,500);
-  const ratio=500/run.config.side;ctx.lineWidth=2;ctx.strokeStyle='#ffdb44';ctx.font='bold 17px monospace';
-  for(const [x,y,w,h,codes] of d.b[actor]){
-   ctx.strokeRect(x*ratio,y*ratio,w*ratio,h*ratio);ctx.fillStyle='#112b47';ctx.fillRect(x*ratio,y*ratio-19,27,19);ctx.fillStyle='white';ctx.fillText(codes[0]||'?',x*ratio+3,y*ratio-4)
-  }
-  $('camLegend').textContent='Candidate boxes · leading class ID · '+d.b[actor].length+' visible';
- }
-}
-$('camera').onclick=e=>{
- if(!wall)return;
- const r=e.target.getBoundingClientRect(),c=e.target,scale=Math.min(r.width/c.width,r.height/c.height),x=(e.clientX-r.left-r.width/2)/scale+c.width/2,y=(e.clientY-r.top-r.height/2)/scale+c.height/2;
- if(x<0||x>=c.width||y<0||y>=c.height)return;
- const i=group==='air'?Math.floor(y/96)*8+Math.floor(x/192):group==='ground'?Math.floor(y/160)*4+Math.floor(x/160):run.config.controlled[Math.floor(y/180)];
- wall=false;select(i)
-};
 function airMessages(){
  const sent=[],inbox=[];
  for(let k=Math.max(0,tick-9);k<=tick;k++)for(const r of get(k)?.w||[]){
@@ -278,7 +227,7 @@ function inspect(d){
   html+=entry('Execution',a?pair('Skill',cap(a.skill))+pair('Target',a.params?.target_id??'—')+pair('Velocity',vec(a.velocity))+(choice?pair('Source',cap(choice.source))+pair('Tool',cap(choice.tool)||'—')+pair('Choice',choice.selected??'—'):''):'Terminal observation. No further action.');
   html+=entry('Received',showMsgs(s?.messages||[]))+entry('Sent',showMsgs(sent));
  }
- $('logBody').innerHTML=html;$('telemetry').innerHTML=metrics;
+ $('logBody').innerHTML='<div id="telemetry">'+metrics+'</div>'+html;
 }
 function modal(title,html){
  pause();$('dialogTitle').textContent=title;$('dialogContent').innerHTML=html;$('modal').showModal();$('dialogContent').scrollTop=0
@@ -292,34 +241,11 @@ $('lift').onclick=()=>{
  modal('Pickup and handover','<p>Illustrated transfer motion between recorded states. Intermediate cable positions are excluded from scoring and agent observations.</p><div class="row"><select id="transfer">'+list.map(({event:e,tick:t},i)=>option(i,'Round '+t+' · '+vehicle(e.i)+' · '+cap(e.kind)+' '+e.id)).join('')+'</select><button id="motion" class="mini">Play transfer</button></div><img id="pose" class="closeup" alt="Cargo suspended from the collector">');
  function draw(j=0){
   clearTimeout(liftTimer);const k=+$('transfer').value;
-  $('pose').src='data/lift/'+k+'-'+j+'.jpg';
-  if(j<10)liftTimer=setTimeout(()=>draw(j+1),170);
+  const pose=$('pose');
+  pose.onload=()=>{if(j<10&&$('modal').open)liftTimer=setTimeout(()=>draw(j+1),170)};
+  pose.src='data/lift/'+k+'-'+j+'.jpg';
  }
  $('transfer').onchange=()=>draw();$('motion').onclick=()=>draw();draw();
-};
-window.receiveReview=({cases,dispatch})=>{
- let horizon='6';
- $('bars').innerHTML=[['tools','Tool default'],['firstword','First word'],['rule','Rule parser'],['once','Qwen at start'],['explicit','Explicit reference']].map(([k,label])=>{
- const n=dispatch[k].joint;return '<div class="graph">'+label+'<span><i style="width:'+100*n/12+'%"></i></span><b>'+n+' / 12</b></div>'
- }).join('');
- $('filter').innerHTML+=Array.from(new Set(cases.map(c=>c.task))).map(k=>option(k,cap(k))).join('');
- function filter(){
-  const rows=cases.filter(r=>(!$('filter').value||r.task===$('filter').value)&&(!$('outcome').value||r['sign'+horizon]===$('outcome').value));
-  $('matches').textContent=rows.length+' of '+cases.length;
-  $('rows').innerHTML=rows.map(r=>'<tr><td>'+clean(r.uid)+'</td><td>'+cap(r.role)+'</td><td>'+cap(r.default)+' '+clean(r.default_target)+'</td><td>'+cap(r.skill)+' '+clean(r.target)+'</td><td>'+Number(r.lag_s).toFixed(2)+'s</td><td class="'+r['sign'+horizon]+'">'+Number(r['d'+horizon]).toPrecision(4)+'</td></tr>').join('');
- }
- function plot(){
-  tabs('horizons','horizon',horizon);
-  const values=['gain','tie','loss'].map(k=>[k,cases.filter(r=>r['sign'+horizon]===k).length]);
-  $('comparison').innerHTML=values.map(([k,v])=>'<div class="'+k+'" style="width:'+v/cases.length*100+'%"></div>').join('');
-  $('counts').innerHTML=values.map(([k,v])=>'<span class="'+k+'">'+v+' '+(k==='gain'?'better':k==='loss'?'worse':'unchanged')+'</span>').join('');
-  const losses=cases.filter(r=>r['sign'+horizon]==='loss');
-  $('analysis').textContent=losses.filter(r=>r.task==='goal_concealment').length+' of the '+losses.length+' losses occurred in goal concealment. '+(horizon==='6'?losses.filter(r=>r.instant_sign6!=='loss').length+' of all '+losses.length+' losses were neutral or beneficial in a separate replay from the earlier request state. ':'')+'Several changes can belong to the same episode.';
-  filter()
- }
- $('filter').onchange=$('outcome').onchange=filter;
- $('horizons').onclick=e=>{if(e.target.dataset.horizon){horizon=e.target.dataset.horizon;plot()}};
- plot()
 };
 window.receiveFiles=files=>{
  const keys=Object.keys(files);
@@ -340,22 +266,56 @@ $('example').onclick=()=>{
  }
  modal('English agent input and output · '+cap(id),html)
 };
-$('receipt').onclick=()=>{
- modal('Archived request · U00-Q001','<p>At launch, U00 sent these two original images to Qwen. The instruction below is an English summary. The model’s recorded rationale and tool note have been translated.</p><div class="receipt"><figure><img src="assets/U00-F0000.jpg" alt="Front view sent to Qwen"><figcaption>Front · U00-F0000</figcaption></figure><figure><img src="assets/U00-D0000.jpg" alt="Downward view sent to Qwen"><figcaption>Down · U00-D0000</figcaption></figure></div><h3>Input at 0.00 s</h3><p>Search from the corner with U01 through U15. Choose one skill and its tool. There are no active tracks or fresh teammate messages. Report an observation or query the team if information is missing.</p><h3>Adopted at 1.00 s</h3><pre>'+clean(JSON.stringify({skill:'search',tool:'scan_sector',focus:'',priority:[],turn:0,radio:'query',reason:'No contact at launch. Fan out toward the unsearched interior.'},null,2))+'</pre><h3>Tool result</h3><p>No valid track was available. The sector scan computed a waypoint at [1470, 67, 1384.67] m.</p><button class="btn blue small" id="receiptJump">Inspect this action in replay</button>');
- $('receiptJump').onclick=()=>{$('modal').close();choose('air',4,0)}
-};
-
-$('expand').onclick=()=>{
- const c=$('camera');
- $('modal').classList.add('expanded');
- modal($('cameraTitle').textContent+' · '+stamp(tick/run.hz),'<canvas id="still" aria-label="Expanded camera preview"></canvas><p class="note">'+clean($('camLegend').textContent)+'</p>');
- const full=$('still');full.width=c.width;full.height=c.height;full.getContext('2d').drawImage(c,0,0);
- if(wall){
-  full.style.cursor='crosshair';
-  full.onclick=e=>{
-   const rect=full.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;
-   let i=group==='air'?Math.floor(y*8)*8+Math.floor(x*8):group==='ground'?Math.floor(y*4)*4+Math.floor(x*4):run.config.controlled[Math.floor(y*run.config.controlled.length)];
-   if(Number.isInteger(i)&&i<run.agents){$('modal').close();wall=false;select(i)}
+const videos=Array.from(document.querySelectorAll('#demos video'));
+function stopClips(except){
+ for(const video of videos)if(video!==except)video.pause();
+}
+for(const video of videos){
+ const figure=video.closest('figure'),info=figure.dataset;
+ const link=figure.querySelector('a'),save=figure.querySelector('button');
+ const sample=()=>{
+  if(video.readyState<2||(!video.currentTime&&video.paused&&!video.played.length))return +info.poster;
+  const frame=Math.min(Math.round(video.duration*4)-1,Math.floor(video.currentTime*4+1e-5));
+  return info.run==='collection_delivery'?(frame<11?2:5):+info.start+frame;
+ };
+ function update(){link.href='?run='+info.run+'&actor='+info.aircraft+'&frame='+sample()+'#replay'}
+ video.onplay=()=>{pause();stopClips(video)};
+ video.ontimeupdate=video.onseeked=video.onpause=update;
+ link.onclick=e=>{
+  if(!runs||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
+  e.preventDefault();video.pause();update();
+  choose(info.run,sample(),+info.aircraft);
+  if(location.protocol==='http:'||location.protocol==='https:')history.replaceState(null,'',link.href);
+  else location.hash='replay';
+  $('replay').scrollIntoView();
+ };
+ save.onclick=()=>{
+  video.pause();
+  const a=document.createElement('a');
+  function download(href,name){a.download=name;a.href=href;document.body.append(a);a.click();a.remove()}
+  const name=info.run+'-'+vehicle(info.aircraft)+'-'+sample();
+  if(video.readyState<2||(!video.currentTime&&!video.played.length)){
+   download(video.poster,name+'.jpg');
+   return;
   }
- }
+  const frame=document.createElement('canvas');
+  frame.width=video.videoWidth;frame.height=video.videoHeight;
+  frame.getContext('2d').drawImage(video,0,0);
+  try{
+   frame.toBlob(blob=>{
+    if(!blob)return;
+    const url=URL.createObjectURL(blob);
+    download(url,name+'-'+Math.floor(video.currentTime*4)+'.png');
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+   },'image/png');
+  }catch(e){
+   modal('Save a frame','<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">online viewer</a> or serve the full checkout over HTTP to export video frames. Your browser restricts local file access.</p>');
+  }
+ };
+}
+$('survey').onclick=()=>{
+ if(group!=='yard')return;
+ $('modal').classList.add('expanded');
+ modal($('mapTitle').textContent+' · '+stamp(tick/run.hz),'<img id="viewFull" alt="Full simulation view" src="'+clean($('survey').src)+'"><a download href="'+clean($('survey').src)+'">Save image</a>');
 };
+$('survey').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('survey').click()}};
