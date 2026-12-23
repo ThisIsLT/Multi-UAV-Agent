@@ -4,6 +4,8 @@
 
 Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the [replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) without installing anything.
 
+[![A reconstructed view of the search formation above Tokyo](data/demos/flight.jpg)](https://thisislt.github.io/Multi-UAV-Agent/#demos)
+
 ## Quick start
 
 Use Python 3.10 or later. Download and extract the [source package](https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip) for the offline examples. Run the following commands from the folder that contains `agent/`. The first example only uses the Python standard library.
@@ -54,6 +56,14 @@ python agent/flight/run.py demo tracking --details
 
 The CPU examples print JSON using synthetic observations. Replace `air` with `static`, `moving` or `tracking` to change tasks. For 3D simulation, follow the [flight setup guide](agent/flight/README.md) to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory.
 
+## How an aircraft makes a decision
+
+![Onboard perception, memory, planning, execution and communication](assets/architecture/agent.svg)
+
+The air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.
+
+Open the [interactive trace](https://thisislt.github.io/Multi-UAV-Agent/#trace) to follow a report from U58 to U36. Select **Qwen request** for the prompt summary and original images, then **Tool call** for the route calculation. See the [cycle timing](assets/architecture/timing.svg), [message exchange](assets/architecture/exchange.svg) and [skill definitions](https://thisislt.github.io/Multi-UAV-Agent/#skills).
+
 ## Optional Qwen integration
 
 The examples above run offline. For a model-backed task, set `QWEN_API_KEY` or `DASHSCOPE_API_KEY` and `QWEN_MODEL` in your local environment. Keep keys out of configuration files and browser code.
@@ -64,11 +74,24 @@ python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --q
 
 The `--qwen` flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.
 
+The recorded model was `qwen3.7-flash`. Across 16 full recordings, 3,228 of 3,234 requests reported 11,268,385 tokens in total. Six ground requests lack usage reports. The [model guide](docs/MODELS.md) explains the inputs and defaults. The [per-task CSV](data/usage.csv) lists input, image, output and total tokens. District B is reported separately.
+
 ## Browse scenes and replays
 
 Open the [Tokyo and New York City gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.
 
 In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a task and aircraft, then move the time slider. **View JSON** opens the selected sample. **Copy replay link** saves the current task, time and aircraft in a URL. See [viewer controls](docs/RECORDINGS.md) and [setup notes](docs/BUILD.md).
+
+### Selected replay outcomes
+
+| Recording | Measure | Result |
+| --- | --- | --- |
+| Air search | Visible within 5 m for five continuous seconds | 24 of 48 aircraft |
+| Extended gallery | Correct fine class and position within 3 m | 105 of 120 vehicles |
+| East and west turns | Moving-vehicle IDF1 | 0.825 and 0.813 |
+| Team tasks | Binary success | 6 of 7 tasks, with two additional reward-only tasks |
+
+Each entry describes an individual run or the indicated set of tasks. The [run summaries](data/runs.json) include false tracks, duplicate reports and identity switches where applicable.
 
 ## Scene and task references
 

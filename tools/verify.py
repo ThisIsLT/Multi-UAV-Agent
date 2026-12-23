@@ -49,11 +49,11 @@ def jpeg_size(f):
     raise ValueError('Missing JPEG frame header')
 
 def check_clip(path):
-    clips={'air.mp4':56,'parked.mp4':40,'delivery.mp4':22}
+    clips={'flight.mp4':1120,'ground.mp4':1008,'yard.mp4':1248,'district.mp4':344}
     data=path.read_bytes()
     require(path.name in clips and data[4:8]==b'ftyp',path.name)
     i=data.find(b'avc1',data.index(b'stsd'))
-    require(i>0 and data[i+28:i+32]==b'\x05\x00\x05\x00','Expected H.264 at 1280 x 1280')
+    require(i>0 and data[i+28:i+32]==b'\x07\x80\x04\x38','Expected H.264 at 1920 x 1080')
     j=data.index(b'stsz')
     require(int.from_bytes(data[j+12:j+16],'big')==clips[path.name],'Incorrect clip length')
     require(data.index(b'moov')<data.index(b'mdat'),'Missing fast-start header')
@@ -79,7 +79,7 @@ def main():
         require(p.is_file() and not p.is_symlink() and digest(p)==h,'Missing or changed file '+rel)
         n=p.stat().st_size
         total+=n
-        require(n<25*1024**2,'Oversized public file '+rel)
+        require(n<(90 if p.suffix=='.mp4' else 25)*1024**2,'Oversized public file '+rel)
         require(not pattern.search(rel),'Invalid name '+rel)
         require(not re.search(r'(^|/)(\.env|\.secrets|credentials\.json|id_rsa|auth\.json)|\.(pem|key|log|pfx|token)$',rel,re.I),'Private file '+rel)
         if p.suffix=='.mp4':
@@ -91,7 +91,7 @@ def main():
                 f.seek(-2,2)
                 require(start==b'\xff\xd8' and f.read()==b'\xff\xd9','Invalid JPEG '+rel)
                 if rel.startswith('data/'):
-                    require(jpeg_size(f)==(1280,1280),'Unexpected demo resolution '+rel)
+                    require(jpeg_size(f)==((1080,1920) if rel.startswith('data/demos/') else (1280,1280)),'Unexpected demo resolution '+rel)
             continue
         if p.suffix in ('.woff2','.zip','.npz'):continue
         if p.suffix=='.glb':
@@ -127,7 +127,7 @@ def main():
                 require(u.fragment in tags[key],rel+' missing anchor '+link)
             count+=1
     print('Checked',len(expected),'manifest entries,',total,'bytes and',count,'local links')
-    for name in ('air','parked','delivery'):
+    for name in ('flight','ground','yard','district'):
         require('data/demos/'+name+'.mp4' in expected,'Missing demonstration clip')
     runs=read('data/runs.json')
     require(len(runs)==16 and len(read('data/english.json'))==13,'Missing runs or demos')
@@ -167,6 +167,29 @@ def main():
     require(len(lift)==8 and all(e['frames']==11 for e in lift),'Cargo events')
     for i in range(8):
         for j in range(11):require(f'data/lift/{i}-{j}.jpg' in expected,'Cargo image')
+    show=json.loads((BASE/'data/show.js').read_text(encoding='utf8').removeprefix('window.flightRecords='))
+    with (BASE/'data/usage.csv').open(encoding='utf8') as f:
+        costs=list(csv.DictReader(f))
+    require(costs==[{k:str(v) for k,v in row.items()} for row in show['usage']],'Token table mismatch')
+    require(len(costs)==17 and set(row['id'] for row in costs[:-1])==set(runs) and costs[-1]['id']=='DistrictB','Usage coverage')
+    for row in show['usage']:
+        require(0<=row['image']<=row['input'] and row['total']==row['input']+row['output'],'Invalid token totals')
+        require(row['model']=='qwen3.7-flash' and row['measured']<=row['requests'],'Usage report')
+    require(sum(row['total'] for row in show['usage'][:-1])==11268385,'Main replay total')
+    for role,name in zip(show['roles'],('search','blue3')):
+        require(role==read('agent/flight/flight16x48/'+name+'_team.json'),'Skill definitions')
+    require(len(show['cases'])==3,'Missing trace')
+    for case in show['cases']:
+        require(case['request']<case['adopted']<case['effective'],'Request timing')
+        require(case['decision']['tool']==case['action']['tool'],'Tool mapping')
+        for img in case['images']:
+            require(expected.get('assets/inputs/'+Path(img['path']).name)==img['sha256'],'Request JPEG mismatch')
+        ids=[case['sourceFrame'],case['tool']['frame']]
+        for t in (case['request'],case['effective'],case['effective']+.25):
+            ids.extend([case['receiver']+'-'+cam+format(round(t*4),'04') for cam in 'FD'])
+        for view in ids:require('data/views/'+view+'.jpg' in expected,'Missing view '+view)
+    for name in ('agent','timing','exchange'):
+        require('assets/architecture/'+name+'.svg' in expected,'Missing architecture figure')
     records=wrapper('data/review.js')
     with (BASE/'data/decisions.csv').open(encoding='utf8') as f: cases=list(csv.DictReader(f))
     require(cases==records['cases'] and Counter(r['sign6'] for r in cases)==Counter(gain=22,tie=23,loss=107),'Decision review')

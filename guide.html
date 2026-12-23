@@ -1,10 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=3"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=4"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
 <nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide"><h1 id="multi-uav-agent">Multi-UAV-Agent</h1>
 <p>Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">replay viewer</a> without installing anything.</p>
+<p><a href="https://thisislt.github.io/Multi-UAV-Agent/#demos"><img alt="A reconstructed view of the search formation above Tokyo" src="data/demos/flight.jpg" /></a></p>
 <h2 id="quick-start">Quick start</h2>
 <p>Use Python 3.10 or later. Download and extract the <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source package</a> for the offline examples. Run the following commands from the folder that contains <code>agent/</code>. The first example only uses the Python standard library.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --out runs/first
@@ -55,14 +56,52 @@ python agent/flight/run.py demo air --details
 python agent/flight/run.py demo tracking --details
 </code></pre>
 <p>The CPU examples print JSON using synthetic observations. Replace <code>air</code> with <code>static</code>, <code>moving</code> or <code>tracking</code> to change tasks. For 3D simulation, follow the <a href="agent/flight/README.md">flight setup guide</a> to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory.</p>
+<h2 id="how-an-aircraft-makes-a-decision">How an aircraft makes a decision</h2>
+<p><img alt="Onboard perception, memory, planning, execution and communication" src="assets/architecture/agent.svg" /></p>
+<p>The air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.</p>
+<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#trace">interactive trace</a> to follow a report from U58 to U36. Select <strong>Qwen request</strong> for the prompt summary and original images, then <strong>Tool call</strong> for the route calculation. See the <a href="assets/architecture/timing.svg">cycle timing</a>, <a href="assets/architecture/exchange.svg">message exchange</a> and <a href="https://thisislt.github.io/Multi-UAV-Agent/#skills">skill definitions</a>.</p>
 <h2 id="optional-qwen-integration">Optional Qwen integration</h2>
 <p>The examples above run offline. For a model-backed task, set <code>QWEN_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> and <code>QWEN_MODEL</code> in your local environment. Keep keys out of configuration files and browser code.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --qwen --out runs/online
 </code></pre>
 <p>The <code>--qwen</code> flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.</p>
+<p>The recorded model was <code>qwen3.7-flash</code>. Across 16 full recordings, 3,228 of 3,234 requests reported 11,268,385 tokens in total. Six ground requests lack usage reports. The <a href="#models">model guide</a> explains the inputs and defaults. The <a href="data/usage.csv">per-task CSV</a> lists input, image, output and total tokens. District B is reported separately.</p>
 <h2 id="browse-scenes-and-replays">Browse scenes and replays</h2>
 <p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/scenes/">Tokyo and New York City gallery</a> to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.</p>
 <p>In the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>, choose a task and aircraft, then move the time slider. <strong>View JSON</strong> opens the selected sample. <strong>Copy replay link</strong> saves the current task, time and aircraft in a URL. See <a href="#evidence">viewer controls</a> and <a href="#build">setup notes</a>.</p>
+<h3 id="selected-replay-outcomes">Selected replay outcomes</h3>
+<table>
+<thead>
+<tr>
+<th>Recording</th>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Air search</td>
+<td>Visible within 5 m for five continuous seconds</td>
+<td>24 of 48 aircraft</td>
+</tr>
+<tr>
+<td>Extended gallery</td>
+<td>Correct fine class and position within 3 m</td>
+<td>105 of 120 vehicles</td>
+</tr>
+<tr>
+<td>East and west turns</td>
+<td>Moving-vehicle IDF1</td>
+<td>0.825 and 0.813</td>
+</tr>
+<tr>
+<td>Team tasks</td>
+<td>Binary success</td>
+<td>6 of 7 tasks, with two additional reward-only tasks</td>
+</tr>
+</tbody>
+</table>
+<p>Each entry describes an individual run or the indicated set of tasks. The <a href="data/runs.json">run summaries</a> include false tracks, duplicate reports and identity switches where applicable.</p>
 <h2 id="scene-and-task-references">Scene and task references</h2>
 <ul>
 <li><a href="https://github.com/jeantimex/tokyo">Procedural Tokyo</a> by Yong Su. Scene sources include <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a> and <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI</a>.</li>
@@ -84,9 +123,48 @@ python agent/flight/run.py demo tracking --details
 <li>Select <strong>View JSON</strong> to inspect identifiers and structured fields. <strong>English agent I/O</strong> opens a separate offline example for the selected task.</li>
 <li>Use <strong>Copy replay link</strong> to share the current task, aircraft and sample. A full local checkout also works by opening <code>index.html</code>.</li>
 </ul>
-<h3 id="camera-views">Camera views</h3>
-<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">demo clips</a> show selected views rendered at 1280 × 1280. Use the native video controls to pause, seek and enter full screen. <strong>Save frame</strong> exports the displayed frame at its encoded resolution.</p>
-<p>The flight clips use recorded camera poses at four samples per second. Team views use the stored scene state. The cargo sequence uses interpolated poses to illustrate the transfer. These visualizations are separate from the camera inputs used by the controller.</p>
+<h3 id="video-chapters">Video chapters</h3>
+<p>Choose a <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">recording</a>, then use the chapter links to skip to a particular interaction. <strong>Save frame</strong> exports a 1920 × 1080 image. <strong>Open flight record</strong> selects the corresponding aircraft and sample. For a team task it opens the source round. Before playback both controls refer to the poster.</p>
+<table>
+<thead>
+<tr>
+<th>Recording</th>
+<th>Source</th>
+<th>Chapter times in the video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Air search · 56 s</td>
+<td>AirRT3Local, external views reconstructed from 20 Hz flight states</td>
+<td>Departure at 0 s, descent at 16 s, approach at 23 s, alert at 36 s, response at 42 s, second approach at 49 s</td>
+</tr>
+<tr>
+<td>Flight log · 86 s</td>
+<td>District B, excerpts of the original map at 4 Hz with a synchronized local view</td>
+<td>Departure at 0 s, renewed contact at 22 s, shared observation at 50 s</td>
+</tr>
+<tr>
+<td>Vehicle tracking · 42 s</td>
+<td>TurnEast, paired camera poses at 4 Hz</td>
+<td>U08 to U04 at 0 s, U00 to U01 at 18 s, U01 to U02 at 31 s</td>
+</tr>
+<tr>
+<td>Team tasks · 52 s</td>
+<td>Circle formation, guided navigation and delivery</td>
+<td>Formation at 0 s, radio guidance at 16 s, transfer at 32.125 s</td>
+</tr>
+</tbody>
+</table>
+<p>The air video uses illustrative facades, an external camera and enlarged aircraft in some shots. Its clock shows simulation time. District B uses a different run and has no matching map in the viewer. The ground video uses evaluation overlays to identify the same vehicle across camera views. The vehicle outline and route are for inspection only. The team video illustrates winch motion and interpolates between recorded rounds.</p>
+<h3 id="follow-a-decision">Follow a decision</h3>
+<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#trace">five-module trace</a>. The numbered events use simulation time. <strong>Play events</strong> slows the sequence for reading. Select a number for the input, output and source reference. <strong>Map</strong> jumps to the corresponding sample. <strong>Timing, packets and source records</strong> shows cycle durations, the active request, delivery times and original image hashes.</p>
+<ul>
+<li><strong>U58 alert to U36</strong> follows a sparse detection through local track L036, a cover route, a query and a reply. The model receives a summary of local tracks. The packet number remains available to the controller for auditing.</li>
+<li><strong>U63 alert to U34</strong> shows a different interval between receiving a peer observation and adopting a plan.</li>
+<li><strong>U11 follows and answers U06</strong> shows the two cameras and a crop sent with the request. The execution tool reads a more recent observation. A later reply points to a report already sent.</li>
+</ul>
+<p>Each <strong>Qwen request</strong> shows the original request images and an English summary of the archived prompt. Other camera views are reconstructions from the logged poses. The <a href="https://thisislt.github.io/Multi-UAV-Agent/#skills">prompt library</a> uses current English examples. Communication, track updates and command checks are controller operations. A received message alone does not establish that a later action depended on it.</p>
 <h3 id="read-a-sample">Read a sample</h3>
 <p>The <strong>Agent inspector</strong> follows the selected aircraft. Air messages include a packet number, sender and availability time. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.</p>
 <p>The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.</p>
@@ -127,6 +205,99 @@ python agent/flight/run.py demo tracking --details
 <h3 id="goal-concealment">Goal concealment</h3>
 <p><code>--task goal_concealment</code></p>
 <p>Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent infers a goal from visible motion. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.</p>
+<h2 id="models">Models and token usage</h2>
+<p>The replay viewer and offline examples make no model calls. To run online, set <code>QWEN_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> in your local environment and enable <code>--qwen</code>. To use the model identifier in the recordings, set <code>QWEN_MODEL</code> to <code>qwen3.7-flash</code>.</p>
+<h3 id="current-controllers">Current controllers</h3>
+<table>
+<thead>
+<tr>
+<th>Controller</th>
+<th>Model selection</th>
+<th>What the model does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="agent/flight/flight16x48/provider.py">Air search</a></td>
+<td>Defaults to <code>qwen3.7-flash</code> when <code>QWEN_MODEL</code> is unset</td>
+<td>Uses local observations and images to propose a skill, tool, turn, radio action and track focus.</td>
+</tr>
+<tr>
+<td><a href="agent/flight/rt_suite/protocol3.py">Ground search</a></td>
+<td>Shares the flight provider and default</td>
+<td>Reviews candidate crops against the vehicle guide, selects a local target and class code, and requests a scan, verification or follow action.</td>
+</tr>
+<tr>
+<td><a href="agent/yard/model.py">Team tasks</a></td>
+<td>Requires an explicit <code>QWEN_MODEL</code> with <code>--mode plan</code> or <code>--mode step</code></td>
+<td>Selects among available actions from a text prompt.</td>
+</tr>
+</tbody>
+</table>
+<p>The recorded team runs included images. The current team client sends text only, so its input counts will differ. See the <a href="agent/flight/README.md">flight guide</a> and <a href="agent/yard/README.md">team guide</a> for setup.</p>
+<h3 id="recorded-usage">Recorded usage</h3>
+<p>The <a href="data/usage.csv">per-run CSV</a> covers complete simulations, including portions outside the video excerpts. All recorded model identifiers are <code>qwen3.7-flash</code>. The first 16 IDs match the <a href="data/runs.json">replay index</a>. District B is an earlier, separate recording.</p>
+<table>
+<thead>
+<tr>
+<th>Runs</th>
+<th style="text-align: right;">Requests</th>
+<th style="text-align: right;">Measured</th>
+<th style="text-align: right;">Input</th>
+<th style="text-align: right;">Of which image</th>
+<th style="text-align: right;">Output</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Air (1)</td>
+<td style="text-align: right;">2,614</td>
+<td style="text-align: right;">2,614</td>
+<td style="text-align: right;">9,318,574</td>
+<td style="text-align: right;">1,057,254</td>
+<td style="text-align: right;">192,029</td>
+<td style="text-align: right;">9,510,603</td>
+</tr>
+<tr>
+<td>Ground (6)</td>
+<td style="text-align: right;">543</td>
+<td style="text-align: right;">537</td>
+<td style="text-align: right;">1,636,168</td>
+<td style="text-align: right;">1,179,080</td>
+<td style="text-align: right;">15,712</td>
+<td style="text-align: right;">1,651,880</td>
+</tr>
+<tr>
+<td>Team (9)</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">102,995</td>
+<td style="text-align: right;">25,410</td>
+<td style="text-align: right;">2,907</td>
+<td style="text-align: right;">105,902</td>
+</tr>
+<tr>
+<td><strong>Replay total (16)</strong></td>
+<td style="text-align: right;"><strong>3,234</strong></td>
+<td style="text-align: right;"><strong>3,228</strong></td>
+<td style="text-align: right;"><strong>11,057,737</strong></td>
+<td style="text-align: right;"><strong>2,261,744</strong></td>
+<td style="text-align: right;"><strong>210,648</strong></td>
+<td style="text-align: right;"><strong>11,268,385</strong></td>
+</tr>
+<tr>
+<td>District B (archive)</td>
+<td style="text-align: right;">2,558</td>
+<td style="text-align: right;">2,553</td>
+<td style="text-align: right;">9,188,813</td>
+<td style="text-align: right;">2,066,670</td>
+<td style="text-align: right;">172,172</td>
+<td style="text-align: right;">9,360,985</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Measured</strong> counts calls with recorded input, output and total token counts, including replies the controller did not apply. <strong>Input includes image tokens.</strong> Total equals input plus output. Six ground requests and five District B requests lack complete usage reports. Their token counts remain unknown and are excluded from the sums.</p>
 <h2 id="build">Setup notes</h2>
 <h3 id="choose-a-package">Choose a package</h3>
 <p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source ZIP</a> includes the offline controllers, task configurations and tests. Use a <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">full checkout</a> for the interactive viewer, media and vehicle meshes. City tiles and terrain caches are separate downloads.</p>

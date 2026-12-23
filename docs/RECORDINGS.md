@@ -11,11 +11,28 @@ Choose **Air search**, **Ground search** or **Team tasks** in the [viewer](https
 - Select **View JSON** to inspect identifiers and structured fields. **English agent I/O** opens a separate offline example for the selected task.
 - Use **Copy replay link** to share the current task, aircraft and sample. A full local checkout also works by opening `index.html`.
 
-## Camera views
+## Video chapters
 
-The [demo clips](https://thisislt.github.io/Multi-UAV-Agent/#demos) show selected views rendered at 1280 × 1280. Use the native video controls to pause, seek and enter full screen. **Save frame** exports the displayed frame at its encoded resolution.
+Choose a [recording](https://thisislt.github.io/Multi-UAV-Agent/#demos), then use the chapter links to skip to a particular interaction. **Save frame** exports a 1920 × 1080 image. **Open flight record** selects the corresponding aircraft and sample. For a team task it opens the source round. Before playback both controls refer to the poster.
 
-The flight clips use recorded camera poses at four samples per second. Team views use the stored scene state. The cargo sequence uses interpolated poses to illustrate the transfer. These visualizations are separate from the camera inputs used by the controller.
+| Recording | Source | Chapter times in the video |
+| --- | --- | --- |
+| Air search · 56 s | AirRT3Local, external views reconstructed from 20 Hz flight states | Departure at 0 s, descent at 16 s, approach at 23 s, alert at 36 s, response at 42 s, second approach at 49 s |
+| Flight log · 86 s | District B, excerpts of the original map at 4 Hz with a synchronized local view | Departure at 0 s, renewed contact at 22 s, shared observation at 50 s |
+| Vehicle tracking · 42 s | TurnEast, paired camera poses at 4 Hz | U08 to U04 at 0 s, U00 to U01 at 18 s, U01 to U02 at 31 s |
+| Team tasks · 52 s | Circle formation, guided navigation and delivery | Formation at 0 s, radio guidance at 16 s, transfer at 32.125 s |
+
+The air video uses illustrative facades, an external camera and enlarged aircraft in some shots. Its clock shows simulation time. District B uses a different run and has no matching map in the viewer. The ground video uses evaluation overlays to identify the same vehicle across camera views. The vehicle outline and route are for inspection only. The team video illustrates winch motion and interpolates between recorded rounds.
+
+## Follow a decision
+
+Open the [five-module trace](https://thisislt.github.io/Multi-UAV-Agent/#trace). The numbered events use simulation time. **Play events** slows the sequence for reading. Select a number for the input, output and source reference. **Map** jumps to the corresponding sample. **Timing, packets and source records** shows cycle durations, the active request, delivery times and original image hashes.
+
+- **U58 alert to U36** follows a sparse detection through local track L036, a cover route, a query and a reply. The model receives a summary of local tracks. The packet number remains available to the controller for auditing.
+- **U63 alert to U34** shows a different interval between receiving a peer observation and adopting a plan.
+- **U11 follows and answers U06** shows the two cameras and a crop sent with the request. The execution tool reads a more recent observation. A later reply points to a report already sent.
+
+Each **Qwen request** shows the original request images and an English summary of the archived prompt. Other camera views are reconstructions from the logged poses. The [prompt library](https://thisislt.github.io/Multi-UAV-Agent/#skills) uses current English examples. Communication, track updates and command checks are controller operations. A received message alone does not establish that a later action depended on it.
 
 ## Read a sample
 

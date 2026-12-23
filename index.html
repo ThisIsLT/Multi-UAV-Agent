@@ -5,8 +5,9 @@
 <title>Multi-UAV-Agent · Multi-agent flight simulation</title>
 <meta name="description" content="Python tools for multi-UAV search, tracking and team coordination. Browse simulation views, inspect agent messages and run a task locally.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/main.css?v=3">
-<script defer src="assets/app.js?v=3"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script>
+<link rel="stylesheet" href="assets/main.css?v=4"><link rel="stylesheet" href="assets/show.css?v=4">
+<script defer src="assets/app.js?v=4"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script>
+<script defer src="data/show.js?v=4"></script><script defer src="assets/show.js?v=4"></script>
 </head>
 <body id="top">
 <main>
@@ -16,30 +17,55 @@
 <nav class="resources" aria-label="Project resources">
 <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">GitHub</a>
 <a href="guide.html#quick-start">Quick start</a>
-<a href="#replay">Replay viewer</a>
+<a href="#architecture">Architecture</a>
+<a href="#trace">Agent trace</a>
+<a href="#replay">Flight replay</a>
+<a href="#usage">Token usage</a>
 <a href="scenes/index.html">Scenes</a>
-<a href="guide.html">Guide</a>
 </nav>
-<div id="demos" aria-label="Video examples">
-<figure data-start="228" data-run="air" data-aircraft="11" data-poster="256">
-<video controls playsinline preload="none" poster="data/demos/air.jpg" src="data/demos/air.mp4" aria-label="Aerial tracking through a forward camera"></video>
-<figcaption>Aerial tracking</figcaption>
-<div><a href="?run=air&amp;actor=11&amp;frame=256#replay">View trace</a><button type="button">Save frame</button></div>
-</figure>
-<figure data-start="0" data-run="StaticStable" data-aircraft="13" data-poster="20">
-<video controls playsinline preload="none" poster="data/demos/parked.jpg" src="data/demos/parked.mp4" aria-label="Overhead view of parked vehicles in Tokyo"></video>
-<figcaption>Vehicle search</figcaption>
-<div><a href="?run=StaticStable&amp;actor=13&amp;frame=20#replay">View trace</a><button type="button">Save frame</button></div>
-</figure>
-<figure data-start="2" data-run="collection_delivery" data-aircraft="0" data-poster="2">
-<video controls playsinline preload="none" poster="data/lift/0-5.jpg" src="data/demos/delivery.mp4" aria-label="Illustration of a package pickup and handover"></video>
-<figcaption>Pickup and delivery</figcaption>
-<div><a href="?run=collection_delivery&amp;actor=0&amp;frame=2#replay">View trace</a><button type="button">Save frame</button></div>
-</figure>
+<div id="demos" aria-label="Flight videos">
+<div id="filmTabs" class="switches" role="group" aria-label="Select recording">
+<button data-film="flight" aria-pressed="true">Air search <small>0:56</small></button>
+<button data-film="district">Flight log <small>1:26</small></button>
+<button data-film="ground">Vehicle tracking <small>0:42</small></button>
+<button data-film="yard">Team tasks <small>0:52</small></button>
 </div>
-<p class="caption">The flight clips use recorded camera poses. The delivery clip illustrates the motion between recorded states.<br>Pause a clip to save a 1280 × 1280 frame or open the corresponding point in the replay.</p>
+<div class="cinema"><video id="movie" controls playsinline preload="none" poster="data/demos/flight.jpg" src="data/demos/flight.mp4" aria-label="Multi-aircraft search in Tokyo"></video><button hidden id="begin" aria-label="Play selected video"><span>▶</span></button></div>
+<div id="chapters" role="group" aria-label="Video chapters"></div>
+<p id="filmNote"></p>
+<div class="filmActions"><a id="sync" href="#replay">Open flight record</a><button id="capture">Save frame</button><a id="dlFilm" download href="data/demos/flight.mp4">Download MP4</a></div>
+</div>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>
+<section class="wrap paper" id="architecture">
+<h2>Agent architecture</h2>
+<p class="standfirst">Each aircraft keeps its own tracks and reads messages delivered to its inbox. Qwen proposes a skill and a tool. The controller checks the proposal against the latest local state before issuing a command.</p>
+<div class="switches" id="figTabs" role="group" aria-label="Architecture figures"><button data-fig="agent" aria-pressed="true">Five modules</button><button data-fig="timing">Real-time scheduling</button><button data-fig="exchange">Team messages</button></div>
+<figure class="drawing"><a id="vector" href="assets/architecture/agent.svg" target="_blank" rel="noopener"><img id="diagram" width="1080" height="510" src="assets/architecture/agent.svg" alt="Five modules on each aircraft"></a><figcaption id="figCaption"></figcaption></figure>
+</section>
+<section class="wrap paper" id="trace">
+<h2>Inside a flight decision</h2>
+<p class="standfirst">Follow a recorded request from camera exposure to motion. Select a numbered event for its inputs, outputs and source record. Events at the same time follow the recorded sequence.</p>
+<div class="switches" id="caseTabs" role="group" aria-label="Recorded decisions"></div>
+<div class="traceBox">
+<div class="traceTop"><strong id="caseTitle"></strong><span id="latency"></span></div>
+<div id="lanes"></div>
+<div class="traceBar"><button id="animate">Play events</button><button id="earlier" aria-label="Previous event">‹</button><button id="later" aria-label="Next event">›</button><output id="atEvent"></output><a id="toTrace" href="#replay">Open on map</a></div>
+<div id="eventBody"></div>
+<details id="technical"><summary>Timing, packets and source records</summary><div id="timingData"></div></details>
+</div>
+<p class="note" id="limits"></p>
+</section>
+<section class="wrap paper" id="skills">
+<h2>Skills, tools and prompts</h2>
+<p class="standfirst">A skill describes when to act and what to achieve. Its tool computes a route, camera setting or maneuver from current data. Choose a role to inspect the English controller definitions.</p>
+<div class="selection"><label>Role <select id="rolePick"><option value="0">Search</option><option value="1">Evasion</option></select></label><label>Skill <select id="skillPick"></select></label><a id="roleFile">Role definition</a></div>
+<div id="contract"></div>
+<details id="promptLibrary"><summary>English prompts and example outputs for all task families</summary>
+<p class="note">These are offline examples from the current English code. Only the planner uses a language prompt in the air controller. The other modules use observations, tracks, packets and commands.</p>
+<div class="selection"><select id="promptTask" aria-label="Prompt example"></select><select id="promptPart" aria-label="Example field"></select><a href="data/english.json" download>Download examples</a></div><pre id="promptSample"></pre></details>
+</section>
+
 <section class="wrap section" id="replay">
 <div class="row spread"><h2>Flight replay</h2><div class="tabs" id="group" role="group" aria-label="Replay family"><button data-group="air" aria-pressed="true">Air search</button><button data-group="ground">Ground search</button><button data-group="yard">Team tasks</button></div></div>
 <div id="tasks" class="taskRow"></div>
@@ -68,6 +94,22 @@
 <div class="context"><p id="objective"></p></div>
 <p class="note">Select an aircraft to inspect its position, messages and actions. For team tasks, select the scene image to open it at full resolution. <a href="guide.html#evidence">Viewer controls</a></p>
 </section>
+<section id="usage" class="wrap paper">
+<h2>Recorded results and model usage</h2>
+<p class="standfirst">These figures describe individual simulations. The air, vehicle and team tasks use different criteria.</p>
+<div class="wide"><table class="findings"><thead><tr><th>Recording</th><th>Criterion</th><th>Result</th></tr></thead><tbody>
+<tr><td><a href="?run=air&amp;frame=262&amp;actor=11#replay">Air search</a></td><td>Continuous visibility within 5 m for 5 s</td><td>24 of 48 aircraft</td></tr>
+<tr><td><a href="?run=AtlasExtraStatic#replay">Parked vehicles</a></td><td>Position within 3 m and correct fine class</td><td>105 of 120 vehicles</td></tr>
+<tr><td><a href="?run=TurnEast#replay">East</a> / <a href="?run=TurnWest#replay">West</a> turns</td><td>Identity F1 for moving vehicles</td><td>0.825 / 0.813</td></tr>
+<tr><td><a href="?run=collection_delivery#replay">Team tasks</a></td><td>Binary success in seven tasks. Two use rewards only.</td><td>6 of 7 passed</td></tr>
+</tbody></table></div>
+<p class="standfirst">The 16 replays used <code>qwen3.7-flash</code>. The provider reported <strong>11,268,385 tokens</strong> for 3,228 of 3,234 requests. Six ground requests lack usage reports. District B is a separate recording.</p>
+<details id="costs"><summary>Tokens by task and recording</summary>
+<p class="note">Counts cover each full simulation, including unused responses. Input includes image tokens. Missing usage is excluded. The recorded team runs included images, while the current team client uses text.</p>
+<div class="wide"><table id="byTask"><thead><tr><th>Recording</th><th>Measured / sent</th><th>Input</th><th>Of which image</th><th>Output</th><th>Total</th></tr></thead><tbody></tbody></table></div></details>
+<p class="note"><a href="guide.html#models">Model settings and counts</a> · <a href="data/usage.csv" download>Download token usage (CSV)</a> · <a href="data/runs.json" download>Run summaries (JSON)</a></p>
+</section>
+
 <section class="wrap" id="gallery">
 <h2>Scenes</h2>
 <div><a href="scenes/index.html?city=tokyo"><img src="assets/cities/tokyo.jpg" width="1920" height="1080" loading="lazy" alt="Rendered aerial view of Tokyo Station">Tokyo</a>

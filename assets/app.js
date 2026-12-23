@@ -66,7 +66,7 @@ function choose(name,at,user){
  $('objective').innerHTML='<strong>Objective. </strong>'+tasks[key][1];
  $('config').href='configs/'+group+'.json';$('lift').hidden=key!=='collection_delivery';$('catalog').hidden=!ground;
  $('truthWrap').hidden=!ground;
- $('legend').innerHTML=air?'<span style="--c:#2059d5">Search</span><span style="--c:#cf5726">Evasion</span><span style="--c:#66758c">Found</span> Higher aircraft appear larger.':
+ $('legend').innerHTML=air?'<span style="--c:#cf5726">Search</span><span style="--c:#2059d5">Evasion</span><span style="--c:#66758c">Found</span> Higher aircraft appear larger.':
  ground?'<span style="--c:#2059d5">Aircraft</span><span style="--c:#00826e">Reported track</span> 240 m square':
  'Evaluator view · fixed and controlled roles';
  $('events').innerHTML=air?'<label for="jump">Observation windows</label><select id="jump">'+option('', 'Jump to an event')+run.found.map((e,i)=>option(i,stamp(e.start)+' · '+vehicle(e.first)+' → '+vehicle(e.i))).join('')+'</select>':
@@ -161,15 +161,15 @@ function map(d,bg){
  positions=d.p.map(xy);
  const order=d.p.map((_,i)=>i).filter(i=>i!==actor);order.push(actor);
  for(const i of order){
-  const selected=i===actor,evader=air&&i>=16;
+  const selected=i===actor,searcher=air&&i<16;
   ctx.beginPath();
   for(let k=Math.max(0,tick-(selected?115:56));k<=tick;k++){const prev=get(k);if(prev)ctx.lineTo(...xy(prev.p[i]))}
-  ctx.lineWidth=selected?6:2.8;ctx.strokeStyle=evader?(selected?'#c24e0b':'#d25b20a6'):(selected?'#144bce':'#2059d59f');ctx.stroke();
+  ctx.lineWidth=selected?6:2.8;ctx.strokeStyle=searcher?(selected?'#c24e0b':'#d25b20a6'):(selected?'#144bce':'#2059d59f');ctx.stroke();
  }
  for(const i of order){
   const p=d.p[i],h=Math.max(0,Math.min(1,(p[1]-10)/80)),[x,y]=positions[i],sel=i===actor;
   const done=air&&run.summary.found[i]!=null&&run.summary.found[i]<=tick/4;
-  drone(ctx,x,y,(.85+h*.68)*(sel?1.32:1),air&&i>=16?20:222,33+h*24,p[3]||0,sel,done);
+  drone(ctx,x,y,(.85+h*.68)*(sel?1.32:1),air&&i<16?20:210,33+h*24,p[3]||0,sel,done);
   if(sel){
    const a=Math.min(L-86,Math.max(6,x+24)),b=Math.min(L-43,Math.max(6,y-46));
    ctx.fillStyle='#10233c';ctx.fillRect(a,b,80,38);ctx.fillStyle='#fff';ctx.font='bold 26px monospace';ctx.fillText(vehicle(i),a+16,b+28)
@@ -266,53 +266,7 @@ $('example').onclick=()=>{
  }
  modal('English agent input and output · '+cap(id),html)
 };
-const videos=Array.from(document.querySelectorAll('#demos video'));
-function stopClips(except){
- for(const video of videos)if(video!==except)video.pause();
-}
-for(const video of videos){
- const figure=video.closest('figure'),info=figure.dataset;
- const link=figure.querySelector('a'),save=figure.querySelector('button');
- const sample=()=>{
-  if(video.readyState<2||(!video.currentTime&&video.paused&&!video.played.length))return +info.poster;
-  const frame=Math.min(Math.round(video.duration*4)-1,Math.floor(video.currentTime*4+1e-5));
-  return info.run==='collection_delivery'?(frame<11?2:5):+info.start+frame;
- };
- function update(){link.href='?run='+info.run+'&actor='+info.aircraft+'&frame='+sample()+'#replay'}
- video.onplay=()=>{pause();stopClips(video)};
- video.ontimeupdate=video.onseeked=video.onpause=update;
- link.onclick=e=>{
-  if(!runs||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
-  e.preventDefault();video.pause();update();
-  choose(info.run,sample(),+info.aircraft);
-  if(location.protocol==='http:'||location.protocol==='https:')history.replaceState(null,'',link.href);
-  else location.hash='replay';
-  $('replay').scrollIntoView();
- };
- save.onclick=()=>{
-  video.pause();
-  const a=document.createElement('a');
-  function download(href,name){a.download=name;a.href=href;document.body.append(a);a.click();a.remove()}
-  const name=info.run+'-'+vehicle(info.aircraft)+'-'+sample();
-  if(video.readyState<2||(!video.currentTime&&!video.played.length)){
-   download(video.poster,name+'.jpg');
-   return;
-  }
-  const frame=document.createElement('canvas');
-  frame.width=video.videoWidth;frame.height=video.videoHeight;
-  frame.getContext('2d').drawImage(video,0,0);
-  try{
-   frame.toBlob(blob=>{
-    if(!blob)return;
-    const url=URL.createObjectURL(blob);
-    download(url,name+'-'+Math.floor(video.currentTime*4)+'.png');
-    setTimeout(()=>URL.revokeObjectURL(url),15000);
-   },'image/png');
-  }catch(e){
-   modal('Save a frame','<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">online viewer</a> or serve the full checkout over HTTP to export video frames. Your browser restricts local file access.</p>');
-  }
- };
-}
+function stopClips(){$('movie').pause(); window.stopTrace?.()}
 $('survey').onclick=()=>{
  if(group!=='yard')return;
  $('modal').classList.add('expanded');

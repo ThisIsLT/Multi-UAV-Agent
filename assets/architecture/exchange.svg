@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1080 510" width="1080" height="510" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+<title id="title">From a team alert to a new command</title>
+<desc id="desc">U58 sends a report to the team. U36 reads it from its inbox, looks up L036 in local memory and requests a plan. The selected conceal skill calls cover_route. U36 then asks the team for updates. U58 replies by referring to an alert. Time labels are recorded values. Event rows are evenly spaced.</desc>
+<defs><marker id="arr455d70" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#455d70"/></marker><marker id="arr225e99" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#225e99"/></marker><marker id="arr086e68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086e68"/></marker><marker id="arra15012" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a15012"/></marker><marker id="arr182e41" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182e41"/></marker></defs>
+<rect x="0" y="0" width="1080" height="510" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="17" y="34" font-size="26" fill="#182e41" font-weight="650" text-anchor="start">From a team alert to a new command</text>
+<text x="1062" y="34" font-size="17" fill="#455d70" font-weight="500" text-anchor="end">U36-Q036   /   Simulation time in seconds</text>
+<path d="M18 54L1062 54" fill="none" stroke="#b9cbd7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="95" font-size="18" fill="#455d70" font-weight="600" text-anchor="start">Time (s)</text>
+<text x="195" y="95" font-size="21" fill="#086e68" font-weight="650" text-anchor="middle">U58</text>
+<text x="570" y="95" font-size="21" fill="#225e99" font-weight="650" text-anchor="middle">U36</text>
+<text x="615" y="95" font-size="18" fill="#455d70" font-weight="600" text-anchor="start">Observation or action</text>
+<path d="M195 110L195 437" fill="none" stroke="#9fc9c4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M570 110L570 437" fill="none" stroke="#9ab9d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 156L1060 156" fill="none" stroke="#e5edf2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 252L1060 252" fill="none" stroke="#e5edf2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18 349L1060 349" fill="none" stroke="#e5edf2" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="137" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">408.75</text>
+<circle cx="195" cy="131" r="6.3" fill="white" stroke="#086e68" stroke-width="2.7"/>
+<text x="218" y="137" font-size="18" fill="#086e68" font-weight="600" text-anchor="start">Front camera  /  U58-F1635</text>
+<text x="615" y="137" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">One candidate occupies two pixels.</text>
+<text x="18" y="184" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">409.00</text>
+<path d="M195 186L565 186" fill="none" stroke="#086e68" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<circle cx="195" cy="186" r="4" fill="#086e68" stroke="none" stroke-width="1.5"/>
+<text x="382.5" y="175" font-size="18" fill="#086e68" font-weight="600" text-anchor="middle">Alert #126757</text>
+<text x="615" y="184" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">U58 reports three candidates.</text>
+<text x="18" y="232" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">409.25</text>
+<circle cx="570" cy="226" r="6.3" fill="white" stroke="#225e99" stroke-width="2.7"/>
+<text x="547" y="232" font-size="18" fill="#225e99" font-weight="600" text-anchor="end">Memory  /  L036 at 251.1 m</text>
+<text x="615" y="232" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">U36 reads the alert that arrived at 409.10 s.</text>
+<text x="18" y="280" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">409.25</text>
+<circle cx="570" cy="274" r="6.3" fill="white" stroke="#a15012" stroke-width="2.7"/>
+<text x="547" y="280" font-size="18" fill="#a15012" font-weight="600" text-anchor="end">Qwen request  /  Q036</text>
+<text x="615" y="280" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Five local tracks and two camera views.</text>
+<text x="18" y="327" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">410.25</text>
+<circle cx="570" cy="321" r="6.3" fill="white" stroke="#a15012" stroke-width="2.7"/>
+<text x="547" y="327" font-size="18" fill="#a15012" font-weight="600" text-anchor="end">Skill  conceal   →   Tool  cover_route</text>
+<text x="615" y="327" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">The tool uses six reports, including #126757.</text>
+<text x="18" y="377" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">410.50</text>
+<path d="M570 379L200 379" fill="none" stroke="#225e99" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr225e99)"/>
+<circle cx="570" cy="379" r="4" fill="#225e99" stroke="none" stroke-width="1.5"/>
+<text x="382.5" y="368" font-size="18" fill="#225e99" font-weight="600" text-anchor="middle">Query #127203</text>
+<text x="615" y="377" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">U36 starts the new route and asks for updates.</text>
+<text x="18" y="426" font-size="18" fill="#455d70" font-weight="500" text-anchor="start" style="font-variant-numeric: tabular-nums">411.25</text>
+<path d="M195 428L565 428" fill="none" stroke="#086e68" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<circle cx="195" cy="428" r="4" fill="#086e68" stroke="none" stroke-width="1.5"/>
+<text x="382.5" y="417" font-size="18" fill="#086e68" font-weight="600" text-anchor="middle">Reply #127452</text>
+<text x="615" y="426" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">It cites alert #127451 and adds no detection.</text>
+<path d="M18 452L1062 452" fill="none" stroke="#b9cbd7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="18" y="488" font-size="19" fill="#182e41" font-weight="550" text-anchor="start">Qwen saw a local track summary. The log links alert #126757 to the track, tool call and command.</text>
+</svg>

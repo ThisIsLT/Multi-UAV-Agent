@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" viewBox="0 0 1080 510" width="1080" height="510" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+<title id="title">Data flow on one aircraft</title>
+<desc id="desc">Perception provides observations to local memory and images to the planner. Delivered messages update local tracks. Planning and execution use these tracks to choose a skill, tool, control command and radio action. The diagram groups logical functions.</desc>
+<defs><marker id="arr455d70" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#455d70"/></marker><marker id="arr225e99" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#225e99"/></marker><marker id="arr086e68" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#086e68"/></marker><marker id="arra15012" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#a15012"/></marker><marker id="arr182e41" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.3" markerHeight="5.3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#182e41"/></marker></defs>
+<rect x="0" y="0" width="1080" height="510" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="17" y="34" font-size="26" fill="#182e41" font-weight="650" text-anchor="start">Data flow on one aircraft</text>
+<text x="1062" y="34" font-size="17" fill="#455d70" font-weight="500" text-anchor="end">Aerial search and avoidance</text>
+<path d="M18 54L1062 54" fill="none" stroke="#b9cbd7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="18" y="123" width="298" height="120" rx="7" fill="#eff5fb" stroke="#adc7df" stroke-width="1.3"/>
+<g transform="translate(36 140)" fill="none" stroke="#225e99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="4" width="27" height="19" rx="3"/><circle cx="13.5" cy="13.5" r="5"/><path d="M7 4L9 0H18L20 4"/>
+</g>
+<text x="77" y="160" font-size="22" fill="#225e99" font-weight="650" text-anchor="start">Perception</text>
+<text x="36" y="195" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Front and downward views</text>
+<text x="36" y="221" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">RGB and simulated depth</text>
+<rect x="391" y="123" width="298" height="120" rx="7" fill="#eff8f6" stroke="#9ec9c4" stroke-width="1.3"/>
+<g transform="translate(409 140)" fill="none" stroke="#086e68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="13" cy="4" rx="12" ry="4"/><path d="M1 4V20C1 25 25 25 25 20V4M1 12C1 17 25 17 25 12"/>
+</g>
+<text x="450" y="160" font-size="22" fill="#086e68" font-weight="650" text-anchor="start">Memory</text>
+<text x="409" y="195" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Local tracks and source IDs</text>
+<text x="409" y="221" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Estimates, age and velocity</text>
+<rect x="764" y="123" width="298" height="120" rx="7" fill="#fdf5ec" stroke="#e5b992" stroke-width="1.3"/>
+<g transform="translate(782 140)" fill="none" stroke="#a15012" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="8" width="8" height="8" rx="1"/><rect x="19" y="0" width="8" height="8" rx="1"/><rect x="19" y="16" width="8" height="8" rx="1"/><path d="M8 12H13V4H19M13 12V20H19"/>
+</g>
+<text x="823" y="160" font-size="22" fill="#a15012" font-weight="650" text-anchor="start">Planning</text>
+<text x="782" y="195" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Qwen selects a skill, tool,</text>
+<text x="782" y="221" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">track and radio action.</text>
+<rect x="391" y="315" width="298" height="120" rx="7" fill="#eff8f6" stroke="#9ec9c4" stroke-width="1.3"/>
+<g transform="translate(409 332)" fill="none" stroke="#086e68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="14" cy="11" r="2"/><path d="M10 6Q4 11 10 16M18 6Q24 11 18 16M6 2Q-4 11 6 20M22 2Q32 11 22 20M14 13V24M10 24H18"/>
+</g>
+<text x="450" y="352" font-size="22" fill="#086e68" font-weight="650" text-anchor="start">Communication</text>
+<text x="409" y="387" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Read delivered messages.</text>
+<text x="409" y="413" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Send alerts, queries and replies.</text>
+<rect x="764" y="315" width="298" height="120" rx="7" fill="#eff5fb" stroke="#adc7df" stroke-width="1.3"/>
+<g transform="translate(782 332)" fill="none" stroke="#225e99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1 4H27M1 12H27M1 20H27"/><circle cx="9" cy="4" r="3" fill="white"/><circle cx="19" cy="12" r="3" fill="white"/><circle cx="13" cy="20" r="3" fill="white"/>
+</g>
+<text x="823" y="352" font-size="22" fill="#225e99" font-weight="650" text-anchor="start">Execution</text>
+<text x="782" y="387" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Check plan age and track IDs.</text>
+<text x="782" y="413" font-size="18" fill="#182e41" font-weight="400" text-anchor="start">Set velocity, yaw and gaze.</text>
+<path d="M316 184L388 184" fill="none" stroke="#225e99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr225e99)"/>
+<path d="M689 184L761 184" fill="none" stroke="#086e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<path d="M167 123V96Q167 90 173 90H907Q913 90 913 96V120" fill="none" stroke="#225e99" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr225e99)"/>
+<rect x="360" y="71" width="360" height="35" rx="0" fill="white" stroke="none" stroke-width="1.2"/>
+<text x="540" y="96" font-size="18" fill="#225e99" font-weight="550" text-anchor="middle">Two RGB views and an optional crop</text>
+<path d="M540 315L540 246" fill="none" stroke="#086e68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<text x="552" y="285" font-size="17" fill="#086e68" font-weight="600" text-anchor="start">Reports</text>
+<path d="M643 243V273Q643 280 650 280H798Q805 280 805 287V312" fill="none" stroke="#086e68" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<text x="723" y="271" font-size="17" fill="#086e68" font-weight="600" text-anchor="middle">Track lookup</text>
+<path d="M913 243L913 312" fill="none" stroke="#a15012" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arra15012)"/>
+<text x="926" y="285" font-size="17" fill="#a15012" font-weight="600" text-anchor="start">Skill and tool</text>
+<path d="M764 374L692 374" fill="none" stroke="#225e99" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr225e99)"/>
+<g transform="translate(101 344) scale(0.74)">
+<path d="M-16 -13L16 13M-16 13L16 -13" fill="none" stroke="#086e68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-16" cy="-13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="-16" cy="13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="16" cy="-13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="16" cy="13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<rect x="-7" y="-9" width="14" height="18" rx="5" fill="#086e68" stroke="none" stroke-width="1.2"/>
+<path d="M0 -4L0 -1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(195 344) scale(0.74)">
+<path d="M-16 -13L16 13M-16 13L16 -13" fill="none" stroke="#086e68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-16" cy="-13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="-16" cy="13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="16" cy="-13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="16" cy="13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<rect x="-7" y="-9" width="14" height="18" rx="5" fill="#086e68" stroke="none" stroke-width="1.2"/>
+<path d="M0 -4L0 -1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(148 384) scale(0.74)">
+<path d="M-16 -13L16 13M-16 13L16 -13" fill="none" stroke="#086e68" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="-16" cy="-13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="-16" cy="13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="16" cy="-13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<circle cx="16" cy="13" r="8.4" fill="white" stroke="#086e68" stroke-width="2.4"/>
+<rect x="-7" y="-9" width="14" height="18" rx="5" fill="#086e68" stroke="none" stroke-width="1.2"/>
+<path d="M0 -4L0 -1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M122 343H174M116 356L130 369M165 369L180 356" fill="none" stroke="#086e68" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<text x="148" y="432" font-size="20" fill="#182e41" font-weight="600" text-anchor="middle">Teammates</text>
+<path d="M229 358L388 358" fill="none" stroke="#086e68" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<text x="307" y="348" font-size="17" fill="#086e68" font-weight="550" text-anchor="middle">Incoming</text>
+<path d="M391 388L232 388" fill="none" stroke="#086e68" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr086e68)"/>
+<text x="308" y="411" font-size="17" fill="#086e68" font-weight="550" text-anchor="middle">Outgoing</text>
+<path d="M913 435V466Q913 473 906 473H14Q7 473 7 466V286Q7 279 14 279H156Q163 279 163 272V246" fill="none" stroke="#455d70" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr455d70)" stroke-dasharray="5 5"/>
+<rect x="189" y="455" width="594" height="34" rx="0" fill="white" stroke="none" stroke-width="1.2"/>
+<text x="486" y="479" font-size="18" fill="#455d70" font-weight="500" text-anchor="middle">Flight and camera commands change the next observation.</text>
+</svg>

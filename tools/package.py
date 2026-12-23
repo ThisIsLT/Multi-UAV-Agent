@@ -22,9 +22,10 @@ PREVIEWS=['agent/yard/run.py','agent/flight/run.py','agent/flight/rt_suite/air/f
 def docs():
     src=(ROOT/'README.md').read_text(encoding='utf-8')
     src=re.sub(r'^\[Project page\].*$', '', src, flags=re.MULTILINE)
+    src=src.replace('](docs/MODELS.md)','](#models)')
     src=src.replace('](docs/BUILD.md)','](#build)')
     src=src.replace('](docs/RECORDINGS.md)','](#evidence)').replace('](docs/YARD.md)','](#yard)')
-    for key,name in [('evidence','RECORDINGS'),('yard','YARD'),('build','BUILD')]:
+    for key,name in [('evidence','RECORDINGS'),('yard','YARD'),('models','MODELS'),('build','BUILD')]:
         text=(ROOT/f'docs/{name}.md').read_text(encoding='utf-8')
         text=text.replace('](../','](').replace('](YARD.md)','](#yard)')
         text=re.sub(r'^(#+) ',r'#\1 ',text,flags=re.MULTILINE)
@@ -32,7 +33,7 @@ def docs():
     page=markdown.markdown(src,extensions=['tables','fenced_code','toc'])
     html="""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=3"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=4"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
 <nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide">"""+page+"""
@@ -53,10 +54,10 @@ def files():
         yield p,rel.as_posix()
 
 def compact(rel):
-    return (rel.startswith(('agent/','configs/','scenes/','docs/','tools/','assets/cities/'))
+    return (rel.startswith(('agent/','configs/','scenes/','docs/','tools/','assets/cities/','assets/architecture/','assets/inputs/'))
             and not rel.endswith('.glb')) or rel in {
             'requirements.txt','assets/mark.svg','assets/manrope.woff2','assets/manrope-OFL.txt',
-            'assets/main.css','assets/app.js','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
+            'assets/main.css','assets/app.js','assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/demos/flight.jpg','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
             'data/dispatch.json','README.md','.gitignore','.gitattributes'}
 
 def make_zip(dest,full=False):
