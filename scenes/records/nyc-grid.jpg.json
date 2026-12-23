@@ -1,0 +1,54 @@
+{
+  "mode": "nyc",
+  "view": {
+    "id": "grid",
+    "title": "Street grid",
+    "file": "nyc-grid.jpg",
+    "from": [
+      -285,
+      630,
+      125
+    ],
+    "at": [
+      -380,
+      10,
+      0
+    ],
+    "fov": 56,
+    "time": "midday",
+    "alt": "A steep view of roofs and intersections along the grid near Bryant Park."
+  },
+  "actual": {
+    "from": [
+      -285,
+      630,
+      125
+    ],
+    "at": [
+      -380,
+      10,
+      0
+    ],
+    "fov": 56,
+    "aspect": 1.7777777777777777,
+    "time": "midday",
+    "quaternionXYZW": [
+      -0.5820730380896598,
+      0.2519307387289862,
+      0.1960862203774554,
+      0.7478449541118967
+    ]
+  },
+  "angles": {
+    "headingDeg": 322.76516601842536,
+    "bearingDeg": 351.78516601842534,
+    "elevationDeg": -75.78965939750019,
+    "distanceM": 639.5701681598352,
+    "verticalFovDeg": 56
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "6325e27d70039824f8c0f9bbb054941449278797ebe02b1e7c2c52eafd9e4151"
+}

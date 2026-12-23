@@ -1,0 +1,57 @@
+{
+  "seed": 190581,
+  "duration": 540.0,
+  "dt": 0.05,
+  "sensor_dt": 0.25,
+  "side": 448,
+  "bounds": [
+    0,
+    1500,
+    10,
+    90,
+    50,
+    1550
+  ],
+  "safe": 2.0,
+  "near": 5.0,
+  "outer": 10.0,
+  "speed": [
+    4.0,
+    4.0
+  ],
+  "accel": 2.0,
+  "gimbal_rate": 15.0,
+  "cone": 30.0,
+  "yaw_rate": 90.0,
+  "loc": 1.0,
+  "hold": 5.0,
+  "model": "qwen3.7-flash",
+  "phase": "district",
+  "world": "Tokyo",
+  "fov": 68.0,
+  "api_interval": 12.0,
+  "radio_delay": 0.1,
+  "shield_margin": 0.23,
+  "front_fov": [
+    34.0,
+    68.0
+  ],
+  "launch_range": [
+    225,
+    450
+  ],
+  "search_start_side": 50.0,
+  "search_center_xz": [
+    25.0,
+    75.0
+  ],
+  "blue_start_spacing": 92.0,
+  "spacing": true,
+  "paced": true,
+  "packet_issue_offset": 0.25,
+  "decision_offset": 0.25,
+  "model_ttl": 6.0,
+  "variant": "air_focus3",
+  "sparse_rgbd": true,
+  "local_peers_136m": true
+}

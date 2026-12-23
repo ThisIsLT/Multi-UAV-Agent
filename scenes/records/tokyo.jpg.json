@@ -1,0 +1,55 @@
+{
+  "mode": "tokyo",
+  "view": {
+    "id": "station",
+    "title": "Station overview",
+    "file": "tokyo.jpg",
+    "from": [
+      -420,
+      520,
+      -320
+    ],
+    "at": [
+      0,
+      10,
+      0
+    ],
+    "fov": 43,
+    "time": 10.7,
+    "alt": "Tokyo Station platforms and tracks between glass office towers in morning light."
+  },
+  "actual": {
+    "from": [
+      -419.99999999999994,
+      520,
+      -320
+    ],
+    "at": [
+      0,
+      10,
+      0
+    ],
+    "fov": 43,
+    "aspect": 1.7777777777777777,
+    "time": 10.7,
+    "quaternionXYZW": [
+      0.16627932996375352,
+      0.8308463816458711,
+      0.33573188370691237,
+      -0.4114967518649171
+    ],
+    "loadedTiles": 154
+  },
+  "angles": {
+    "headingDeg": 127.30394827798341,
+    "bearingDeg": 127.30394827798341,
+    "elevationDeg": -44.00570958065428,
+    "distanceM": 734.0980860893181,
+    "verticalFovDeg": 43
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "f2b59b616d3e95828fe94d9bde1de99917377aa23ef5fca8ef4b15f0bca508da"
+}

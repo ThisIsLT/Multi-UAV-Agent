@@ -1,0 +1,17 @@
+{
+  "seed": 64012,
+  "count": 38,
+  "n": 16,
+  "seconds": 24,
+  "side": 384,
+  "moving": 8,
+  "flags": [
+    "refined",
+    "merge",
+    "guard-motion",
+    "pipelined",
+    "compact",
+    "stable",
+    "coast"
+  ]
+}

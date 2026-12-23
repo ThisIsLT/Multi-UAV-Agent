@@ -1,0 +1,161 @@
+"""Check the full repository locally. No network requests or third-party packages."""
+from collections import Counter
+from hashlib import sha256
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+import ast
+import csv
+import json
+import re
+import zipfile
+
+BASE=Path(__file__).resolve().parents[1]
+def read(rel):
+    return json.loads((BASE/rel).read_bytes())
+
+def require(condition, description):
+    if not condition:
+        raise ValueError(description)
+
+def digest(p):
+    return sha256(p.read_bytes()).hexdigest()
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links=[]
+        self.ids=set()
+    def handle_starttag(self,tag,attrs):
+        for key,value in attrs:
+            if key in ('href','src') and value:self.links.append(value)
+            if key=='id':
+                require(value not in self.ids,'Duplicate HTML id '+value)
+                self.ids.add(value)
+
+def main():
+    expected={}
+    for line in (BASE/'manifest.sha256').read_text(encoding='utf8').splitlines():
+        h,key=line.split('  ',1)
+        require(key not in expected and (BASE/key).resolve().is_relative_to(BASE),key)
+        expected[key]=h
+    tags={}
+    docs={}
+    total=0
+    ranges='['+chr(0x3400)+'-'+chr(0x9fff)+chr(0xf900)+'-'+chr(0xfaff)+']'
+    pattern=re.compile(ranges+r'|\\u(?:[4-9][a-f0-9]{3}|3[4-9a-f][a-f0-9]{2})|(?<![a-z0-9_])[a-z]:[\\/]+(?:users|desktop|projects|work|temp|data|program|codex)|sk-[a-z0-9]{20,}|gh[pousr]_[a-z0-9]{26,}|-----BEGIN [A-Z ]*PRIVATE KEY-----',re.I)
+    for file in BASE.rglob('*'):
+        if not file.is_file():continue
+        name=file.relative_to(BASE).as_posix()
+        if name=='manifest.sha256' or set(file.relative_to(BASE).parts).intersection({'.git','runs','.venv','__pycache__','node_modules'}):continue
+        require(name in expected,'Unexpected file in publication tree '+name)
+    for rel,h in expected.items():
+        p=BASE/rel
+        require(p.is_file() and not p.is_symlink() and digest(p)==h,'Missing or changed file '+rel)
+        n=p.stat().st_size
+        total+=n
+        require(n<25*1024**2,'Oversized public file '+rel)
+        require(not pattern.search(rel),'Invalid name '+rel)
+        require(not re.search(r'(^|/)(\.env|\.secrets|credentials\.json|id_rsa|auth\.json)|\.(pem|key|log|pfx|token)$',rel,re.I),'Private file '+rel)
+        if p.suffix=='.jpg':
+            with p.open('rb') as f:
+                start=f.read(2)
+                f.seek(-2,2)
+                require(start==b'\xff\xd8' and f.read()==b'\xff\xd9','Invalid JPEG '+rel)
+            continue
+        if p.suffix in ('.woff2','.zip','.npz'):continue
+        if p.suffix=='.glb':
+            with p.open('rb') as f:
+                head=f.read(20)
+                require(head[:4]==b'glTF' and int.from_bytes(head[8:12],'little')==n,rel)
+                text=f.read(int.from_bytes(head[12:16],'little')).decode('ascii')
+                json.loads(text)
+        else:
+            text=p.read_text(encoding='utf-8-sig')
+        require(not pattern.search(text),'Review non-English or private content '+rel)
+        if rel.startswith('agent/'):
+            require(text.isascii(),'Check agent language '+rel)
+        if p.suffix=='.py':ast.parse(text,filename=rel)
+        if p.suffix=='.json':json.loads(text)
+        if p.suffix=='.html':
+            parser=Links()
+            parser.feed(text)
+            tags[rel]=parser.ids
+            docs[rel]=parser.links
+        if p.suffix=='.md':docs[rel]=re.findall(r'\]\(([^)]+)\)',text)
+    require(total<1000000000,'Site exceeds the Pages budget')
+    count=0
+    for rel,urls in docs.items():
+        for link in urls:
+            u=urlsplit(link)
+            if u.scheme or u.netloc:continue
+            require(not u.path.startswith('/'),'Root-relative link '+link)
+            path=((BASE/rel).parent/unquote(u.path)).resolve() if u.path else BASE/rel
+            key=path.relative_to(BASE).as_posix()
+            require(key in expected or path.is_dir(),rel+' missing link '+key)
+            if key in tags and u.fragment:
+                require(u.fragment in tags[key],rel+' missing anchor '+link)
+            count+=1
+    print('Checked',len(expected),'manifest entries,',total,'bytes and',count,'local links')
+    runs=read('data/runs.json')
+    require(len(runs)==16 and len(read('data/english.json'))==13,'Missing runs or demos')
+    require((BASE/'data/runs.js').read_text(encoding='utf8').startswith('window.receiveRuns('),'Loader')
+    def wrapper(path):
+        return json.loads((BASE/path).read_text(encoding='utf8').strip().split('(',1)[1][:-1])
+    require(wrapper('data/runs.js')==runs,'Run catalog mismatch')
+    require(json.loads((BASE/'assets/examples.js').read_text(encoding='utf8').split('=',1)[1])==read('data/english.json'),'Examples differ')
+    for key,text in wrapper('assets/library.js').items():
+        require((BASE/key).read_text(encoding='utf8')==text,'Stale preview '+key)
+    samples=Counter()
+    actions=messages=0
+    for name,run in runs.items():
+        group=run['group']
+        step=run['chunk']
+        for start in range(0,run['frames'],step):
+            key,idx,rows=wrapper('data/'+name+'/trace-'+str(start//step)+'.js')
+            require(key==name and idx==start//step and len(rows)==min(step,run['frames']-start),name)
+            for j,row in enumerate(rows,start):
+                prefix='data/'+name+'/'+str(j)
+                require(prefix+'.jpg' in expected,prefix)
+                require(len(row['p'])==run['agents'],prefix+' positions')
+                if group=='yard':
+                    for angle in ('map','oblique'):require(prefix+'-'+angle+'.jpg' in expected,prefix)
+                    if j==run['frames']-1:require(not row['a'],'Terminal action')
+                else:
+                    require(len(row['a'])==run['agents'],prefix+' actions')
+                if group=='air':
+                    actions+=len(row['a'])
+                    messages+=len(row['w'])
+                samples[group]+=1
+    require(samples==Counter(air=2160,ground=1088,yard=135),str(samples))
+    air=runs['air']
+    require(actions==air['summary']['actions'] and messages==sum(air['summary']['sent'].values()),'Air totals')
+    require(len(air['found'])==24 and all(r['t']-r['start']==5 for r in air['found']),'Windows')
+    lift=runs['collection_delivery']['lift']
+    require(len(lift)==8 and all(e['frames']==11 for e in lift),'Cargo events')
+    for i in range(8):
+        for j in range(11):require(f'data/lift/{i}-{j}.jpg' in expected,'Cargo image')
+    records=wrapper('data/review.js')
+    with (BASE/'data/decisions.csv').open(encoding='utf8') as f: cases=list(csv.DictReader(f))
+    require(cases==records['cases'] and Counter(r['sign6'] for r in cases)==Counter(gain=22,tie=23,loss=107),'Decision review')
+    require(read('data/dispatch.json')==records['dispatch'],'Dispatch')
+    require(expected['assets/U00-F0000.jpg']=='8c55ceb2407e6a059a6f063fb27be279123b3c3c6533984e304c190bd85c693e','Forward request image')
+    require(expected['assets/U00-D0000.jpg']=='5447d733e742ad7d4aeee95303cbbba7c34a75452481df776054811ae4dbdfd8','Downward request image')
+    models=read('agent/flight/config/vehicles.json')
+    require(len(models)==132,'Vehicle pack')
+    for item in models:
+        require(item['license']=='CC0-1.0' and expected['agent/flight/vehicles/models/'+item['key']+'.glb']==item['sha256'],item['key'])
+    print('Checked',dict(samples),'samples,',actions,'air actions,',messages,'air transmissions and',len(models),'GLBs')
+    with zipfile.ZipFile(BASE/'downloads/multi-uav-agent-code.zip') as z:
+        require(z.testzip() is None,'Invalid code ZIP')
+        for path in z.namelist():
+            key=path.removeprefix('Multi-UAV-Agent/')
+            if key=='docs/site-template.html.txt':key='index.html'
+            require(key in expected and key!='downloads/multi-uav-agent-code.zip',path)
+            if key!='README.md':require(sha256(z.read(path)).hexdigest()==expected[key],path)
+            else:require(not pattern.search(z.read(path).decode('utf8')),path)
+        print('Verified',len(z.namelist()),'code package files.')
+    print('Publication checks passed.')
+
+if __name__=='__main__':
+    main()

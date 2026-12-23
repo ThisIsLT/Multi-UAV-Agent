@@ -1,0 +1,55 @@
+{
+  "mode": "tokyo",
+  "view": {
+    "id": "detail",
+    "title": "Platform roofs",
+    "file": "tokyo-detail.jpg",
+    "from": [
+      95,
+      300,
+      -40
+    ],
+    "at": [
+      -50,
+      12,
+      85
+    ],
+    "fov": 47,
+    "time": 12.8,
+    "alt": "A steep downward view of the platform canopies, rail lines and nearby streets."
+  },
+  "actual": {
+    "from": [
+      94.99999999999997,
+      300,
+      -40.00000000000003
+    ],
+    "at": [
+      -50,
+      12,
+      85
+    ],
+    "fov": 47,
+    "aspect": 1.7777777777777777,
+    "time": 12.8,
+    "quaternionXYZW": [
+      -0.19680818858404625,
+      0.8012455843949136,
+      0.42950590743595696,
+      0.3671467361580859
+    ],
+    "loadedTiles": 155
+  },
+  "angles": {
+    "headingDeg": 229.23639479905881,
+    "bearingDeg": 229.23639479905887,
+    "elevationDeg": -56.38686887281315,
+    "distanceM": 345.82365448303267,
+    "verticalFovDeg": 47
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "d272957d12a74dc73bc4edc8be97b7d147813243591e72ab7efcc83ad04d4a5b"
+}

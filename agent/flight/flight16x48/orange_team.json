@@ -1,0 +1,50 @@
+{
+  "role": "Orange search team",
+  "objective": "U00 to U15 depart from one corner and divide the area to locate 48 blue aircraft in the Tokyo simulation. A blue aircraft retires after five continuous seconds of direct visibility from search aircraft within 5 m. Uninterrupted handovers count. Stay at least 2 m apart and aim for 3.8 m. Release retired tracks.",
+  "skills": {
+    "search": [
+      "No suitable live track or another aircraft took over",
+      "scan_sector",
+      "Fan out from the corner. Scan low streets with the front camera and the ground below with the nadir camera. Check uncovered areas."
+    ],
+    "locate": [
+      "Report from a peer or too few pixels",
+      "verify_view",
+      "Narrow the front field of view and verify. Distinguish direct observations from reports."
+    ],
+    "approach": [
+      "Accessible track beyond 5 m",
+      "lead_point",
+      "Predict from fresh velocity. Switch to sustained observation at 5 m."
+    ],
+    "follow": [
+      "Visible within 5 m",
+      "set_offset",
+      "Maintain 3.8 m and direct sight until the retirement notice."
+    ],
+    "reacquire": [
+      "Recent track with interrupted sight",
+      "query_track",
+      "Ask peers and rescan the last bearing. Update when seen or resume patrol after timeout."
+    ],
+    "handoff": [
+      "Relief needed or duplicated attention",
+      "share_load",
+      "Use delivered peer positions. Reinforce only as needed and keep continuous sight."
+    ]
+  },
+  "schema": {
+    "skill": "search",
+    "tool": "scan_sector",
+    "focus": "",
+    "turn": 0,
+    "radio": "report",
+    "reason": "No contact in this sector."
+  },
+  "arguments": {
+    "focus": "Use at most one current local L key or an empty string.",
+    "turn": "Choose left -1, straight 0 or right 1.",
+    "radio": "Use \"report\" for fresh observations or \"query\" for missing information.",
+    "reason": "Give one short reason in English, up to 70 characters."
+  }
+}

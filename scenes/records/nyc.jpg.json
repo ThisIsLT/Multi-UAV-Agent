@@ -1,0 +1,54 @@
+{
+  "mode": "nyc",
+  "view": {
+    "id": "midtown",
+    "title": "Midtown overview",
+    "file": "nyc.jpg",
+    "from": [
+      -705,
+      425,
+      290
+    ],
+    "at": [
+      -250,
+      10,
+      0
+    ],
+    "fov": 47,
+    "time": "midday",
+    "alt": "A simulated view across Midtown towers toward Bryant Park and the adjacent street grid."
+  },
+  "actual": {
+    "from": [
+      -705,
+      425,
+      290
+    ],
+    "at": [
+      -250,
+      10,
+      0
+    ],
+    "fov": 47,
+    "aspect": 1.7777777777777777,
+    "time": "midday",
+    "quaternionXYZW": [
+      -0.2823052622351445,
+      -0.4552879897637114,
+      -0.15483978663227904,
+      0.8300850714034889
+    ]
+  },
+  "angles": {
+    "headingDeg": 57.48808576894851,
+    "bearingDeg": 86.50808576894849,
+    "elevationDeg": -37.565512487154265,
+    "distanceM": 680.6981709979835,
+    "verticalFovDeg": 47
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "7842eb13c21b00abe8cb922f6e961cc3abca0c46e4385b95e804312f04c545a9"
+}

@@ -1,0 +1,8 @@
+{
+  "task": "collection_delivery",
+  "seed": 4721603,
+  "mode": "firstword",
+  "brief_id": 0,
+  "reports": true,
+  "paced": false
+}

@@ -1,0 +1,54 @@
+{
+  "mode": "nyc",
+  "view": {
+    "id": "evening",
+    "title": "Golden hour",
+    "file": "nyc-evening.jpg",
+    "from": [
+      -820,
+      555,
+      -530
+    ],
+    "at": [
+      -360,
+      5,
+      20
+    ],
+    "fov": 38,
+    "time": "golden",
+    "alt": "Golden light striking glass and brick facades in the Midtown model."
+  },
+  "actual": {
+    "from": [
+      -820,
+      555,
+      -530
+    ],
+    "at": [
+      -360,
+      5,
+      20
+    ],
+    "fov": 38,
+    "aspect": 1.7777777777777777,
+    "time": "golden",
+    "quaternionXYZW": [
+      0.1096704884067823,
+      0.8901070945253079,
+      0.3020725001583547,
+      -0.3231624187562859
+    ]
+  },
+  "angles": {
+    "headingDeg": 140.09211512449895,
+    "bearingDeg": 169.11211512449893,
+    "elevationDeg": -37.49097903393521,
+    "distanceM": 903.6592278065885,
+    "verticalFovDeg": 38
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "abd0eecfae94ecdb798123ebd9e7edaa0974e70d8279c0fd506958178785ae51"
+}

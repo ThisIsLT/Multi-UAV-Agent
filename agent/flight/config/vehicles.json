@@ -1,0 +1,1058 @@
+[
+  {
+    "key": "000-0",
+    "label": "classic_sedan",
+    "usage": "scene",
+    "sha256": "c66d4dce70663b8e56a283a7e41076f30ef24a1e14d62fcf8b16bc7a3692c03e",
+    "source": "https://mint.gg/free-3d-models/blue-sedan-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "000-1",
+    "label": "classic_sedan",
+    "usage": "studio",
+    "sha256": "8b8451b8fecd868f53d44e0ad075e73e784dd78777c49a28e06fa4abcc09ad8a",
+    "source": "https://mint.gg/free-3d-models/blue-sedan-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "001-0",
+    "label": "classic_sedan",
+    "usage": "scene",
+    "sha256": "57d70d234d021e37fe9001a70d01af1625920c5f0a96aa8ae7b29c93620575c7",
+    "source": "https://mint.gg/free-3d-models/1990s-family-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "001-1",
+    "label": "classic_sedan",
+    "usage": "studio",
+    "sha256": "a0882e3f04cfda888d9ec098282e4a48342f81bd376ac748a36af4664df1a5ff",
+    "source": "https://mint.gg/free-3d-models/1990s-family-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "002-0",
+    "label": "classic_sedan",
+    "usage": "scene",
+    "sha256": "9b358f82baf8374775aa68a02c1967cb0ad6c8f92fdc2a18b8853ea50b87fb07",
+    "source": "https://mint.gg/free-3d-models/black-sedan-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "002-1",
+    "label": "classic_sedan",
+    "usage": "studio",
+    "sha256": "d994d64f1d0b683e81194645f1e946752c8f9c31bf60df57437459f36ec4173f",
+    "source": "https://mint.gg/free-3d-models/black-sedan-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "003-0",
+    "label": "luxury_sedan",
+    "usage": "scene",
+    "sha256": "849e218934118d5b2b53503abae3ed27c6d9262c1be3d1deff69cfa083aad86f",
+    "source": "https://mint.gg/free-3d-models/navy-blue-luxury-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "003-1",
+    "label": "luxury_sedan",
+    "usage": "studio",
+    "sha256": "588fa6e6bddb2cde05829be7d6f67d847b8537ff0f264f405751667ef3616c77",
+    "source": "https://mint.gg/free-3d-models/navy-blue-luxury-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "004-0",
+    "label": "luxury_sedan",
+    "usage": "scene",
+    "sha256": "9de72f29ae8497ecdc1d0231f6daeb07fc1d8a11f8657977e9cc09f748699374",
+    "source": "https://mint.gg/free-3d-models/bronze-luxury-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "004-1",
+    "label": "luxury_sedan",
+    "usage": "studio",
+    "sha256": "5b6ca3d9133e390143b2c8e3dec71fd97f9ee70aff044fe35d0f3ad7fc144391",
+    "source": "https://mint.gg/free-3d-models/bronze-luxury-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "005-0",
+    "label": "compact_hatch",
+    "usage": "scene",
+    "sha256": "bfdfafd2d84a2b1e11b7672cbd3c690449cabd345db4dcce7478f26a774ba42d",
+    "source": "https://mint.gg/free-3d-models/teal-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "005-1",
+    "label": "compact_hatch",
+    "usage": "studio",
+    "sha256": "c973952ac371d77eb2977e8fba78318febc2612cbef0919fa68b41ce18e47c20",
+    "source": "https://mint.gg/free-3d-models/teal-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "005-2",
+    "label": "compact_hatch",
+    "usage": "studio",
+    "sha256": "cd976f9769d5a5a6bf2b77ca50ebde72caafcdf500fe2edc27c56c190ed15e10",
+    "source": "https://mint.gg/free-3d-models/teal-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "006-0",
+    "label": "compact_hatch",
+    "usage": "studio",
+    "sha256": "7383a2f13b4caee0e1aac86f505e4ea1fcc9f0066a2887720537f80669111f08",
+    "source": "https://mint.gg/free-3d-models/beige-hatchback-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "006-1",
+    "label": "compact_hatch",
+    "usage": "scene",
+    "sha256": "ba6c80ec624766e0d3501f3a4d54dac4a5d7d60009f2ebcd340f051894ed36bb",
+    "source": "https://mint.gg/free-3d-models/beige-hatchback-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "006-2",
+    "label": "compact_hatch",
+    "usage": "studio",
+    "sha256": "d9dae94f7c60d94b25976a50d978f6d5da16f205ba6fbe88af7c040f51c9b533",
+    "source": "https://mint.gg/free-3d-models/beige-hatchback-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "008-0",
+    "label": "electric_hatchback",
+    "usage": "scene",
+    "sha256": "c8b48958988a844b2a9e3ea77d7861c6eecbaa9ea0ab061cc88978765b7bf26e",
+    "source": "https://mint.gg/free-3d-models/blue-electric-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "008-1",
+    "label": "electric_hatchback",
+    "usage": "studio",
+    "sha256": "78ce25fe5d395214a2817995fa9ff8c2d4ab6055bef94179e5dc0bfc79df842f",
+    "source": "https://mint.gg/free-3d-models/blue-electric-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "009-0",
+    "label": "electric_hatchback",
+    "usage": "scene",
+    "sha256": "20ecd02f5ff1d2d6cfb76d7104a09502fd9af701ad70e3fd8864287e5dcb21c7",
+    "source": "https://mint.gg/free-3d-models/green-electric-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "009-1",
+    "label": "electric_hatchback",
+    "usage": "studio",
+    "sha256": "c98b90515f23b5a93dd499670b07c0da0e1638b7ad71dbf782ce625847d77a8a",
+    "source": "https://mint.gg/free-3d-models/green-electric-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "010-0",
+    "label": "retro_city_car",
+    "usage": "scene",
+    "sha256": "2014685803c7631cbc4e72e114b912846f542f25ebbeeaf89032e242443a62e4",
+    "source": "https://mint.gg/free-3d-models/1970s-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "010-1",
+    "label": "retro_city_car",
+    "usage": "studio",
+    "sha256": "c197e741da6e67f6e8eb41fc7659eda557c92368ccab38055443b93d2bffcf37",
+    "source": "https://mint.gg/free-3d-models/1970s-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "011-0",
+    "label": "retro_city_car",
+    "usage": "scene",
+    "sha256": "5ab958b077937dca01b2ec98782d0a18473dae1a18e6484aaf50c4052af8ee01",
+    "source": "https://mint.gg/free-3d-models/1980s-boxy-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "011-1",
+    "label": "retro_city_car",
+    "usage": "studio",
+    "sha256": "9bb2e600cdc1f0d743a069b981ee54b81bc4f4528874870a39e8569a3fe6c4f8",
+    "source": "https://mint.gg/free-3d-models/1980s-boxy-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "012-0",
+    "label": "sport_fastback",
+    "usage": "scene",
+    "sha256": "bf48b82f3ed2a398da637ab3d58248d3d9d5ecb11eaacdce54df86eeabc73c54",
+    "source": "https://mint.gg/free-3d-models/four-door-fastback-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "012-1",
+    "label": "sport_fastback",
+    "usage": "studio",
+    "sha256": "9aeb1ed3f6ff309500959856b6dd7581373d6ed6224d281ad3d069848e630d6c",
+    "source": "https://mint.gg/free-3d-models/four-door-fastback-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "013-0",
+    "label": "sport_fastback",
+    "usage": "scene",
+    "sha256": "4ce7f0c872b38c3a5a5af2ad52bdb900ada737a3e61bc25d893adcc7ff2afb0d",
+    "source": "https://mint.gg/free-3d-models/1960s-fastback-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "013-1",
+    "label": "sport_fastback",
+    "usage": "studio",
+    "sha256": "009ade8f245bbfe065fb826bc42f27f5c0ea9c19c6df635701acabbfc479d58e",
+    "source": "https://mint.gg/free-3d-models/1960s-fastback-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "014-0",
+    "label": "sports_coupe",
+    "usage": "scene",
+    "sha256": "c050e6e5e2deb02c876fa6dc2c2dc6fce879a6eca236a6945b174d9394edff17",
+    "source": "https://mint.gg/free-3d-models/grand-tourer-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "014-1",
+    "label": "sports_coupe",
+    "usage": "studio",
+    "sha256": "7807f30529a61425a077e789254e3e15f4a395b8d87103abd10f71ae878964d7",
+    "source": "https://mint.gg/free-3d-models/grand-tourer-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "015-0",
+    "label": "sports_coupe",
+    "usage": "scene",
+    "sha256": "7ddfd9b7c6fbf563c509e47bebe6ca1f82164dd7bf9534bdc493205c57a8603c",
+    "source": "https://mint.gg/free-3d-models/white-compact-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "015-1",
+    "label": "sports_coupe",
+    "usage": "studio",
+    "sha256": "4d1d9d441ab7f4b7ffe13f7e4e623aadd09d3e4a7d12b5878fc9fbb90c36a7b5",
+    "source": "https://mint.gg/free-3d-models/white-compact-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "016-0",
+    "label": "sports_coupe",
+    "usage": "scene",
+    "sha256": "f22096240d030f9fe410f1c5977bdb5f3df495f0568151c8cd6fcc111a9c02f2",
+    "source": "https://mint.gg/free-3d-models/1990s-tuner-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "016-1",
+    "label": "sports_coupe",
+    "usage": "studio",
+    "sha256": "1ad0dc08929d252546aa26223e7bb98575cb5dc82fea7a8d94fe3cb0dfc3ab9a",
+    "source": "https://mint.gg/free-3d-models/1990s-tuner-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "017-0",
+    "label": "convertible_roadster",
+    "usage": "scene",
+    "sha256": "1babbc21a13aa34ca945bfb1f5629e6087c290efd3bf69d4ffa5fa5d828c7e68",
+    "source": "https://mint.gg/free-3d-models/green-vintage-roadster",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "017-1",
+    "label": "convertible_roadster",
+    "usage": "studio",
+    "sha256": "cb845461ed267be6b305cf4e583390f70d649ec62f6d38ad3cfdb9ab57113a13",
+    "source": "https://mint.gg/free-3d-models/green-vintage-roadster",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "018-0",
+    "label": "convertible_roadster",
+    "usage": "scene",
+    "sha256": "e72a6b079f0ed199adca3c92f58857940becd6b326bab733ed72c6b9e706b3ba",
+    "source": "https://mint.gg/free-3d-models/electric-convertible",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "018-1",
+    "label": "convertible_roadster",
+    "usage": "studio",
+    "sha256": "10a5aabf47ed162f9b313599276bfc798bfbc2ccfd3499f9a882937d806f4b4f",
+    "source": "https://mint.gg/free-3d-models/electric-convertible",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "020-0",
+    "label": "touring_wagon",
+    "usage": "scene",
+    "sha256": "1edb2e2efb1a86fc36affdff1436070ea45d48a5eb808b748e19c316c5779a46",
+    "source": "https://mint.gg/free-3d-models/electric-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "020-1",
+    "label": "touring_wagon",
+    "usage": "studio",
+    "sha256": "2523a3546ded22a4d364e1d89558715d1d806ef526cb207255413547663371c3",
+    "source": "https://mint.gg/free-3d-models/electric-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "020-2",
+    "label": "touring_wagon",
+    "usage": "studio",
+    "sha256": "73d83493c83bd3d7274d95eb9bdb0bf39c4b8c34cc094232422a45a73863964e",
+    "source": "https://mint.gg/free-3d-models/electric-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "021-0",
+    "label": "touring_wagon",
+    "usage": "scene",
+    "sha256": "6ef6ac330474bd02afea4f54fa6643cb0ea339cbb4bccd78a449ad502e5070b7",
+    "source": "https://mint.gg/free-3d-models/wood-panel-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "021-1",
+    "label": "touring_wagon",
+    "usage": "studio",
+    "sha256": "4b8ec5bfa1f392d8feb0af12b68a0ae5f7e592c6551cd88a2666b7ff917e2f5f",
+    "source": "https://mint.gg/free-3d-models/wood-panel-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "021-2",
+    "label": "touring_wagon",
+    "usage": "studio",
+    "sha256": "d0a368b5b74c2c2ae9d4a7a75d9ff4abef53893ac1e5b6710423095f414b7cb3",
+    "source": "https://mint.gg/free-3d-models/wood-panel-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "022-1",
+    "label": "compact_suv",
+    "usage": "studio",
+    "sha256": "509a433f8edd232eedf9002bc5de7b159319dd956e2f08949bc6dd48de126d0e",
+    "source": "https://mint.gg/free-3d-models/green-compact-crossover-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "022-2",
+    "label": "compact_suv",
+    "usage": "scene",
+    "sha256": "0f7debad80e7880f30502c7173f88485d8ec9802757a777c96c9dc1b3177f634",
+    "source": "https://mint.gg/free-3d-models/green-compact-crossover-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "023-0",
+    "label": "compact_suv",
+    "usage": "scene",
+    "sha256": "53abbb06ad456485d1d5d588ab992698726db8802a3fd15cb6f0942af0d73de1",
+    "source": "https://mint.gg/free-3d-models/yellow-subcompact-crossover",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "023-1",
+    "label": "compact_suv",
+    "usage": "studio",
+    "sha256": "46ca5010764386ba791fe51af6ca828836aac78740a3eb6fe483117a09f5cca0",
+    "source": "https://mint.gg/free-3d-models/yellow-subcompact-crossover",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "024-0",
+    "label": "electric_suv",
+    "usage": "scene",
+    "sha256": "2b4de51393ed9ce2697feb46d35079d3db7559b1729b41cf3dc98198984af089",
+    "source": "https://mint.gg/free-3d-models/silver-electric-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "024-1",
+    "label": "electric_suv",
+    "usage": "studio",
+    "sha256": "a3f35f9a4e107781896e410dbc03ed06a480515e7056591ad8bf252ef9c45fcf",
+    "source": "https://mint.gg/free-3d-models/silver-electric-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "024-2",
+    "label": "electric_suv",
+    "usage": "scene",
+    "sha256": "bf57496ba22bd3bb6edfbdea923bb0eefb6ef37aaf632008055209bfab34592b",
+    "source": "https://mint.gg/free-3d-models/silver-electric-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "026-0",
+    "label": "family_minivan",
+    "usage": "scene",
+    "sha256": "0d3a22706107317429a48397a7d332609f8c3f4b24a67fb43e50a493edb0f620",
+    "source": "https://mint.gg/free-3d-models/blue-minivan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "026-2",
+    "label": "family_minivan",
+    "usage": "studio",
+    "sha256": "9805642df84b9aa8db772d2b36438d400013bc0d30c04e25430cc6f29a963162",
+    "source": "https://mint.gg/free-3d-models/blue-minivan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "028-0",
+    "label": "family_minivan",
+    "usage": "scene",
+    "sha256": "18c405ce6d9b5dfe9a668e2a91f368bfe1e7ea08e8263f37187f5eb2854a8be5",
+    "source": "https://mint.gg/free-3d-models/electric-minivan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "028-1",
+    "label": "family_minivan",
+    "usage": "studio",
+    "sha256": "fd19275e876052421eca510a507d8ae7173096576ace5b8f34634ec9589a5a42",
+    "source": "https://mint.gg/free-3d-models/electric-minivan",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "029-0",
+    "label": "taxi_sedan",
+    "usage": "scene",
+    "sha256": "32488962c4794a6302ed609a043a824a6771cb1c12d2548db952ab5d55ee5d90",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-cab",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "029-1",
+    "label": "taxi_sedan",
+    "usage": "studio",
+    "sha256": "6852ac1448a8a5b2aa956304913664512bdd05b115f1b7bab0c148bbe063edfd",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-cab",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "029-2",
+    "label": "taxi_sedan",
+    "usage": "studio",
+    "sha256": "0c86e0aa4c34ee2f58a6ea0bda8481decfe4d012564e47ac0ec3bc91fe81d01c",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-cab",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "030-0",
+    "label": "taxi_sedan",
+    "usage": "scene",
+    "sha256": "2cbe795208ff4e58b5bd9e41c3790f9b4ee795fcbf558a915f550c75c50c3dfd",
+    "source": "https://mint.gg/free-3d-models/black-city-taxi",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "030-1",
+    "label": "taxi_sedan",
+    "usage": "studio",
+    "sha256": "9e280e56118df50ebdc9f740f2fabde1fe97dee2998dbb8e3da6a7adb889c899",
+    "source": "https://mint.gg/free-3d-models/black-city-taxi",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "031-0",
+    "label": "electric_taxi",
+    "usage": "scene",
+    "sha256": "becb3dd36de1fe834f385e8cc2f9588ac9cec094a82b98bc2e06a55988837508",
+    "source": "https://mint.gg/free-3d-models/electric-taxi-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "031-1",
+    "label": "electric_taxi",
+    "usage": "studio",
+    "sha256": "66d8386dec46bc858de03b9498cf4f94cd029f2e545d17e41f9e503bfc4f23c1",
+    "source": "https://mint.gg/free-3d-models/electric-taxi-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "032-0",
+    "label": "taxi_van",
+    "usage": "scene",
+    "sha256": "575a70a0e2eb230952d590d638f6161c05ec0ef4f316c2749a81b76d0402ade1",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "032-1",
+    "label": "taxi_van",
+    "usage": "studio",
+    "sha256": "a38df9ed4414df0c8fe06a2f851f2bfd4e731680b101bd0f362263df2c93d70b",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "032-2",
+    "label": "taxi_van",
+    "usage": "scene",
+    "sha256": "f11e82dfd957431b49383ee40ac2dad81ca97429d470300e95c67eb837021af4",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "034-0",
+    "label": "pickup",
+    "usage": "scene",
+    "sha256": "ef1980be312215edda2430e592668c5f7f9288115263cd1525681c9e8b6e7bb3",
+    "source": "https://mint.gg/free-3d-models/blue-pickup-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "034-1",
+    "label": "pickup",
+    "usage": "studio",
+    "sha256": "82469f4c930b270d693170e597ef79fb259b1c860bd687a0293d31868b497a38",
+    "source": "https://mint.gg/free-3d-models/blue-pickup-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "035-0",
+    "label": "pickup",
+    "usage": "scene",
+    "sha256": "7fa10abc148e081283076962033b49f3339c22615111272ca844c91a916c8f8d",
+    "source": "https://mint.gg/free-3d-models/black-electric-pickup-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "035-1",
+    "label": "pickup",
+    "usage": "studio",
+    "sha256": "04b062e96e3ee0ed2e87930acaf340ca39f232a4b6e4c032dc15836f98f09656",
+    "source": "https://mint.gg/free-3d-models/black-electric-pickup-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "036-0",
+    "label": "van",
+    "usage": "scene",
+    "sha256": "374884d5a3ca5679c979e2d0d0e3a4257b159952c8268e9ee95a42742810b5ef",
+    "source": "https://mint.gg/free-3d-models/white-delivery-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "036-1",
+    "label": "van",
+    "usage": "studio",
+    "sha256": "c65d45ff8b03ad07efc6a1b0afcc8cb5d1d3961806cf879db09f9bdb6dc6e80d",
+    "source": "https://mint.gg/free-3d-models/white-delivery-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "036-2",
+    "label": "van",
+    "usage": "scene",
+    "sha256": "24fc86109cd02924f23aa3d5f7f230638d2795f36b830abdd2dd517b6db530d8",
+    "source": "https://mint.gg/free-3d-models/white-delivery-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "040-0",
+    "label": "city_bus",
+    "usage": "scene",
+    "sha256": "0033ab5b3fd4587b58736b34277ada2a72f53170d1013ad7e35685dd42f3cfe9",
+    "source": "https://mint.gg/free-3d-models/city-transit-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "040-1",
+    "label": "city_bus",
+    "usage": "scene",
+    "sha256": "5702a3d31d8728d97f2a8a59a27980b148ce9a2edb14f095dfa318103e3130ba",
+    "source": "https://mint.gg/free-3d-models/city-transit-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "040-2",
+    "label": "city_bus",
+    "usage": "studio",
+    "sha256": "afd083cad1b22eef41ea814c0cabfa7329221517e7cc64aa0d71e30d99a4c59b",
+    "source": "https://mint.gg/free-3d-models/city-transit-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "044-0",
+    "label": "double_deck_bus",
+    "usage": "scene",
+    "sha256": "5fc3828645afdc3cc275d1ab775fa47743d230e77b433300b1ca4d4d1383f08a",
+    "source": "https://mint.gg/free-3d-models/double-decker-coach-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "044-1",
+    "label": "double_deck_bus",
+    "usage": "scene",
+    "sha256": "1bf8ce0e31f51c89a6ba4cca46c30a53ab2586aabd7ac51eee6fd7a25259be24",
+    "source": "https://mint.gg/free-3d-models/double-decker-coach-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "044-2",
+    "label": "double_deck_bus",
+    "usage": "studio",
+    "sha256": "c5ef8fec26140ed35b74798fc0582e8e68b26f10efe304a56e2e81f61f6e91f0",
+    "source": "https://mint.gg/free-3d-models/double-decker-coach-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "045-0",
+    "label": "coach",
+    "usage": "scene",
+    "sha256": "5c7f82a872a4e1e099c8fc734afd43658b4d9efa67843e079284f60344f6c24e",
+    "source": "https://mint.gg/free-3d-models/coach-tour-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "045-1",
+    "label": "coach",
+    "usage": "scene",
+    "sha256": "d5177874985514f175ccf6cf5cfe37bbb6b5dfe52478f7481cfd3684caf5b5a5",
+    "source": "https://mint.gg/free-3d-models/coach-tour-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "045-2",
+    "label": "coach",
+    "usage": "studio",
+    "sha256": "e51c505e0d87f8a6553e0507e1280e3a45d15733e6c9fce1edb1797e9d2201ac",
+    "source": "https://mint.gg/free-3d-models/coach-tour-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "047-0",
+    "label": "minibus",
+    "usage": "scene",
+    "sha256": "ed9760da8591ed5bce6963799ebd1dad5e5bd779d1dfdf3c142660224f21e165",
+    "source": "https://mint.gg/free-3d-models/passenger-minibus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "047-2",
+    "label": "minibus",
+    "usage": "studio",
+    "sha256": "242fe65764c5d437525e78596cd05970b2861ad51c5699b72f89923c947e31ce",
+    "source": "https://mint.gg/free-3d-models/passenger-minibus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "048-0",
+    "label": "minibus",
+    "usage": "scene",
+    "sha256": "ed4fa9e7ff75b65b22d0efd5d3e6982227328202e821585f236fb9c6f354db5c",
+    "source": "https://mint.gg/free-3d-models/airport-shuttle-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "048-1",
+    "label": "minibus",
+    "usage": "studio",
+    "sha256": "bd7e28919d9f3bfaf7539cb5ac3555f59e5a02168a8eb67446a5152aa263340c",
+    "source": "https://mint.gg/free-3d-models/airport-shuttle-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "049-0",
+    "label": "school_bus",
+    "usage": "scene",
+    "sha256": "facb23bb14d0bb3710f63be35cc3339064535e81da20ec269bb253f5dbd886db",
+    "source": "https://mint.gg/free-3d-models/yellow-school-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "049-1",
+    "label": "school_bus",
+    "usage": "scene",
+    "sha256": "158ff274ee0dac83ffbcb5165a5e211ed71a8b2f16af8de6ab78118638bdd512",
+    "source": "https://mint.gg/free-3d-models/yellow-school-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "049-2",
+    "label": "school_bus",
+    "usage": "studio",
+    "sha256": "2e9572b19dee755093b98fba49d025191eb322b35ed905aa83e4756c5a5f96c9",
+    "source": "https://mint.gg/free-3d-models/yellow-school-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "050-0",
+    "label": "box_truck",
+    "usage": "scene",
+    "sha256": "550e73fe8c9bc6d6f6dbbb1816d6575bc4340d40219daea07c160b90384982cd",
+    "source": "https://mint.gg/free-3d-models/white-box-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "050-2",
+    "label": "box_truck",
+    "usage": "studio",
+    "sha256": "a875623c4d20e8321197e0f94bf8c9fab4132cfaefbf880de11588c1a7148d13",
+    "source": "https://mint.gg/free-3d-models/white-box-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "053-0",
+    "label": "refrigerated_truck",
+    "usage": "scene",
+    "sha256": "a271e01cc81c471093fc9e048dbfdeba8c6e247c4e10f087f238d83400e5d7c5",
+    "source": "https://mint.gg/free-3d-models/refrigerated-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "053-2",
+    "label": "refrigerated_truck",
+    "usage": "studio",
+    "sha256": "b745d949f91738202c75629b5b80caf3b65e3c7670e7047be15d6800e43d9415",
+    "source": "https://mint.gg/free-3d-models/refrigerated-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "054-0",
+    "label": "refrigerated_truck",
+    "usage": "scene",
+    "sha256": "ed26eea2074b03d6f3e389ffae07abdb4c817bfd86e1e87ce730839f3a43aaa1",
+    "source": "https://mint.gg/free-3d-models/refrigerated-delivery-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "054-1",
+    "label": "refrigerated_truck",
+    "usage": "studio",
+    "sha256": "060b10dcb538443e2840cda7396c8f3c8fea4a18bc58328d8822e01c0681e58c",
+    "source": "https://mint.gg/free-3d-models/refrigerated-delivery-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "055-0",
+    "label": "flatbed",
+    "usage": "scene",
+    "sha256": "1d1ec838d8ff855241d1cc8e77f87c91f53ced6b075b0c29b6c0c9b29c13104f",
+    "source": "https://mint.gg/free-3d-models/flatbed-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "055-1",
+    "label": "flatbed",
+    "usage": "scene",
+    "sha256": "e7606b18db52392c55bf02a1e125f1b5984d6c8b232c177a36738159c8366ed8",
+    "source": "https://mint.gg/free-3d-models/flatbed-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "055-2",
+    "label": "flatbed",
+    "usage": "studio",
+    "sha256": "087b57219ab8b08d6751f9587e90c6ccc73f515d8ecee0fd09d7afd62b39a3fe",
+    "source": "https://mint.gg/free-3d-models/flatbed-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "056-0",
+    "label": "dump_truck",
+    "usage": "scene",
+    "sha256": "3826736188859e0ba8e474ef3647a7eb57181b8a35b1db9422d28b19ad01f62c",
+    "source": "https://mint.gg/free-3d-models/orange-dump-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "056-1",
+    "label": "dump_truck",
+    "usage": "scene",
+    "sha256": "982aac6fdccccadbc1d17d0a029e9ef5cc487265f4cc416a934600f3e1ab7b21",
+    "source": "https://mint.gg/free-3d-models/orange-dump-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "056-2",
+    "label": "dump_truck",
+    "usage": "studio",
+    "sha256": "ef61986fe02a90acbbf0764ea9ba8951944151b8235a35ed5d8e098d70447a06",
+    "source": "https://mint.gg/free-3d-models/orange-dump-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "057-0",
+    "label": "tanker",
+    "usage": "scene",
+    "sha256": "14e66d2f1a0ee4c53bff9fd194e7cecf1c1787b4841e1414fd627df3504c16ca",
+    "source": "https://mint.gg/free-3d-models/fuel-tanker-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "057-1",
+    "label": "tanker",
+    "usage": "scene",
+    "sha256": "f1b67025bc7e2c8a85bef663ee746d4a9e9e307b350b4bf8705f4151848ffa65",
+    "source": "https://mint.gg/free-3d-models/fuel-tanker-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "057-2",
+    "label": "tanker",
+    "usage": "studio",
+    "sha256": "91669d3681c20657ab2112ad4c0798040265789f023e279000cbad358c7a63d6",
+    "source": "https://mint.gg/free-3d-models/fuel-tanker-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "059-0",
+    "label": "refuse_truck",
+    "usage": "scene",
+    "sha256": "c421d0ca4297aa50ca031f1c402187b1f2a6adbf57265a685dfedc219e48b092",
+    "source": "https://mint.gg/free-3d-models/front-loader-garbage-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "059-2",
+    "label": "refuse_truck",
+    "usage": "studio",
+    "sha256": "0629cd356498f1f9106d348edad0213a9da0834e9ba3987f901ddeabe8b02eb8",
+    "source": "https://mint.gg/free-3d-models/front-loader-garbage-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "062-0",
+    "label": "utility_bucket_truck",
+    "usage": "scene",
+    "sha256": "700f0723e8f9d98a534235ae0574b6f5435199ddab533e8dc7305978e9951207",
+    "source": "https://mint.gg/free-3d-models/bucket-lift-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "062-1",
+    "label": "utility_bucket_truck",
+    "usage": "scene",
+    "sha256": "e13efd3758f5c8cbac0e55b241da3c71cf32bfa4267ac8adee7fffc2779386fa",
+    "source": "https://mint.gg/free-3d-models/bucket-lift-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "062-2",
+    "label": "utility_bucket_truck",
+    "usage": "studio",
+    "sha256": "541a380e85faec34ca6bbc179271e30d93410da2156301132950bb763696bba5",
+    "source": "https://mint.gg/free-3d-models/bucket-lift-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "063-0",
+    "label": "tractor_trailer",
+    "usage": "scene",
+    "sha256": "cd21eb539ce3f11bd71252ebed8202c0a2c191217dd7f34fc9b36821e6e41c6e",
+    "source": "https://mint.gg/free-3d-models/semi-truck-with-trailer",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "063-2",
+    "label": "tractor_trailer",
+    "usage": "studio",
+    "sha256": "111cc0e8c037a28c2d03701c3fe5508a9c81b3cdf21fc1c26d878f44d64cb721",
+    "source": "https://mint.gg/free-3d-models/semi-truck-with-trailer",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "065-0",
+    "label": "cement_mixer",
+    "usage": "scene",
+    "sha256": "29f7be18f2b6430bd8228a60a3b0c84bac9561471ace0e35f51b24d18264e0b9",
+    "source": "https://mint.gg/free-3d-models/cement-mixer-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "065-1",
+    "label": "cement_mixer",
+    "usage": "scene",
+    "sha256": "6298324c8177f494d5df9c66b87711c2651c1230d75962a8c51196de9a4f69a0",
+    "source": "https://mint.gg/free-3d-models/cement-mixer-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "065-2",
+    "label": "cement_mixer",
+    "usage": "studio",
+    "sha256": "8c65144e34f4b42db452a09fb4524a2f8fbebfccdc60f7e7111d823727f27fc1",
+    "source": "https://mint.gg/free-3d-models/cement-mixer-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "066-0",
+    "label": "fire_engine",
+    "usage": "scene",
+    "sha256": "3b13fcb421cab650bed4a41d77161498914d322dd9ddf3f6626615f46d4b09fe",
+    "source": "https://mint.gg/free-3d-models/red-fire-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "066-1",
+    "label": "fire_engine",
+    "usage": "scene",
+    "sha256": "defd45e7ff2f0b8753e478edb3088b2578e108963e4b5f239f98c3370a9e4799",
+    "source": "https://mint.gg/free-3d-models/red-fire-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "066-2",
+    "label": "fire_engine",
+    "usage": "studio",
+    "sha256": "8e42f284b952029687658a149d0bbcf42daa4ff5f7e94afa3e9c4be1863e1872",
+    "source": "https://mint.gg/free-3d-models/red-fire-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "068-0",
+    "label": "ambulance",
+    "usage": "scene",
+    "sha256": "96aa7e6a4906270e5cb14c18f12100d5cd641cf6726c6feb3591458d54010ab8",
+    "source": "https://mint.gg/free-3d-models/white-ambulance",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "068-2",
+    "label": "ambulance",
+    "usage": "studio",
+    "sha256": "379f9f83b799fa2c21c8850dfcaa1f619053ca0fb3ed5b323c67584792e7cbed",
+    "source": "https://mint.gg/free-3d-models/white-ambulance",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "069-0",
+    "label": "ambulance",
+    "usage": "scene",
+    "sha256": "c22d51a85d592e36005648d057b50ce8f35c01ee8b9a69acd9160fa04e10486c",
+    "source": "https://mint.gg/free-3d-models/box-ambulance-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "069-1",
+    "label": "ambulance",
+    "usage": "studio",
+    "sha256": "c25ef5ffdfb1471062d0b436f17e45ef219bd7344f9bb8e2804a1f6ad613b789",
+    "source": "https://mint.gg/free-3d-models/box-ambulance-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "070-0",
+    "label": "street_sweeper",
+    "usage": "scene",
+    "sha256": "c1a9ab446e8e65f81aa9c7068ab73b6c44948f3cb7fd63b3302affa474d66f8c",
+    "source": "https://mint.gg/free-3d-models/street-sweeper-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "070-1",
+    "label": "street_sweeper",
+    "usage": "studio",
+    "sha256": "52db525cf748813ee3f995d56f3b819aa1aa9ce5cbedce0c1100134ee478fdc2",
+    "source": "https://mint.gg/free-3d-models/street-sweeper-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "070-2",
+    "label": "street_sweeper",
+    "usage": "scene",
+    "sha256": "9b8248d5a81e2b2e0ee7169aab44db3ea6af4ce8c5b01359b6448976afe438a3",
+    "source": "https://mint.gg/free-3d-models/street-sweeper-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "071-0",
+    "label": "tow_truck",
+    "usage": "scene",
+    "sha256": "a54512aacc861463fd177924d5c2431f8bc067ac500a9f7d715819b5cf701cd0",
+    "source": "https://mint.gg/free-3d-models/flatbed-tow-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "071-1",
+    "label": "tow_truck",
+    "usage": "studio",
+    "sha256": "fb2d67b282f80915b17813caf5e7fc1f7736b3e5e0cd9375f36060e41189d249",
+    "source": "https://mint.gg/free-3d-models/flatbed-tow-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "072-0",
+    "label": "food_truck",
+    "usage": "scene",
+    "sha256": "7dd83fe1a81fc58191cbdb6fe4e10e815ae05f9babddb82c5dda5f905b9a65f5",
+    "source": "https://mint.gg/free-3d-models/food-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "072-1",
+    "label": "food_truck",
+    "usage": "studio",
+    "sha256": "15ae46e1a5eaf6fc110d2e9d1f5e94274da924712e9abe403e5e9b79788efdef",
+    "source": "https://mint.gg/free-3d-models/food-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "073-0",
+    "label": "postal_van",
+    "usage": "scene",
+    "sha256": "846ebf55c0500be4b624f8a4f4027d85dd14510a2a9f511509088200e68eface",
+    "source": "https://mint.gg/free-3d-models/mail-delivery-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "073-1",
+    "label": "postal_van",
+    "usage": "studio",
+    "sha256": "fd26936d603b0d721583b6eb955e2d7cf81f8a0dcccdf531ab10e02552621411",
+    "source": "https://mint.gg/free-3d-models/mail-delivery-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "074-0",
+    "label": "snowplow",
+    "usage": "scene",
+    "sha256": "d65857c1687d66dda16add6e690e1f067da098a85839a48ca8819c3747f168ff",
+    "source": "https://mint.gg/free-3d-models/snow-plow-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "074-1",
+    "label": "snowplow",
+    "usage": "studio",
+    "sha256": "3172525de7497e1fedb461efda1918ebb80761a9206fc615f1ad4734689550dd",
+    "source": "https://mint.gg/free-3d-models/snow-plow-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "key": "074-2",
+    "label": "snowplow",
+    "usage": "scene",
+    "sha256": "4796878e7aa9bccba228943a9d61d5919fc173a2b4a4d156e098f6fd7b66ca57",
+    "source": "https://mint.gg/free-3d-models/snow-plow-truck",
+    "license": "CC0-1.0"
+  }
+]

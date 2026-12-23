@@ -1,0 +1,50 @@
+{
+  "role": "Blue avoidance team",
+  "objective": "Spread out at low altitude in the Tokyo simulation. The orange team has 16 aircraft. Retire after five continuous seconds within 5 m and in view of a search aircraft. Use local observations and delivered blue alerts to assess cover and low routes. Turn before walls and map edges. Check clearance and stay at least 2 m apart.",
+  "skills": {
+    "patrol": [
+      "No orange aircraft in sight",
+      "screen_route",
+      "Disperse along low routes. Check clearance. Broadcast coordinates when an orange aircraft becomes visible."
+    ],
+    "watch": [
+      "Peer report only or interrupted sight",
+      "query_threat",
+      "Check sources and observation times. Ask for updates and adjust the route."
+    ],
+    "conceal": [
+      "Distant observer",
+      "cover_route",
+      "Compare cover and group distance. Choose a screened route with an exit."
+    ],
+    "evade": [
+      "Several aircraft closing in",
+      "separation",
+      "Predict known orange positions. Consider minimum and mean distance and increase separation."
+    ],
+    "break_contact": [
+      "Close contact, especially within 5 m",
+      "turn_exit",
+      "Select a clear turn and check sustained contact risk within 5 m. Reassess after leaving."
+    ],
+    "escape_edge": [
+      "Insufficient room at the edge",
+      "edge_room",
+      "Use available margin and detours to turn inward before stalling."
+    ]
+  },
+  "schema": {
+    "skill": "patrol",
+    "tool": "screen_route",
+    "focus": "",
+    "turn": 0,
+    "radio": "report",
+    "reason": "No recent alerts."
+  },
+  "arguments": {
+    "focus": "List only current local keys separated by commas. Leave empty if none. Do not reuse stale keys.",
+    "turn": "Choose left -1, straight 0 or right 1.",
+    "radio": "Use \"report\" for fresh observations or \"query\" for missing information.",
+    "reason": "Give one short reason in English, up to 70 characters."
+  }
+}

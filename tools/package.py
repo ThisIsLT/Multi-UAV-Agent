@@ -1,0 +1,102 @@
+"""Build the documentation, small code download and optional full Pages bundle."""
+from pathlib import Path
+import argparse
+from hashlib import sha256
+import json
+import zipfile
+import re
+import markdown
+
+ROOT=Path(__file__).resolve().parent.parent
+MANIFEST=ROOT/'manifest.sha256'
+CODE=ROOT/'downloads/multi-uav-agent-code.zip'
+HIDDEN={'.git','runs','node_modules','__pycache__','.venv'}
+TOP={'.nojekyll','.gitignore','.gitattributes','README.md','index.html','guide.html','requirements.txt'}
+FOLDERS={'agent','assets','configs','data','docs','downloads','scenes','tools'}
+PREVIEWS=['agent/yard/run.py','agent/flight/run.py','agent/flight/rt_suite/air/focus3_local.py',
+          'agent/flight/flight16x48/provider.py','agent/flight/flight16x48/referee.py',
+          'agent/flight/rt_suite/ground/vision.py','agent/flight/rt_suite/ground/roof.py',
+          'agent/flight/rt_suite/coast.py','agent/flight/rt_suite/score_ground.py',
+          'agent/yard/protocol.py','agent/yard/intent3.py','agent/yard/runner.py',
+          'configs/air.json','configs/ground.json','configs/yard.json','scenes/bridge.mjs','scenes/catalog.json']
+def docs():
+    src=(ROOT/'README.md').read_text(encoding='utf-8')
+    src=src.replace('## Recordings','<a id="recordings"></a>\n\n## Recordings')
+    src=src.replace('[Read the guide](guide.html)','[Source README](README.md)')
+    src=src.replace('](docs/RECORDINGS.md)','](#evidence)').replace('](docs/YARD.md)','](#yard)')
+    for key,name in [('evidence','RECORDINGS'),('yard','YARD'),('build','BUILD')]:
+        text=(ROOT/f'docs/{name}.md').read_text(encoding='utf-8')
+        text=text.replace('](../','](').replace('](YARD.md)','](#yard)')
+        text=re.sub(r'^(#+) ',r'#\1 ',text,flags=re.MULTILINE)
+        src+='\n\n<a id="'+key+'"></a>\n\n'+text
+    page=markdown.markdown(src,extensions=['tables','fenced_code','toc'])
+    html="""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Research guide · Multi-UAV-Agent</title>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css"></head><body>
+<header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
+<nav aria-label="Guide"><a href="#recordings">Recordings</a><a href="#yard">Team tasks</a><a href="#publish">Publish</a><a href="#build">Maintenance</a></nav>
+<a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide">"""+page+"""
+<p><a href="index.html">← Return to Multi-UAV-Agent</a></p></main></body></html>"""
+    # Named anchors above headings remain stable when the page changes.
+    html=re.sub(r'(?:<p>)?<a id="([^"]+)"></a>(?:</p>)?\s*<h(\d) id="[^"]+">',r'<h\2 id="\1">',html)
+    (ROOT/'guide.html').write_text(html,encoding='utf8')
+    examples={k:(ROOT/k).read_text(encoding='utf8') for k in PREVIEWS}
+    (ROOT/'assets/library.js').write_text('window.receiveFiles('+json.dumps(examples,ensure_ascii=False)+')\n',encoding='utf8')
+
+def files():
+    for p in sorted(ROOT.rglob('*')):
+        rel=p.relative_to(ROOT)
+        if not p.is_file() or HIDDEN.intersection(rel.parts): continue
+        if p==MANIFEST: continue
+        if rel.parts[0] not in FOLDERS|TOP:
+            raise ValueError('Unexpected release file '+str(rel))
+        yield p,rel.as_posix()
+
+def compact(rel):
+    return (rel.startswith(('agent/','configs/','scenes/','docs/','tools/','assets/cities/'))
+            and not rel.endswith('.glb')) or rel in {
+            'requirements.txt','assets/mark.svg','assets/manrope.woff2','assets/manrope-OFL.txt',
+            'assets/main.css','assets/app.js','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','assets/U00-F0000.jpg','assets/U00-D0000.jpg','data/english.json','data/runs.json','data/decisions.csv',
+            'data/dispatch.json','README.md','.gitignore','.gitattributes'}
+
+def make_zip(dest,full=False):
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(dest,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        for p,key in files():
+            if p in {dest,MANIFEST} or not (full or compact(key)):continue
+            if not full and key=='index.html':
+                z.write(p,'Multi-UAV-Agent/docs/site-template.html.txt')
+            elif not full and key=='README.md':
+                intro="""# Multi-UAV-Agent source package
+
+Run Python from this extracted folder. See [the flight program](agent/flight/README.md), [team tasks](agent/yard/README.md) and [city renderers](scenes/README.md) for setup. The web interface source is included for reference in docs/site-template.html.txt and assets/. Use the full Pages repository for the media, assembled pages and optional vehicle meshes. The following launch commands run offline.
+
+    python agent/yard/run.py --task all --out runs/yard
+    python -m pip install -r requirements.txt
+    python agent/flight/run.py check
+    python agent/flight/run.py demo --details
+
+"""
+                original=p.read_text(encoding='utf8')
+                z.writestr('Multi-UAV-Agent/README.md',intro+'## Scene and task references'+original.split('## Scene and task references')[1].split('<a id="publish">')[0])
+            else:
+                z.write(p,'Multi-UAV-Agent/'+key)
+        if full:z.write(MANIFEST,'Multi-UAV-Agent/manifest.sha256')
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--archive',type=Path)
+    args=ap.parse_args()
+    if args.archive and (args.archive.resolve().is_relative_to(ROOT) or args.archive.exists()):
+        ap.error('Use a new archive path outside the repository.')
+    docs()
+    make_zip(CODE)
+    checks=[sha256(p.read_bytes()).hexdigest()+'  '+rel for p,rel in files()]
+    MANIFEST.write_text('\n'.join(checks)+'\n',encoding='utf8')
+    print('Manifest entries',len(checks),'Code package bytes',CODE.stat().st_size)
+    if args.archive:
+        make_zip(args.archive,True)
+        print('Full archive bytes',args.archive.stat().st_size)
+
+if __name__=='__main__':
+    main()

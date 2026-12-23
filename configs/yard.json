@@ -1,0 +1,146 @@
+{
+  "coverage": {
+    "task": "coverage",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "searcher",
+      "searcher",
+      "searcher"
+    ],
+    "controlled": [
+      0,
+      1,
+      2
+    ]
+  },
+  "pursuit_evasion": {
+    "task": "pursuit_evasion",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "pursuer",
+      "pursuer",
+      "pursuer",
+      "evader"
+    ],
+    "controlled": [
+      0,
+      1,
+      2
+    ]
+  },
+  "guided_navigation": {
+    "task": "guided_navigation",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "speaker",
+      "listener"
+    ],
+    "controlled": [
+      0,
+      1
+    ]
+  },
+  "private_communication": {
+    "task": "private_communication",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "sender",
+      "receiver",
+      "observer"
+    ],
+    "controlled": [
+      0,
+      1
+    ]
+  },
+  "circular_formation": {
+    "task": "circular_formation",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "circle_member",
+      "circle_member",
+      "circle_member",
+      "circle_member",
+      "circle_member"
+    ],
+    "controlled": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "line_formation": {
+    "task": "line_formation",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "line_member",
+      "line_member",
+      "line_member",
+      "line_member",
+      "line_member"
+    ],
+    "controlled": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "world_communication": {
+    "task": "world_communication",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "leader",
+      "pursuer",
+      "pursuer",
+      "forager",
+      "forager"
+    ],
+    "controlled": [
+      0,
+      1,
+      2
+    ]
+  },
+  "collection_delivery": {
+    "task": "collection_delivery",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "collector",
+      "collector",
+      "red_deposit",
+      "blue_deposit"
+    ],
+    "controlled": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "goal_concealment": {
+    "task": "goal_concealment",
+    "seed": 4721603,
+    "mode": "plan",
+    "roles": [
+      "informed",
+      "informed",
+      "adversary"
+    ],
+    "controlled": [
+      0,
+      1
+    ]
+  }
+}

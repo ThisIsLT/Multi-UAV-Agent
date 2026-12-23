@@ -1,0 +1,54 @@
+{
+  "mode": "nyc",
+  "view": {
+    "id": "east",
+    "title": "Eastern approach",
+    "file": "nyc-east.jpg",
+    "from": [
+      365,
+      485,
+      420
+    ],
+    "at": [
+      -210,
+      35,
+      -100
+    ],
+    "fov": 39,
+    "time": "midday",
+    "alt": "Bryant Park nestled among tall office buildings in an oblique daylight view."
+  },
+  "actual": {
+    "from": [
+      365,
+      485,
+      420
+    ],
+    "at": [
+      -210,
+      35,
+      -100
+    ],
+    "fov": 39,
+    "aspect": 1.7777777777777777,
+    "time": "midday",
+    "quaternionXYZW": [
+      -0.23758254989980168,
+      0.39179587809592814,
+      0.10546930720983777,
+      0.8825682676863164
+    ]
+  },
+  "angles": {
+    "headingDeg": 312.12454631601474,
+    "bearingDeg": 341.1445463160147,
+    "elevationDeg": -30.13310422605066,
+    "distanceM": 896.3955600068531,
+    "verticalFovDeg": 39
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "e713dad8f0f3939f648297da6b5deca1f3b92b77617f67c9300a27aed70794c3"
+}

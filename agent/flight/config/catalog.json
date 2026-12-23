@@ -1,0 +1,344 @@
+[
+  {
+    "code": 1,
+    "label": "classic_sedan",
+    "name": "Classic sedan",
+    "feature": "Separate short trunk behind the rear window",
+    "reference": "000-1",
+    "source": "https://mint.gg/free-3d-models/blue-sedan-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 2,
+    "label": "compact_hatch",
+    "name": "Compact hatch",
+    "feature": "Short rear with glass extending to the tailgate",
+    "reference": "005-2",
+    "source": "https://mint.gg/free-3d-models/teal-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 3,
+    "label": "touring_wagon",
+    "name": "Touring wagon",
+    "feature": "Low body with an extended roof over the luggage compartment",
+    "reference": "020-1",
+    "source": "https://mint.gg/free-3d-models/electric-station-wagon",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 4,
+    "label": "convertible_roadster",
+    "name": "Convertible roadster",
+    "feature": "Open cabin with visible seats",
+    "reference": "017-1",
+    "source": "https://mint.gg/free-3d-models/green-vintage-roadster",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 5,
+    "label": "compact_suv",
+    "name": "Compact SUV",
+    "feature": "High clearance, short front overhang and broad wheel arches",
+    "reference": "022-1",
+    "source": "https://mint.gg/free-3d-models/green-compact-crossover-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 6,
+    "label": "family_minivan",
+    "name": "Family minivan",
+    "feature": "Long cabin, continuous side windows and short hood",
+    "reference": "026-2",
+    "source": "https://mint.gg/free-3d-models/blue-minivan",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 7,
+    "label": "pickup",
+    "name": "Pickup",
+    "feature": "Separate open bed behind the cab",
+    "reference": "034-1",
+    "source": "https://mint.gg/free-3d-models/blue-pickup-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 8,
+    "label": "van",
+    "name": "Van",
+    "feature": "Integrated cab and enclosed cargo compartment",
+    "reference": "036-1",
+    "source": "https://mint.gg/free-3d-models/white-delivery-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 9,
+    "label": "city_bus",
+    "name": "City bus",
+    "feature": "Long rectangular body with multiple low-floor doors",
+    "reference": "040-2",
+    "source": "https://mint.gg/free-3d-models/city-transit-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 10,
+    "label": "double_deck_bus",
+    "name": "Double deck bus",
+    "feature": "Tall body with two rows of windows on separate decks",
+    "reference": "044-2",
+    "source": "https://mint.gg/free-3d-models/double-decker-coach-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 11,
+    "label": "coach",
+    "name": "Coach",
+    "feature": "High windows with luggage bays underneath",
+    "reference": "045-2",
+    "source": "https://mint.gg/free-3d-models/coach-tour-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 12,
+    "label": "school_bus",
+    "name": "School bus",
+    "feature": "Long hood with dense rows of small side windows",
+    "reference": "049-2",
+    "source": "https://mint.gg/free-3d-models/yellow-school-bus",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 13,
+    "label": "box_truck",
+    "name": "Box truck",
+    "feature": "Separate cab and rectangular enclosed box",
+    "reference": "050-2",
+    "source": "https://mint.gg/free-3d-models/white-box-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 14,
+    "label": "refrigerated_truck",
+    "name": "Refrigerated truck",
+    "feature": "Cooling unit above the front of the box",
+    "reference": "053-2",
+    "source": "https://mint.gg/free-3d-models/refrigerated-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 15,
+    "label": "flatbed",
+    "name": "Flatbed",
+    "feature": "Low open platform without high side walls",
+    "reference": "055-2",
+    "source": "https://mint.gg/free-3d-models/flatbed-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 16,
+    "label": "dump_truck",
+    "name": "Dump truck",
+    "feature": "Wide open tipping bed with deep sides",
+    "reference": "056-2",
+    "source": "https://mint.gg/free-3d-models/orange-dump-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 17,
+    "label": "tanker",
+    "name": "Tanker",
+    "feature": "Lengthwise cylindrical tank with top hatches",
+    "reference": "057-2",
+    "source": "https://mint.gg/free-3d-models/fuel-tanker-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 18,
+    "label": "refuse_truck",
+    "name": "Refuse truck",
+    "feature": "Compactor body and lift mechanism",
+    "reference": "059-2",
+    "source": "https://mint.gg/free-3d-models/front-loader-garbage-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 19,
+    "label": "utility_bucket_truck",
+    "name": "Utility bucket truck",
+    "feature": "Long articulated boom with a work basket",
+    "reference": "062-2",
+    "source": "https://mint.gg/free-3d-models/bucket-lift-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 20,
+    "label": "cement_mixer",
+    "name": "Cement mixer",
+    "feature": "Angled spindle-shaped mixing drum",
+    "reference": "065-2",
+    "source": "https://mint.gg/free-3d-models/cement-mixer-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 21,
+    "label": "fire_engine",
+    "name": "Fire engine",
+    "feature": "Equipment bays, hose and roof ladder",
+    "reference": "066-2",
+    "source": "https://mint.gg/free-3d-models/red-fire-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 22,
+    "label": "minibus",
+    "name": "Minibus",
+    "feature": "Short body with several rows of passenger windows",
+    "reference": "047-2",
+    "source": "https://mint.gg/free-3d-models/passenger-minibus",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 23,
+    "label": "ambulance",
+    "name": "Ambulance",
+    "feature": "Medical compartment, emergency lights and markings",
+    "reference": "068-2",
+    "source": "https://mint.gg/free-3d-models/white-ambulance",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 24,
+    "label": "tractor_trailer",
+    "name": "Tractor trailer",
+    "feature": "Tractor coupled to an extra-long separate trailer",
+    "reference": "063-2",
+    "source": "https://mint.gg/free-3d-models/semi-truck-with-trailer",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 25,
+    "label": "luxury_sedan",
+    "name": "Luxury sedan",
+    "feature": "Long wheelbase, large trunk and long hood",
+    "reference": "003-1",
+    "source": "https://mint.gg/free-3d-models/navy-blue-luxury-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 26,
+    "label": "electric_hatchback",
+    "name": "Electric hatchback",
+    "feature": "Short hood with an aerodynamic hatchback roof",
+    "reference": "008-1",
+    "source": "https://mint.gg/free-3d-models/blue-electric-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 27,
+    "label": "retro_city_car",
+    "name": "Retro city car",
+    "feature": "Narrow, short body with a square roof",
+    "reference": "010-1",
+    "source": "https://mint.gg/free-3d-models/1970s-compact-hatchback",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 28,
+    "label": "sport_fastback",
+    "name": "Sport fastback",
+    "feature": "Low roof tapering continuously towards the rear",
+    "reference": "012-1",
+    "source": "https://mint.gg/free-3d-models/four-door-fastback-sedan",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 29,
+    "label": "sports_coupe",
+    "name": "Sports coupe",
+    "feature": "Two doors, short cabin and long hood",
+    "reference": "014-1",
+    "source": "https://mint.gg/free-3d-models/grand-tourer-coupe",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 30,
+    "label": "electric_suv",
+    "name": "Electric SUV",
+    "feature": "Tall body with streamlined front and roof bars",
+    "reference": "024-1",
+    "source": "https://mint.gg/free-3d-models/silver-electric-suv",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 31,
+    "label": "taxi_sedan",
+    "name": "Taxi sedan",
+    "feature": "Sedan or high-roof car with taxi roof light",
+    "reference": "029-1",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-cab",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 32,
+    "label": "electric_taxi",
+    "name": "Electric taxi",
+    "feature": "Wide streamlined body with taxi roof light",
+    "reference": "031-1",
+    "source": "https://mint.gg/free-3d-models/electric-taxi-car",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 33,
+    "label": "taxi_van",
+    "name": "Taxi van",
+    "feature": "Van cabin with taxi markings",
+    "reference": "032-1",
+    "source": "https://mint.gg/free-3d-models/yellow-taxi-van",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 34,
+    "label": "street_sweeper",
+    "name": "Street sweeper",
+    "feature": "Short tall body with circular front brushes",
+    "reference": "070-1",
+    "source": "https://mint.gg/free-3d-models/street-sweeper-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 35,
+    "label": "tow_truck",
+    "name": "Tow truck",
+    "feature": "Low rear loading ramp and towing mechanism",
+    "reference": "071-1",
+    "source": "https://mint.gg/free-3d-models/flatbed-tow-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 36,
+    "label": "food_truck",
+    "name": "Food truck",
+    "feature": "Side service window in the enclosed body",
+    "reference": "072-1",
+    "source": "https://mint.gg/free-3d-models/food-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 37,
+    "label": "postal_van",
+    "name": "Postal van",
+    "feature": "Short box with postal markings",
+    "reference": "073-1",
+    "source": "https://mint.gg/free-3d-models/mail-delivery-truck",
+    "license": "CC0-1.0"
+  },
+  {
+    "code": 38,
+    "label": "snowplow",
+    "name": "Snowplow",
+    "feature": "Extra-wide front snow blade",
+    "reference": "074-1",
+    "source": "https://mint.gg/free-3d-models/snow-plow-truck",
+    "license": "CC0-1.0"
+  }
+]

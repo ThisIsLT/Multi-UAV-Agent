@@ -1,0 +1,130 @@
+# Tokyo and New York scenes
+
+Open the [camera gallery](index.html) to switch cities, select a camera, open the 1920 × 1080 image or download its pose. The gallery works from a local file and from a GitHub Pages project URL. It needs no API credentials, package installation or online map service. The upstream demo links open separate websites.
+
+These eight images show the city models under controlled camera settings. They are separate from the mission replay data. In particular, the New York preview does not establish that the Tokyo flight experiments ran in New York.
+
+| Scene | Camera views | Image source |
+| --- | --- | --- |
+| [Tokyo Station](index.html?city=tokyo) | [Overview](../assets/cities/tokyo.jpg) · [Rail corridor](../assets/cities/tokyo-corridor.jpg) · [Roofs](../assets/cities/tokyo-detail.jpg) · [Afternoon](../assets/cities/tokyo-evening.jpg) | The local Procedural Tokyo build after tile streaming |
+| [Midtown Manhattan](index.html?city=nyc) | [Overview](../assets/cities/nyc.jpg) · [From the east](../assets/cities/nyc-east.jpg) · [Street grid](../assets/cities/nyc-grid.jpg) · [Golden hour](../assets/cities/nyc-evening.jpg) | Multi-UAV-Agent WebGL 2 rendering of geographic layers from Slop New York |
+
+## Check the published images
+
+With Node.js installed, run from the project root.
+
+```sh
+node scenes/check.mjs
+```
+
+The check verifies the offline configuration, compares each JPEG with its SHA-256 digest, checks requested and measured poses, tests coordinate conversions and checks the code notices. The [camera records](records/) store the measured orientation, field of view, viewport, lighting and image digest. A hash identifies the distributed file. Animated traffic, tile timing, browser and driver differences can change a new rendering.
+
+## Programs and settings
+
+| File | Purpose |
+| --- | --- |
+| [catalog.json](catalog.json) | Scene identifiers, references, grid frames, tile settings and eight camera presets |
+| [bridge.mjs](bridge.mjs) | Convert between angles and look points, transform local displacements, and control or read a Three.js camera |
+| [capture.mjs](capture.mjs) | Load a local scene in a private headless browser, apply presets, capture JPEGs and write camera records |
+| [manhattan.mjs](manhattan.mjs) | Render Midtown footprints, roofs, streets, parks and tree locations with procedural materials and shadows |
+| [index.html](index.html), [gallery.js](gallery.js), [gallery.css](gallery.css) | Offline gallery, keyboard controls, full-resolution views and pose exports |
+| [check.mjs](check.mjs) | Validate the configuration, images and records using Node.js built-ins |
+
+### Camera coordinates
+
+A view contains the camera centre `from`, a look point `at`, the vertical field of view `fov` in degrees, and a lighting setting `time`. Coordinates use metres. The look point sets direction and may lie inside geometry.
+
+| Property | Tokyo | New York |
+| --- | --- | --- |
+| Origin | Tokyo Station, 139.76712° E, 35.68124° N | Fifth Avenue and 42nd Street centreline intersection |
+| Axis order | East, up, south | Grid east, up, grid south |
+| Grid north | True north | 29.02° clockwise from true north |
+| Vertical reference | Tokyo Peil elevation | Local model height |
+| Lighting | Decimal hours in Japan Standard Time | `midday` or `golden` |
+
+Heading is zero along negative Z and increases toward positive X. The gallery adds the grid rotation for true bearing. Downward elevation is negative. A vertical view has no unique bearing. The bridge takes optical-axis angles after the gimbal adjustment. Camera height can differ from terrain clearance.
+
+```js
+import { describe, sceneOffset, viewFromAngles } from './scenes/bridge.mjs';
+
+const position = sceneOffset([50, 30, 120], 29.02);
+const view = viewFromAngles({
+  position, headingDeg: 35, elevationDeg: -42, distanceM: 170, fov: 50
+});
+console.log(describe(view, 29.02));
+```
+
+For edited presets, run `node scenes/check.mjs --sync` to regenerate [catalog.js](catalog.js) for offline viewing. The check will keep flagging changed views until you also replace each image and record with matching captures.
+
+## Render from local sources
+
+Keep downloaded projects, compiled tiles, browser binaries and dependencies outside the published tree. The commands start in the Multi-UAV-Agent project root and use sibling directories for city sources and captures. Use a separate working copy for rendering.
+
+### Optional dependencies
+
+Use Node.js 22 or later, Git, npm and a browser with WebGL 2. The [package manifest](package.json) pins Playwright and Three.js.
+
+```sh
+npm --prefix scenes install
+cd scenes
+npx playwright install chromium
+cd ..
+```
+
+Alternatively, set `FLEET_BROWSER` to the executable of an installed Chromium browser. The renderer opens its own headless session. Its request handler serves local scene files without binding a port. A capture replaces files with matching camera names in the chosen output folder. Choose a new folder for each run you want to retain.
+
+### New York
+
+The [Slop New York source revision](https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4) contains the geographic layers for the included renderer. Keep the upstream directory structure intact.
+
+```sh
+git clone https://github.com/mrdoob/slop-newyork.git ../scene-nyc
+git -C ../scene-nyc checkout --detach e35c06c0d896052a80ff117aefe8b99e978913d4
+node scenes/capture.mjs nyc ../scene-nyc ../renders-nyc
+```
+
+Append `midtown`, `east`, `grid` or `evening` for one preset. The renderer loads the upstream building and tree decoders, their compressed data and the city geography module from `js/`. It triangulates building outlines and uses reported roof heights. Glazing, equipment, vehicle shapes, tree crowns and lighting are illustrative. The preview omits moving traffic, the player and the full upstream effects pipeline.
+
+An experimental `nyc-native` mode instruments the camera update in a served copy of the upstream program. It uses the installed Three.js package in place of the remote development build. The original checkout remains unchanged. The WebGPU renderer did not deliver a verified frame in the release test. All New York gallery images use the tested `nyc` mode. See the [upstream demo](https://mrdoob.github.io/slop-newyork/) for the original interactive city.
+
+### Tokyo
+
+The [upstream client and compiler](https://github.com/jeantimex/tokyo) build city tiles from public sources. The commands use a [reference revision](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3) with the expected camera interface. The published captures came from the existing local simulation build. Its exact upstream revision was unavailable. A fresh download and compilation of the full city dataset remain untested.
+
+```sh
+git clone https://github.com/jeantimex/tokyo.git ../scene-tokyo
+git -C ../scene-tokyo checkout --detach 1984760653e4800adeadcb3505b1e92347415dc3
+cd ../scene-tokyo
+npm install
+node tools/assets/fetch_textures.mjs
+npm run fetch -- --area=tokyo
+npm run compile -- --area=tokyo
+npm run build
+cd ../Multi-UAV-Agent
+node scenes/capture.mjs tokyo ../scene-tokyo/dist ../renders-tokyo
+```
+
+Adjust the return path if your checkout uses a different directory name. Upstream estimates several gigabytes for the Tokyo downloads. The build must contain `index.html`, the renderer assets, textures and `tiles/tokyo/manifest.json`. Our manifest used 256 m tiles, format 7, and the station origin above. The gallery capture radius was 1,900 m. The compiled bounds in the catalog describe this tile build. The experiment's flight area is configured separately.
+
+Append `station`, `corridor`, `detail` or `evening` for one camera. On slower machines increase `FLEET_SETTLE_MS` to allow imagery to load. Inspect the image as well as the tile count. The capture program checks for missing local resources and camera hook failures.
+
+## Data and credits
+
+These independent renders process and combine third-party data. The upstream MIT notices apply to project code. Geographic layers, textures and other resources retain their own terms.
+
+### Tokyo sources
+
+- [Procedural Tokyo](https://github.com/jeantimex/tokyo) by Yong Su. See the [MIT notice](licenses/tokyo.txt) and [interactive demo](https://jeantimex.github.io/tokyo/).
+- The model processes CityGML, building surfaces, roof photos, bridges and street furniture from [Project PLATEAU](https://www.mlit.go.jp/plateau/), Ministry of Land, Infrastructure, Transport and Tourism, Japan. See the [PLATEAU terms](https://www.mlit.go.jp/plateau/site-policy/).
+- Terrain and imagery were compiled and reprojected from [Geospatial Information Authority of Japan tiles](https://maps.gsi.go.jp/development/ichiran.html). See the [GSI terms](https://www.gsi.go.jp/ENGLISH/page_e30286.html). Multi-UAV-Agent created the perspective renders.
+- Roads, railways and places use OpenStreetMap. Other resources include [Poly Haven](https://polyhaven.com/license) textures under CC0, [ez-tree](https://github.com/dgreenheck/ez-tree) trees and [takram three-geospatial](https://github.com/takram-design-engineering/three-geospatial) atmosphere and cloud resources under their respective MIT terms.
+
+### New York sources
+
+- [Slop New York](https://github.com/mrdoob/slop-newyork) by Mr.doob. See the [MIT notice](licenses/nyc.txt), [upstream credits](https://github.com/mrdoob/slop-newyork#license-and-data) and [geographic transformation](https://github.com/mrdoob/slop-newyork/blob/e35c06c0d896052a80ff117aefe8b99e978913d4/tools/geo-base.mjs).
+- [NYC Open Data](https://opendata.cityofnewyork.us/) supplies [building footprints and heights](https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue), [tree locations](https://data.cityofnewyork.us/Environment/Forestry-Tree-Points/hn5i-inap), [street centerlines](https://data.cityofnewyork.us/d/inkn-q76z), [park properties](https://data.cityofnewyork.us/d/enfh-gkve) and [borough boundaries](https://data.cityofnewyork.us/d/gthc-hcne).
+- The full upstream scene includes [MTA subway entrances](https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja). The preview renderer does not draw that layer. OpenStreetMap contributes additional mapped features in the upstream geography.
+
+### Shared sources
+
+Both cities use data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep attribution with the views. Multi-UAV-Agent distributes rendered images and camera metadata without the raw or compiled geographic databases. The Tokyo project identifies a redistributed compiled area as an ODbL derived database. Consult upstream terms before distributing a rebuilt database. Graphics use [Three.js](https://threejs.org/) and local capture uses [Playwright](https://playwright.dev/).

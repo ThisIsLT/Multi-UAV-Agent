@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scene gallery · Multi-UAV-Agent</title>
+  <meta name="description" content="Inspect the simulated Tokyo and New York scenes, download camera poses and review credits for each geographic layer.">
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="gallery.js"></script>
+</head>
+<body id="top">
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../index.html"><img src="../assets/mark.svg" alt="">Multi-UAV-Agent</a>
+      <nav aria-label="Main">
+        <a href="../index.html#replay">Flight replay</a>
+        <a href="#credits">Credits</a>
+        <a href="../index.html#code">Source library</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="title">
+      <h1>Scene gallery</h1>
+      <div class="switch" role="group" aria-label="City">
+        <button type="button" data-city="tokyo" aria-pressed="true">Tokyo</button>
+        <button type="button" data-city="nyc" aria-pressed="false">New York</button>
+      </div>
+    </div>
+    <noscript>Use the <a href="README.md">scene guide</a> to open each image without JavaScript.</noscript>
+    <section class="stage" aria-label="Camera viewer">
+      <div class="camera">
+        <div class="image">
+          <img id="scene" alt="Simulated aerial view of Tokyo Station" width="1920" height="1080">
+          <a id="large" target="_blank" rel="noopener" aria-label="Open full resolution image in a new tab" title="Open full resolution image">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M4 14v6h6M4 20l7-7"/></svg>
+          </a>
+        </div>
+        <div id="strip" aria-label="Camera views" role="group"></div>
+      </div>
+      <aside aria-label="Camera settings">
+        <div class="eyebrow" id="place"></div>
+        <div class="heading" aria-live="polite">
+          <h2 id="shot"></h2>
+          <p id="note"></p>
+        </div>
+        <dl id="metrics"></dl>
+        <div class="actions">
+          <a class="primary" id="pose" download>Save camera JSON
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg>
+          </a>
+          <a id="live" target="_blank" rel="noopener">Open upstream demo ↗</a>
+        </div>
+      </aside>
+    </section>
+    <p class="creditline"><span id="topCredit"></span>
+      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+      · <a href="#credits">Source details</a>
+    </p>
+    <section class="info">
+      <h2>Reading the camera</h2>
+      <div>
+        <p id="frame"></p>
+        <p>Positions use metres. The look point sets the viewing direction. Camera height uses the scene’s vertical reference and may differ from height above the ground. The images are fixed camera studies, separate from the mission replays.</p>
+        <div class="links"><a href="catalog.json">City configurations</a><a href="bridge.mjs">Camera bridge</a><a href="capture.mjs">Capture program</a><a href="README.md">Scene guide</a></div>
+      </div>
+    </section>
+    <section class="info" id="credits">
+      <h2>Scene credits</h2>
+      <div>
+        <h3>Tokyo</h3>
+        <p>Rendered in a local build of <a href="https://github.com/jeantimex/tokyo">Procedural Tokyo</a> by Yong Su.
+          <a href="licenses/tokyo.txt">MIT code notice</a>. The city model and roof textures come from
+          <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a>.
+          The terrain and aerial imagery were processed from tiles supplied by the <a href="https://maps.gsi.go.jp/development/ichiran.html">Geospatial Information Authority of Japan</a>. These are independent scene renderings.
+          Texture and rendering credits include <a href="https://polyhaven.com/">Poly Haven</a>,
+          <a href="https://github.com/dgreenheck/ez-tree">ez-tree</a> and
+          <a href="https://github.com/takram-design-engineering/three-geospatial">takram three-geospatial</a>.
+        </p>
+        <h3>New York</h3>
+        <p>Multi-UAV-Agent renders selected data layers from <a href="https://github.com/mrdoob/slop-newyork">Slop New York</a> by Mr.doob.
+          <a href="licenses/nyc.txt">MIT code notice</a>.
+          <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a> provides building footprints, heights, streets, parks and tree locations.
+          The full upstream scene also uses <a href="https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja">MTA station entrances</a>.
+          Our <a href="manhattan.mjs">WebGL 2 renderer</a> adds illustrative facades, roof details, vehicles and lighting.
+        </p>
+        <h3>Shared sources</h3>
+        <p>Both scenes use data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
+          under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
+          Both use <a href="https://threejs.org/">Three.js</a>.
+          Geographic data and third-party assets retain their source terms.
+          See the <a href="README.md#data-and-credits">data notes</a> for individual layers and attribution.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><a href="../index.html">← Back to Multi-UAV-Agent</a><a href="#top">Back to top ↑</a></div></footer>
+</body>
+</html>
+

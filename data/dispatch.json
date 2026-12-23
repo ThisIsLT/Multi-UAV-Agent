@@ -1,0 +1,57 @@
+{
+  "tools": {
+    "episodes": 12,
+    "first_items": 24,
+    "correct": 12,
+    "both": 0,
+    "complete": 12,
+    "delivered": 48,
+    "joint": 0,
+    "rounds": 15,
+    "score": 29.71697
+  },
+  "firstword": {
+    "episodes": 12,
+    "first_items": 24,
+    "correct": 14,
+    "both": 7,
+    "complete": 12,
+    "delivered": 48,
+    "joint": 7,
+    "rounds": 18.83333,
+    "score": 36.71598
+  },
+  "rule": {
+    "episodes": 12,
+    "first_items": 24,
+    "correct": 13,
+    "both": 1,
+    "complete": 12,
+    "delivered": 48,
+    "joint": 1,
+    "rounds": 15.41667,
+    "score": 30.96012
+  },
+  "explicit": {
+    "episodes": 12,
+    "first_items": 24,
+    "correct": 24,
+    "both": 12,
+    "complete": 12,
+    "delivered": 48,
+    "joint": 12,
+    "rounds": 19.16667,
+    "score": 41.71472
+  },
+  "once": {
+    "episodes": 12,
+    "first_items": 24,
+    "correct": 23,
+    "both": 11,
+    "complete": 12,
+    "delivered": 48,
+    "joint": 11,
+    "rounds": 18.58333,
+    "score": 40.47182
+  }
+}

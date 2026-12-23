@@ -1,0 +1,55 @@
+{
+  "mode": "tokyo",
+  "view": {
+    "id": "corridor",
+    "title": "Rail corridor",
+    "file": "tokyo-corridor.jpg",
+    "from": [
+      -235,
+      370,
+      385
+    ],
+    "at": [
+      20,
+      10,
+      -35
+    ],
+    "fov": 47,
+    "time": 14,
+    "alt": "A northward view along the station tracks, framed by towers on either side."
+  },
+  "actual": {
+    "from": [
+      -234.99999999999997,
+      370,
+      385
+    ],
+    "at": [
+      20,
+      10,
+      -35
+    ],
+    "fov": 47,
+    "aspect": 1.7777777777777777,
+    "time": 14,
+    "quaternionXYZW": [
+      -0.2994194486625876,
+      -0.2561002347872717,
+      -0.08377894801822142,
+      0.9152823342408922
+    ],
+    "loadedTiles": 154
+  },
+  "angles": {
+    "headingDeg": 31.26373169437744,
+    "bearingDeg": 31.26373169437744,
+    "elevationDeg": -36.22930180164648,
+    "distanceM": 609.1182151274085,
+    "verticalFovDeg": 47
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "972dd601875445d64aa65483e911011a6e33764d7d9ee9312e0b9e9f4f1a905e"
+}

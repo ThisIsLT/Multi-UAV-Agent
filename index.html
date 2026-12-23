@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-UAV-Agent · Multi-agent flight simulation</title>
+<meta name="description" content="Explore multi-agent drone simulations. Replay Tokyo flights, inspect communications and decisions, and download English agent programs and scene configurations.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/main.css">
+<script defer src="assets/app.js"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script><script defer src="data/review.js"></script>
+</head>
+<body>
+<header id="top"><div class="wrap nav">
+<a class="brand" href="#top"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
+<nav aria-label="Main"><a href="#replay">Flight replay</a><a href="#review">Decision review</a><a href="scenes/index.html">Scenes</a><a href="#code">Source library</a></nav>
+<a class="btn ink small" href="downloads/multi-uav-agent-code.zip" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download code</a>
+</div></header>
+<main>
+<section class="hero"><div class="heroArt"><img id="city" alt="Oblique simulated view over Tokyo Station" src="assets/cities/tokyo.jpg" fetchpriority="high"></div>
+<div class="wrap heroInner">
+<div class="intro">
+<h1>Multi-agent<br><em>flight lab</em></h1>
+<p>Follow a fleet through Tokyo. See what each drone saw, what it told its teammates and which action it took next.</p>
+<div class="row"><a class="btn blue" id="watch" href="#replay"><svg viewBox="0 0 24 24" class="playIcon"><path d="M6 3l15 9-15 9Z"/></svg>Play a flight</a>
+<a class="btn outline" href="#code">Explore the code<svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+</div>
+<div class="cityToolbar"><div class="cities" role="group" aria-label="Scene preview">
+<button data-city="tokyo" aria-pressed="true">Tokyo</button><button data-city="nyc" aria-pressed="false">New York</button>
+</div><a id="sceneLink" href="scenes/index.html?city=tokyo" aria-label="Open scene gallery" title="Open scene gallery"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+</div></section>
+<div class="wrap byline"><span id="credit"></span> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> <a id="attribution" href="scenes/index.html?city=tokyo#credits">Scene credits ↗</a></div>
+<section class="wrap section" id="replay">
+<div class="row spread"><h2>Flight replay</h2><div class="tabs" id="group" role="group" aria-label="Replay family"><button data-group="air" aria-pressed="true">Air search</button><button data-group="ground">Ground search</button><button data-group="yard">Team tasks</button></div></div>
+<div id="tasks" class="taskRow"></div>
+<article class="console">
+<div class="bar spread row"><div><h3 id="mission">Search and evasion</h3><span class="sub" id="detail"></span></div><div class="row"><label class="field">Aircraft <select id="actor"></select></label><button class="mini" id="share">Copy replay link</button></div></div>
+<div class="screen">
+<div class="map">
+<div class="panelTitle"><strong id="mapTitle">Flight paths</strong><div class="row"><button class="flat" id="mapMode">Zoom in</button><label id="truthWrap" hidden><input id="truth" type="checkbox">Evaluation layer</label></div></div>
+<div class="plot"><canvas width="900" height="900" id="plot" aria-label="Overhead positions and flight trails"></canvas><img id="survey" alt="Recorded wide survey view" hidden></div>
+<div class="legend" id="legend"></div>
+</div>
+<div class="lens">
+<div class="panelTitle"><strong id="cameraTitle">Camera views</strong><div class="row"><button class="flat" id="wall">All cameras</button><button class="flat" id="expand" aria-label="Expand camera image" title="Expand camera image"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M9 21H3v-6m18 0v6h-6"/></svg></button></div></div>
+<div class="camBody"><canvas id="camera" aria-label="Synchronized onboard frames"></canvas><div id="camLegend" class="legend"></div></div>
+<div id="telemetry"></div>
+</div>
+<div class="log">
+<div class="panelTitle"><strong>Agent inspector</strong><button class="flat" id="raw">View JSON</button></div>
+<div id="logBody"></div>
+</div>
+</div>
+<div class="timeline">
+<button id="play" aria-label="Play" class="round">▶</button>
+<button id="prev" aria-label="Previous sample" class="step">‹</button><button id="next" aria-label="Next sample" class="step">›</button>
+<output id="time"></output><input id="tick" aria-label="Playback position" min="0" value="0" type="range">
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+</div>
+<div class="bar bottom"><div id="events"></div><div class="row"><button class="flat" id="example">English agent I/O ↗</button><button class="flat" id="receipt">Qwen example ↗</button><a id="config" class="flat" download href="configs/air.json">Run config ↓</a><button id="lift" hidden class="flat">Cargo close-ups ↗</button><button id="catalog" hidden class="flat">Vehicle guide ↗</button></div></div>
+<div id="status" role="status" hidden></div>
+</article>
+<div class="context"><p id="objective"></p><p id="result"></p></div>
+<p class="note">Recorded Tokyo simulations. The inspector renders selected fields from historical records in English. The original model exchanges used Chinese. Each image is a compressed replay preview. <a href="guide.html#recordings">Read the evidence guide ↗</a></p>
+</section>
+<section id="review" class="tint"><div class="wrap section">
+<div class="row spread"><h2>Decision review</h2><a class="flat" href="data/decisions.csv" download>Download 152 cases ↓</a></div>
+<div class="study">
+<div><h3>When did a model override help?</h3>
+<p>Each recorded change by Qwen was replayed against the tool default. Compare the reward difference after six steps or at the end of the episode.</p>
+<div class="tabs" id="horizons"><button data-horizon="6" aria-pressed="true">Six steps</button><button data-horizon="end">Episode end</button></div>
+<div id="comparison"></div><div id="counts"></div>
+<p class="note" id="analysis"></p><a class="flat" href="guide.html#paired-decision-analysis">Review the timing comparison ↗</a>
+</div>
+<div class="dispatch"><h3>First pickup assignments</h3><p>On 12 held-out dispatch orders, both collectors had to start with the requested items and complete the delivery.</p><div id="bars"></div><p class="note">The explicit assignment is a reference with the answer supplied. These orders test instruction following on a single task. <a href="data/dispatch.json" download>Results ↓</a></p></div>
+</div>
+<details id="cases"><summary>Inspect individual overrides</summary>
+<div class="filters row"><label>Task <select id="filter"><option value="">All tasks</option></select></label><label>Outcome <select id="outcome"><option value="">All outcomes</option><option>loss</option><option>tie</option><option>gain</option></select></label><span id="matches"></span></div>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Role</th><th>Tool default</th><th>Model choice</th><th>Lag</th><th>Reward change</th></tr></thead><tbody id="rows"></tbody></table></div>
+</details>
+</div></section>
+<section class="wrap section" id="code">
+<h2>Source library</h2><p>Run the English agents locally, inspect the simulator settings or publish your own copy of this site.</p>
+<div class="library"><div id="links">
+<a href="guide.html"><strong>Start here</strong><span>Setup, commands and scene references ↗</span></a>
+<a href="guide.html#publish"><strong>Publish with GitHub Pages</strong><span>Repository setup and verification ↗</span></a>
+<a href="downloads/multi-uav-agent-code.zip" download><strong>Download source package</strong><span>Python, JavaScript, configs and tests ↓</span></a>
+<a href="data/runs.json" download><strong>Download run summaries</strong><span>All 16 recorded runs in JSON ↓</span></a>
+</div><div class="snippet"><div class="panelTitle"><select id="file" aria-label="Preview source file"></select><a id="save" download>Save file ↓</a></div><pre id="source" tabindex="0"></pre></div></div>
+</section></main>
+<footer><div class="wrap row spread"><a class="brand" href="#top"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a><div class="row"><a href="https://github.com/ThisIsLT/Multi-UAV-Agent">GitHub repository</a><a href="scenes/index.html#credits">Scene credits</a><a href="guide.html#rights">Data and licenses</a><a href="#top">Back to top ↑</a></div></div></footer>
+<dialog id="modal"><div class="panelTitle"><strong id="dialogTitle"></strong><button id="close" class="mini">Close ×</button></div><div id="dialogContent"></div></dialog>
+<noscript>JavaScript is required to play recorded flights. <a href="guide.html">Read the guide</a>.</noscript>
+</body></html>

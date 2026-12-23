@@ -1,0 +1,55 @@
+{
+  "mode": "tokyo",
+  "view": {
+    "id": "evening",
+    "title": "Late sunlight",
+    "file": "tokyo-evening.jpg",
+    "from": [
+      70,
+      430,
+      -360
+    ],
+    "at": [
+      -85,
+      15,
+      300
+    ],
+    "fov": 40,
+    "time": 16,
+    "alt": "Low afternoon light across the station, office towers and neighboring blocks."
+  },
+  "actual": {
+    "from": [
+      70.00000000000011,
+      430.0000000000001,
+      -359.9999999999999
+    ],
+    "at": [
+      -85,
+      15,
+      300
+    ],
+    "fov": 40,
+    "aspect": 1.7777777777777777,
+    "time": 16,
+    "quaternionXYZW": [
+      -0.03121013625367972,
+      0.9561264279528018,
+      0.26940518903672084,
+      0.1107656322391163
+    ],
+    "loadedTiles": 159
+  },
+  "angles": {
+    "headingDeg": 193.2163240637906,
+    "bearingDeg": 193.21632406379058,
+    "elevationDeg": -31.472204176152275,
+    "distanceM": 794.8899294870957,
+    "verticalFovDeg": 40
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "sha256": "8f716cf58386cc0a30249101d7107d804a90098d1fdc9d3ad676752659eecfce"
+}
