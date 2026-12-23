@@ -30,6 +30,16 @@ def parse_response(text, options):
     return answer
 
 
+def measured_usage(raw):
+    """Preserve only complete, internally consistent provider counts."""
+    keys = ("prompt_tokens", "completion_tokens", "total_tokens")
+    if not isinstance(raw, dict) or any(type(raw.get(k)) is not int or raw[k] < 0 for k in keys):
+        return {}
+    if raw["prompt_tokens"] + raw["completion_tokens"] != raw["total_tokens"]:
+        return {}
+    return {k: raw[k] for k in keys}
+
+
 class Qwen:
     def __init__(self):
         self._key = os.getenv("QWEN_API_KEY") or os.getenv("DASHSCOPE_API_KEY")
@@ -65,16 +75,14 @@ class Qwen:
             if response.status != 200:
                 return dict(status=f"http_{response.status}", parsed=None)
             data = json.loads(response.read(1_000_000))
-            raw = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
+            tokens = measured_usage(data.get("usage"))
+            if choice.get("finish_reason") not in (None, "stop"):
+                return dict(status="incomplete_response", parsed=None, usage=tokens)
+            raw = choice["message"]["content"]
             answer = parse_response(raw, options)
             if answer and self._key in answer["why"]:
                 answer = None
-            usage = data.get("usage") or {}
-            tokens = {
-                k: usage[k]
-                for k in ("prompt_tokens", "completion_tokens", "total_tokens")
-                if type(usage.get(k)) is int
-            }
             return dict(
                 status="pending" if answer else "invalid_answer", parsed=answer, usage=tokens
             )

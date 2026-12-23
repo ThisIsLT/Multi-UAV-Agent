@@ -2,6 +2,8 @@
 
 The replay viewer and offline examples make no model calls. To run online, set `QWEN_API_KEY` or `DASHSCOPE_API_KEY` in your local environment and enable `--qwen`. To use the model identifier in the recordings, set `QWEN_MODEL` to `qwen3.7-flash`.
 
+The recorded model identifier was [`qwen3.7-flash`](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash). The recording identifies an alias. Its underlying model snapshot is unknown. For the request format, see the [Chat Completions API](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions). Use the logs below for observed request sizes and timing.
+
 ## Current controllers
 
 | Controller | Model selection | What the model does |

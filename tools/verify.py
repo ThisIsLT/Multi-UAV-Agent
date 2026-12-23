@@ -126,6 +126,15 @@ def main():
     for rel,urls in docs.items():
         for link in urls:
             u=urlsplit(link)
+            if u.netloc=='thisislt.github.io' and u.path.startswith('/Multi-UAV-Agent/'):
+                # Absolute links in a rendered README should also work on the project site.
+                name=unquote(u.path[len('/Multi-UAV-Agent/'):])
+                if not name or name.endswith('/'):name+='index.html'
+                require(name in expected,rel+' missing project URL '+link)
+                if name in tags and u.fragment:
+                    require(u.fragment in tags[name],rel+' missing project anchor '+link)
+                count+=1
+                continue
             if u.scheme or u.netloc:continue
             require(not u.path.startswith('/'),'Root-relative link '+link)
             path=((BASE/rel).parent/unquote(u.path)).resolve() if u.path else BASE/rel
@@ -137,7 +146,33 @@ def main():
     print('Checked',len(expected),'manifest entries,',total,'bytes and',count,'local links')
     for name in ('flight','ground','yard','district'):
         require('data/demos/'+name+'.mp4' in expected,'Missing demonstration clip')
+    def content(key):
+        return (BASE/key).read_text(encoding='utf8')
+    bib=content('CITATION.bib').strip()
+    cff=content('CITATION.cff')
+    refs=content('docs/references.bib')
+    require(bib.startswith('@misc{') and bib.count('@misc{')==1,'Software BibTeX entry')
+    for key in ('README.md','index.html','guide.html'):
+        require(bib in content(key),'Outdated citation in '+key)
+    for value in ('ThisIsLT','Multi-UAV-Agent','2026','https://github.com/ThisIsLT/Multi-UAV-Agent'):
+        require(value in cff and value in bib,'Software citation mismatch')
+    for row in read('scenes/sources.json')['cities'].values():
+        url=row['repository']+'/tree/'+row['revision']
+        require(url in refs and url in content('README.md'),'Stale scene reference')
+    for item in ('2609.18520','1609.01775'):
+        require('https://arxiv.org/abs/'+item in refs and 'https://arxiv.org/abs/'+item in content('README.md'),'Missing paper '+item)
     runs=read('data/runs.json')
+    for name,run in runs.items():
+        if run['group']!='ground':continue
+        summary=run['summary']
+        truth,pred,true_positive=(summary[k] for k in ('motion_truth_steps','motion_pred_steps','idtp'))
+        require(truth==run['frames']*summary['moving_n'],'Moving reference count')
+        if not truth:continue
+        score=round(2*true_positive/(truth+pred),5)
+        require(score==summary['idf1'],'Moving-track IDF1 mismatch')
+        line=f'| {name} | {truth:,} | {pred:,} | {true_positive:,} | {score:.5f} |'
+        require(line in content('docs/RECORDINGS.md'),'Outdated IDF1 table')
+    print('Checked software citation, source revisions and moving-track scores')
     require(len(runs)==16 and len(read('data/english.json'))==13,'Missing runs or demos')
     require((BASE/'data/runs.js').read_text(encoding='utf8').startswith('window.receiveRuns('),'Loader')
     def wrapper(path):
@@ -288,7 +323,7 @@ def main():
         require(z.testzip() is None,'Invalid code ZIP')
         require(len(z.namelist())==len(set(z.namelist())),'Duplicate ZIP entry')
         names={key.removeprefix('Multi-UAV-Agent/') for key in z.namelist()}
-        require({'README.md','requirements.txt','agent/yard/run.py','agent/flight/run.py','configs/ground.json'}<=names,'Missing offline entry point')
+        require({'CITATION.bib','CITATION.cff','docs/references.bib','scenes/sources.json','README.md','requirements.txt','agent/yard/run.py','agent/flight/run.py','configs/ground.json'}<=names,'Missing offline entry point')
         for path in z.namelist():
             require(path.startswith('Multi-UAV-Agent/'),'Invalid archive root')
             key=path.removeprefix('Multi-UAV-Agent/')

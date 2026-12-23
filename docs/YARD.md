@@ -1,5 +1,7 @@
 # Nine tasks in the flight yard
 
+The task roles, reward equations and completion criteria follow the [AeroWeaver task appendix](https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications). This independent implementation uses its own layouts and controllers. It evaluates the [reward equations](../agent/yard/aero/rewards.py) directly, without an MPE2 dependency. The first-pickup instructions in the cargo task are a local extension.
+
 Choose a task ID from the sections below. From the repository root, run the following example with Python 3.10 or newer. Use a new or empty output directory each time.
 
 ```sh
@@ -22,13 +24,13 @@ Ordinary sensing reaches 45 m. Radio reaches 55 m and delivers packets the follo
 
 `--task coverage`
 
-Three searchers choose among three public landmarks. They can balance routes across visible teammates or follow the nearest unclaimed landmark. Each landmark needs an agent within 3 m for three consecutive rounds. Distance and pair separation below 21 m cost points.
+Three searchers choose among three public landmarks. They can balance routes across visible teammates or follow the nearest unclaimed landmark. Every landmark must have an agent within 3 m for the same three consecutive rounds. All searchers share a penalty based on the distance from each landmark to its nearest agent. Each agent also incurs a penalty for every teammate closer than 21 m.
 
 ## Pursuit and evasion
 
 `--task pursuit_evasion`
 
-Three pursuers can follow a sighting or a teammate's report. An evader following a fixed policy can move at 8.5 m/s. Each pursuer closer than 8.75 m earns the team a contact worth 10 points. Success requires at least two pursuers within 6 m simultaneously.
+Three pursuers can follow a sighting or a teammate's report. An evader following a fixed policy can move at 8.5 m/s. Each contact below 8.75 m adds 10 points to every pursuer's reward. Success requires at least two pursuers within 6 m simultaneously.
 
 ## Guided navigation
 

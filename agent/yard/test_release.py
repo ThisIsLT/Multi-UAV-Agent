@@ -7,10 +7,11 @@ import math
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from . import TASKS, Scenario, prompt_for
 from .intent3 import Executive
-from .model import parse_response
+from .model import Qwen, measured_usage, parse_response
 from .protocol import REASONS, reasons_for
 from .run import main
 from .runner import run_episode
@@ -36,6 +37,28 @@ def records(path):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_truncated_answer_and_unreliable_counts(self):
+        counts = dict(prompt_tokens=10, completion_tokens=2, total_tokens=12)
+        self.assertEqual(measured_usage(counts), counts)
+        for bad in (None, {}, {"prompt_tokens": 1}, dict(counts, total_tokens=13),
+                    dict(counts, completion_tokens=-2, total_tokens=8),
+                    dict(counts, completion_tokens=True, total_tokens=11)):
+            self.assertEqual(measured_usage(bad), {})
+        options = [{"label": "A", "skill": "hold_position"}]
+        answer = json.dumps(dict(label="A", why="Wait for the signal."))
+        client = Qwen.__new__(Qwen)
+        client.model, client._key = "qwen-fixture", "test-only"
+        with patch(Qwen.__module__ + ".HTTPSConnection") as connection:
+            response = connection.return_value.getresponse.return_value
+            response.status = 200
+            for reason, expected in (("length", "incomplete_response"), ("stop", "pending")):
+                choice = dict(finish_reason=reason, message={"content": answer})
+                response.read.return_value = json.dumps(dict(choices=[choice], usage=counts)).encode()
+                reply = client("offline test", options)
+                self.assertEqual(reply["status"], expected)
+                self.assertEqual(reply["usage"], counts)
+                self.assertEqual(reply["parsed"] is None, reason == "length")
+
     def test_offline_cli_and_archive_parity(self):
         with TemporaryDirectory() as root, redirect_stdout(StringIO()) as log:
             out = Path(root)

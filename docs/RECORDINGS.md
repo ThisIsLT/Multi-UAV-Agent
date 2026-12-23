@@ -53,6 +53,18 @@ The **Agent inspector** follows the selected aircraft. Air messages include the 
 
 The tool event field `observed` counts active local tracks, which can include earlier peer reports. The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.
 
+## Moving-track IDF1
+
+The score uses the identity F1 formula of [Ristani et al. (2016)](https://arxiv.org/abs/1609.01775). This project associates a [source proposal](../agent/flight/rt_suite/ground/offline.py) with an object using an evaluation-only instance mask and a 3 m distance threshold. The [scorer](../agent/flight/rt_suite/score_ground.py) checks the reported position again and matches reference IDs to predicted track IDs once across the whole sequence. The denominator includes every moving vehicle at every sample, even during occlusion, plus all qualifying moving predictions.
+
+Use `2 × IDTP / (reference steps + predicted steps)` with the [recorded counts](../data/runs.json). IDTP counts the matched steps after the one-to-one assignment. The score measures identity continuity independently of vehicle class. Static-only runs have no moving reference trajectories and are omitted here.
+
+| Recording | Reference steps | Predicted steps | IDTP | IDF1 |
+| --- | ---: | ---: | ---: | ---: |
+| MixedV3 | 1,536 | 1,243 | 1,165 | 0.83843 |
+| TurnEast | 4,320 | 3,355 | 3,167 | 0.82528 |
+| TurnWest | 4,320 | 3,315 | 3,102 | 0.81257 |
+
 ## Other records
 
-The [decision comparison](../data/decisions.csv) and [dispatch summary](../data/dispatch.json) come from separate historical task runs. The comparison pairs selected model changes with the local default. `d6` measures the difference in return at the six-round horizon and `dend` at the episode end. These selected changes cannot be used to estimate the overall success rate. In the dispatch summary, `correct` counts individual first pickups and `both` counts episodes where both collectors followed the requested order.
+The [decision comparison](../data/decisions.csv) and [dispatch summary](../data/dispatch.json) come from separate historical task runs. Each comparison changes one decision and then resumes the same local policy in both branches. Subtract the default branch's cumulative team return from the model branch's return, starting at the round when the decision takes effect. `d6` covers up to six rounds, ending earlier if the task terminates. `dend` covers each branch through its terminal round. These selected changes cannot be used to estimate the overall success rate. In the dispatch summary, `correct` counts individual first pickups and `both` counts episodes where both collectors followed the requested order.

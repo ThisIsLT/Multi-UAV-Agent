@@ -268,7 +268,7 @@ window.receiveFiles=files=>{
  $('file').onchange=()=>{const k=$('file').value;$('source').textContent=files[k];$('source').scrollTop=0;$('save').href=k};
  $('file').onchange()
 };
-script('assets/library.js?v=6').catch(()=>$('source').textContent='Source preview unavailable. Download the code package above.');
+script('assets/library.js?v=7').catch(()=>$('source').textContent='Source preview unavailable. Download the code package above.');
 
 $('example').onclick=()=>{
  const id=group==='air'?'air':group==='yard'?key:key==='MixedV3'?'moving':key.startsWith('Turn')?'tracking':'static';
@@ -288,3 +288,20 @@ $('survey').onclick=()=>{
  modal($('mapTitle').textContent+' · '+stamp(tick/run.hz),'<img id="viewFull" alt="Full simulation view" src="'+clean($('survey').src)+'"><a download href="'+clean($('survey').src)+'">Save image</a>');
 };
 $('survey').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('survey').click()}};
+
+// Keep the citation usable from a local checkout or with clipboard access disabled.
+const copyBib=$('copyBib');
+copyBib.hidden=false;
+copyBib.onclick=async()=>{
+ const field=$('bibtex'),feedback=$('citeStatus');
+ try{
+  await navigator.clipboard.writeText(field.textContent+'\n');
+  feedback.textContent='BibTeX copied.';
+ }catch{
+  const range=document.createRange();
+  range.selectNodeContents(field);
+  const selection=window.getSelection();
+  selection.removeAllRanges();selection.addRange(range);
+  feedback.textContent='BibTeX selected. Use the Copy command or download the file.';
+ }
+};

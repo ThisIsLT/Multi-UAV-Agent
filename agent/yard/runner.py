@@ -11,7 +11,7 @@ from time import monotonic, sleep
 from .aero.catalog import DT, SKILLS
 from .core import js
 from .intent3 import Executive, BRIEFS
-from .model import parse_response
+from .model import measured_usage, parse_response
 from .scenario3 import Scenario, world_snapshot, verify_v3_observation, verify_v3_state
 from .sky.rules_check import _check_packets, require
 
@@ -55,18 +55,14 @@ def _infer(model, req, start):
             req["parsed"] = None
         req["status"] = "pending" if req["parsed"] else "invalid_answer"
     elif isinstance(status, str) and re.fullmatch(
-        r"invalid_answer|timeout|provider_error|http_[0-9]{3}", status
+        r"invalid_answer|incomplete_response|timeout|provider_error|http_[0-9]{3}", status
     ):
         req["status"] = status
     else:
         req["status"] = "provider_error"
     usage = reply.get("usage")
-    if isinstance(usage, dict):
-        req["usage"] = {
-            k: usage[k]
-            for k in ("prompt_tokens", "completion_tokens", "total_tokens")
-            if type(usage.get(k)) is int and usage[k] >= 0
-        }
+    if usage is not None:
+        req["usage"] = measured_usage(usage)
 
 
 def _run_round(sim, actors, state, model, pool, start, requests):

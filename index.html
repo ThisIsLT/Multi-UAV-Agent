@@ -5,11 +5,11 @@
 <title>Multi-UAV-Agent · Multi-agent flight simulation</title>
 <meta name="description" content="Python tools for multi-UAV search, tracking and team coordination. Browse simulation views, inspect agent messages and run a task locally.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/main.css?v=6"><link rel="stylesheet" href="assets/show.css?v=6">
-<script defer src="assets/app.js?v=6"></script><script defer src="assets/examples.js?v=6"></script><script defer src="data/runs.js?v=6"></script>
-<script defer src="data/show.js?v=6"></script><script defer src="assets/show.js?v=6"></script>
-<link rel="stylesheet" href="assets/fleet.css?v=6">
-<script defer src="data/fleet.js?v=6"></script><script defer src="assets/fleet.js?v=6"></script>
+<link rel="stylesheet" href="assets/main.css?v=7"><link rel="stylesheet" href="assets/show.css?v=7">
+<script defer src="assets/app.js?v=7"></script><script defer src="assets/examples.js?v=7"></script><script defer src="data/runs.js?v=7"></script>
+<script defer src="data/show.js?v=7"></script><script defer src="assets/show.js?v=7"></script>
+<link rel="stylesheet" href="assets/fleet.css?v=7">
+<script defer src="data/fleet.js?v=7"></script><script defer src="assets/fleet.js?v=7"></script>
 </head>
 <body id="top">
 <main>
@@ -26,6 +26,7 @@
 <a href="#replay">Flight replay</a>
 <a href="#usage">Token usage</a>
 <a href="scenes/index.html">Scenes</a>
+<a href="#citation">Citation</a>
 </nav>
 </section>
 <section id="fleet" aria-labelledby="fleetTitle">
@@ -140,7 +141,7 @@
 </section>
 <section id="usage" class="wrap paper">
 <h2>How often does each aircraft call Qwen?</h2>
-<p class="standfirst">In the 540 s Tokyo recording, each aircraft called <code>qwen3.7-flash</code> about once every <strong>11.86 s</strong>. Cameras sampled at 4 Hz and physics advanced at 20 Hz. The model ran on a separate schedule.</p>
+<p class="standfirst">In the 540 s Tokyo recording, the mean interval between <a href="https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash"><code>qwen3.7-flash</code></a> requests from the same aircraft was <strong>11.86 s</strong>. Cameras sampled at 4 Hz and physics advanced at 20 Hz. The model ran on a separate schedule.</p>
 <div class="wide"><table class="rates"><thead><tr><th>Aircraft</th><th>Mean gap</th><th>Calls / UAV</th><th>Input</th><th>Text</th><th>Image</th><th>Image share</th><th>Output</th></tr></thead><tbody id="groupRates"></tbody></table></div>
 <p class="rateCaption">Tokens per request. Input includes text and images. Image share is the fraction of input tokens from images. Gaps use consecutive requests from the same aircraft.</p>
 <div id="usageBars" aria-label="Average input size by team"></div>
@@ -165,8 +166,8 @@
 <div class="wide"><table class="findings"><thead><tr><th>Recording</th><th>Criterion</th><th>Result</th></tr></thead><tbody>
 <tr><td><a href="?run=air&amp;frame=262&amp;actor=11#replay">Air search</a></td><td>Within 5 m for 5 s and visible at all 21 exposures</td><td>24 of 48 aircraft</td></tr>
 <tr><td><a href="?run=AtlasExtraStatic#replay">Parked vehicles</a></td><td>Position within 3 m and correct fine class</td><td>105 of 120 vehicles</td></tr>
-<tr><td><a href="?run=TurnEast#replay">East</a> / <a href="?run=TurnWest#replay">West</a> turns</td><td>Identity F1 for moving vehicles</td><td>0.825 / 0.813</td></tr>
-<tr><td><a href="?run=collection_delivery#replay">Team tasks</a></td><td>Binary success in seven tasks. Two use rewards only.</td><td>6 of 7 passed</td></tr>
+<tr><td><a href="?run=TurnEast#replay">East</a> / <a href="?run=TurnWest#replay">West</a> turns</td><td><a href="guide.html#moving-track-idf1">Moving-track IDF1</a> (3 m, full sequence)</td><td>0.825 / 0.813</td></tr>
+<tr><td><a href="?run=collection_delivery#replay">Team tasks</a></td><td>Seven <a href="guide.html#yard">team tasks</a> have success criteria. Two use rewards only.</td><td>6 of 7 passed</td></tr>
 </tbody></table></div>
 <p class="note"><a href="data/runs.json" download>Run summaries (JSON)</a></p>
 </section>
@@ -175,7 +176,7 @@
 <h2>Scenes</h2>
 <div><a href="scenes/index.html?city=tokyo"><img src="assets/cities/tokyo.jpg" width="1920" height="1080" loading="lazy" alt="Rendered aerial view of Tokyo Station">Tokyo</a>
 <a href="scenes/index.html?city=nyc"><img src="assets/cities/nyc.jpg" width="1920" height="1080" loading="lazy" alt="Rendered view of New York City">New York City</a></div>
-<p class="note">Select a city to browse viewpoints and download camera poses. Tokyo is the flight environment.</p>
+<p class="note">Select a city to browse viewpoints and download camera poses. Tokyo is the flight environment. <a href="scenes/index.html#tokyo-sources">Tokyo sources</a> · <a href="scenes/index.html#nyc-sources">NYC sources</a></p>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su · Slop New York by Mr.doob</a> · PLATEAU · GSI · NYC Open Data · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>
 <section class="wrap section" id="code">
@@ -186,8 +187,27 @@
 <a href="https://github.com/ThisIsLT/Multi-UAV-Agent"><strong>GitHub repository</strong><span>Full source, vehicle meshes and replay files</span></a>
 <a href="guide.html#yard"><strong>Task reference</strong><span>Roles, actions and communication settings</span></a>
 </div><div class="snippet"><div class="panelTitle"><select id="file" aria-label="Preview source file"></select><a id="save" download>Save file</a></div><pre id="source" tabindex="0"></pre></div></div>
+</section>
+<section id="citation" class="wrap paper" aria-labelledby="citationTitle">
+<h2 id="citationTitle">Citation</h2>
+<p class="standfirst">ThisIsLT (2026). <cite>Multi-UAV-Agent</cite> [Computer software]. GitHub. Include the commit and recording ID when citing a replay.</p>
+<pre><code id="bibtex">@misc{thisislt2026multiuavagent,
+  author       = {{ThisIsLT}},
+  title        = {{Multi-UAV-Agent}},
+  year         = {2026},
+  howpublished = {Computer software, GitHub},
+  url          = {https://github.com/ThisIsLT/Multi-UAV-Agent}
+}</code></pre>
+<div class="citeLinks">
+<button type="button" id="copyBib" class="mini" hidden>Copy BibTeX</button>
+<a href="CITATION.bib" download>Download BibTeX</a>
+<a href="CITATION.cff" download>CITATION.cff</a>
+<a href="guide.html#references">References and credits</a>
+<a href="docs/references.bib" download>References (.bib)</a>
+</div>
+<p role="status" id="citeStatus"></p>
 </section></main>
-<footer><div class="wrap row"><a href="scenes/index.html#credits">Scene credits</a><a href="guide.html#rights">Rights and reuse</a><a href="#top">Back to top</a></div></footer>
+<footer><div class="wrap row"><a href="scenes/index.html#credits">Scene credits</a><a href="#citation">Citation</a><a href="guide.html#rights">Rights and reuse</a><a href="#top">Back to top</a></div></footer>
 <dialog id="modal"><div class="panelTitle"><strong id="dialogTitle"></strong><button id="close" class="mini">Close ×</button></div><div id="dialogContent"></div></dialog>
 <noscript>JavaScript is required to play recorded flights. <a href="guide.html">Read the guide</a>.</noscript>
 </body></html>

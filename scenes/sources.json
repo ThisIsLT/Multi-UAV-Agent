@@ -1,0 +1,84 @@
+{
+  "algorithm": "SHA-256",
+  "scope": "Original archive bytes before checkout or line-ending conversion. The local build column covers selected source files only. It does not identify every compiled asset or the imagery acquisition dates.",
+  "cities": {
+    "tokyo": {
+      "repository": "https://github.com/jeantimex/tokyo",
+      "revision": "1984760653e4800adeadcb3505b1e92347415dc3",
+      "author": "Yong Su",
+      "license": "MIT (code)",
+      "licenseFile": "licenses/tokyo.txt",
+      "files": [
+        {
+          "path": "LICENSE",
+          "upstreamSha256": "aba1f442dfd7fcae4cd678c05fadc8226b5fbd00063e402e7b1c37936988c44b",
+          "localSha256": "aba1f442dfd7fcae4cd678c05fadc8226b5fbd00063e402e7b1c37936988c44b"
+        },
+        {
+          "path": "package.json",
+          "upstreamSha256": "9ed68995dbd3dc38bc3fda38b7cdebfa0d39d664c91d187708d9b33f9fa366d4",
+          "localSha256": "7c7c6a03f9820354f99ea7cff57b133c655a056a8ede39175e976aaf390b8e07"
+        },
+        {
+          "path": "src/main.js",
+          "upstreamSha256": "73acfb4b7d4b3eb68ed82d358355fa6deb4415c212b69c22a645d7bd372dbfa1",
+          "localSha256": "492bba0e3a53efb79eacea60853f53c74c0402de9e2ca50e010d0435a31484a6"
+        },
+        {
+          "path": "src/shared/geo.js",
+          "upstreamSha256": "516919679bf34b5e005e141f11d68a110b048f6a3e06353db977fd45a9cac800",
+          "localSha256": "516919679bf34b5e005e141f11d68a110b048f6a3e06353db977fd45a9cac800"
+        },
+        {
+          "path": "tools/pipeline/config.mjs",
+          "upstreamSha256": "327e5c5ffe9654e901512551df4d64c80038a157f3abfda3569c6e359fba05c0",
+          "localSha256": "327e5c5ffe9654e901512551df4d64c80038a157f3abfda3569c6e359fba05c0"
+        }
+      ]
+    },
+    "nyc": {
+      "repository": "https://github.com/mrdoob/slop-newyork",
+      "revision": "e35c06c0d896052a80ff117aefe8b99e978913d4",
+      "author": "Mr.doob",
+      "license": "MIT (code)",
+      "licenseFile": "licenses/nyc.txt",
+      "files": [
+        {
+          "path": "LICENSE",
+          "upstreamSha256": "4055bb326062de5f065b294022ebdc54cdcc3954f8499d4f1d19b8c86a4dd7e8",
+          "localSha256": "4055bb326062de5f065b294022ebdc54cdcc3954f8499d4f1d19b8c86a4dd7e8"
+        },
+        {
+          "path": "tools/geo-base.mjs",
+          "upstreamSha256": "6548dd76eb1acd3d24142dffb0f89060b7a54f9d7ec402c737d79348cb58f46c",
+          "localSha256": "6548dd76eb1acd3d24142dffb0f89060b7a54f9d7ec402c737d79348cb58f46c"
+        },
+        {
+          "path": "js/tree-geodata.js",
+          "upstreamSha256": "46f88c9ca449b31403c955b620545fd8a349f7c794edbda75fdeb83bcf2c35dc",
+          "localSha256": "46f88c9ca449b31403c955b620545fd8a349f7c794edbda75fdeb83bcf2c35dc"
+        },
+        {
+          "path": "js/tree-geodata.bin.gz",
+          "upstreamSha256": "95f9d65959e423bda624178b9720366b87e3073ba45a9d1a179b433d880c1009",
+          "localSha256": "95f9d65959e423bda624178b9720366b87e3073ba45a9d1a179b433d880c1009"
+        },
+        {
+          "path": "js/building-geodata.js",
+          "upstreamSha256": "b752076aed4279caf97a77fdb07f71ca718de78ecd79b57fbb43ead6c3f4f4a2",
+          "localSha256": "b752076aed4279caf97a77fdb07f71ca718de78ecd79b57fbb43ead6c3f4f4a2"
+        },
+        {
+          "path": "js/building-geodata.bin.gz",
+          "upstreamSha256": "fba671e4bf6d5e56f21a65d75c2f14bbdbe952820bdc3d847247fc2828a6be51",
+          "localSha256": "fba671e4bf6d5e56f21a65d75c2f14bbdbe952820bdc3d847247fc2828a6be51"
+        },
+        {
+          "path": "js/nyc-geodata.js",
+          "upstreamSha256": "aa47ef2b62cfdbdc9d81332810fdfe2b17352576b9871b506cf76417ece9cc27",
+          "localSha256": "aa47ef2b62cfdbdc9d81332810fdfe2b17352576b9871b506cf76417ece9cc27"
+        }
+      ]
+    }
+  }
+}

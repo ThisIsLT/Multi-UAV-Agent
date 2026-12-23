@@ -1,6 +1,6 @@
 # Multi-UAV-Agent
 
-[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [64 aircraft and 128 cameras](https://thisislt.github.io/Multi-UAV-Agent/#fleet) · [Demos](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html)
+[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [64 aircraft and 128 cameras](https://thisislt.github.io/Multi-UAV-Agent/#fleet) · [Demos](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html) · [Citation](#citation)
 
 Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the [replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) without installing anything.
 
@@ -90,18 +90,36 @@ In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a ta
 | --- | --- | --- |
 | Air search | Within 5 m for 5 s and visible at all 21 samples | 24 of 48 aircraft |
 | Extended gallery | Correct fine class and position within 3 m | 105 of 120 vehicles |
-| East and west turns | Moving-vehicle IDF1 | 0.825 and 0.813 |
+| East and west turns | [Moving-track IDF1](agent/flight/README.md#read-the-ground-scores), 3 m | 0.825 and 0.813 |
 | Team tasks | Binary success | 6 of 7 tasks, with two additional reward-only tasks |
 
 Each entry describes an individual run or the indicated set of tasks. The [run summaries](data/runs.json) include false tracks, duplicate reports and identity switches where applicable.
 
-## Scene and task references
+## Citation
 
-- [Procedural Tokyo](https://github.com/jeantimex/tokyo) by Yong Su. Scene sources include [Project PLATEAU, MLIT Japan](https://www.mlit.go.jp/plateau/) and [GSI](https://maps.gsi.go.jp/development/ichiran.html).
-- [Slop New York](https://github.com/mrdoob/slop-newyork) by Mr.doob. The gallery uses a lightweight WebGL 2 renderer, building and road data from [NYC Open Data](https://opendata.cityofnewyork.us/) and selected layers from the upstream project. The upstream project also references [MTA station data](https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja).
-- Both projects include data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See the [gallery credits](scenes/index.html#credits) and [technical notes](scenes/README.md) for layer details and MIT notices.
-- The nine-task simulation is an independent implementation informed by the [AeroWeaver task appendix](https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications). Its results apply to the rules in this repository.
-- The [vehicle inventory](agent/flight/config/vehicles.json) identifies [Mint](https://mint.gg/free-3d-models) models and source digests. [Manrope](https://fontsource.org/fonts/manrope) is bundled under the [SIL Open Font License](assets/manrope-OFL.txt).
+If you use the software or a recording, cite the repository and include the commit and recording ID in your methods. For example, `TurnEast` identifies the east-turn tracking sequence in [the run catalog](data/runs.json).
+
+```bibtex
+@misc{thisislt2026multiuavagent,
+  author       = {{ThisIsLT}},
+  title        = {{Multi-UAV-Agent}},
+  year         = {2026},
+  howpublished = {Computer software, GitHub},
+  url          = {https://github.com/ThisIsLT/Multi-UAV-Agent}
+}
+```
+
+[Software BibTeX](CITATION.bib) · [Citation File Format](CITATION.cff) · [References BibTeX](docs/references.bib)
+
+## References
+
+- **Team tasks.** Jiabin Lou et al. [AeroWeaver](https://arxiv.org/abs/2609.18520) (2026). The nine tasks are independently implemented from the [task specifications](https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications). The [task guide](docs/YARD.md) describes local rules and extensions.
+- **Identity tracking.** Ergys Ristani et al. [Performance Measures and a Data Set for Multi-Target, Multi-Camera Tracking](https://arxiv.org/abs/1609.01775) (2016). The [ground evaluator](agent/flight/rt_suite/score_ground.py) uses the IDF1 formula with project-specific spatial associations.
+- **Language model.** Alibaba Cloud Model Studio, [qwen3.7-flash](https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash). The [request statistics](docs/MODELS.md) come from recorded provider responses.
+- **Tokyo.** The simulator and gallery use a modified local build of Yong Su’s [Procedural Tokyo](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3). Sources include [Project PLATEAU, MLIT Japan](https://www.mlit.go.jp/plateau/) and [GSI](https://maps.gsi.go.jp/development/ichiran.html).
+- **New York City.** The gallery uses selected layers from Mr.doob’s [Slop New York](https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4) and [NYC Open Data](https://opendata.cityofnewyork.us/).
+- **Map data.** Both projects include data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See the [scene credits](scenes/index.html#credits), [source revisions and checksums](scenes/sources.json) and [technical notes](scenes/README.md) for layer details and MIT notices.
+- **Models and typography.** The [vehicle inventory](agent/flight/config/vehicles.json) lists the individual [Mint](https://mint.gg/free-3d-vehicle-models) sources, file hashes and licenses. [Manrope](https://fontsource.org/fonts/manrope) is bundled under the [SIL Open Font License](assets/manrope-OFL.txt).
 
 <a id="rights"></a>
 ## Rights and reuse

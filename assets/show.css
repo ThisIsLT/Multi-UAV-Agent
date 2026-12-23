@@ -101,3 +101,10 @@
 .beforeAfter small:first-of-type{display:none!important}
 .beforeAfter small{grid-column:1/-1}
 @media(max-width:660px){.beforeAfter{grid-template-columns:1fr}#begin span{width:38px;height:38px;font-size:16px}}
+
+#citation{margin-top:0;padding-bottom:38px;max-width:860px}
+#citation pre{max-width:100%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+#citation code{font:inherit;background:none;padding:0}
+.citeLinks{display:flex;align-items:center;justify-content:center;gap:8px 20px;flex-wrap:wrap;font-size:14px}
+#citeStatus{min-height:1.55em;margin:7px 0 0;text-align:center;color:var(--muted);font-size:14px}
+footer .row{flex-wrap:wrap}

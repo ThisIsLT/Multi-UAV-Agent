@@ -12,6 +12,7 @@ python run.py check
 python run.py demo
 python run.py demo air --details
 python run.py demo tracking --details
+python flight16x48/discover_check.py --selftest
 ```
 
 Use `check` to validate the packaged source files, English response format and controller examples. A successful check ends with `CPU fixtures and English output checks passed.` The checks use a local response stub and do not contact a model service. They skip local recordings, downloaded scenes and Python environments.
@@ -109,6 +110,17 @@ python run.py audit Air01
 The auditor reads a completed local run under `FLEET_RUNS` without rewriting results. Keep the same flight code, class guide and shape bank for ground audits. Keep the original `FLEET_TERRAIN` raster for air audits. The website replay extracts do not include the raw evidence needed for this command. A successful audit prints `Audit passed for Air01`.
 
 Air recordings include actions, wire packets, delivery records, tool use, requests, camera evidence and referee outcomes. Ground recordings include frame metadata, image hashes, reports and action histories. Per-frame private evaluation data stays in the local run directory. Keep these directories separate from public examples.
+
+## Read the ground scores
+
+The [offline evaluator](rt_suite/ground/offline.py) associates each proposal with the instance at its anchor pixel and requires a 3D center error of at most 3 m. For each vehicle in one camera exposure it keeps the closest eligible proposal. The [team scorer](rt_suite/score_ground.py) checks the 3 m limit again on the reported position.
+
+* **Moving-track IDF1** applies the [identity F1 formula of Ristani et al. (2016)](https://arxiv.org/abs/1609.01775) to those associations. It counts moving predictions with at least two observations, quality of at least 0.35 and at least one strong fit. Unmatched predictions and moving predictions on static vehicles count toward the prediction total. The reference total counts every moving vehicle at every 4 Hz step, including occluded steps. Each true ID and predicted track contributes a count of matched steps. A single maximum-weight one-to-one assignment across the sequence gives IDTP. The score is `2 * IDTP / (reference steps + predicted steps)`. Class agreement is not required. The class filter does not restrict this metric. Use moving scenarios for comparisons.
+* **Motion recall** uses the lowest-error eligible team report per vehicle and step, then checks the motion flag. Joint motion recall also requires the correct class at that step. The identity assignment does not enter either recall score.
+* **Handoffs** count changes of reporter between successive matched moving reports, including across gaps. **Identity retained** counts the subset that kept the same team track ID. These counters alone cannot establish that a peer packet caused the transfer.
+* **Joint vehicle count** uses the most frequent confirmed track per vehicle and the most frequent class on that track. It does not enforce a global assignment between vehicles and tracks. The `error_m` summary covers matched samples within the distance gate, so it omits missed vehicles and rejected reports.
+
+The CPU check includes a track split and a missed step. The separate discovery self-test checks the air referee geometry and braking on an in-memory surface.
 
 ## Regenerate the vehicle guide
 

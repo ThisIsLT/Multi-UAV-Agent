@@ -34,7 +34,7 @@ Use any task ID below with `--task`. Running `python agent/yard/run.py` without 
 | `collection_delivery` | Deliver four packages to receivers of the matching color. |
 | `goal_concealment` | Reach a private goal and draw the opponent away. |
 
-These tasks follow the descriptions in [AeroWeaver, Section IV](https://arxiv.org/html/2609.18520v1) and the [authors' task appendix](https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications). The local implementation defines its own simulation and scoring rules.
+The nine tasks are adapted from [AeroWeaver, Section IV](https://arxiv.org/html/2609.18520v1) and the authors' [task specifications](https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications). This project implements the [task rules](scenario3.py) and [reward equations](aero/rewards.py) locally. It supplies its own seeded layouts, controllers, cargo dispatch instructions and replay renderer.
 
 ## Configure a run
 

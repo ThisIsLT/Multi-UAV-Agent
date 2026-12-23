@@ -207,7 +207,13 @@ def audit(f,write=True):
         csvout(f/'targets.csv',targets)
     print('passed',summary,calls['requested'],calls['adopted'],flush=True)
 if __name__=='__main__':
-    f=OUT/sys.argv[2]
-    if '--wait' in sys.argv:
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('name')
+    parser.add_argument('--wait',action='store_true')
+    options=parser.parse_args()
+    f=(OUT/options.name).resolve()
+    if f.parent!=OUT:parser.error('Expected a run under FLEET_RUNS')
+    if options.wait:
         while not (f/'exit').exists():time.sleep(2.)
-    audit(f)
+    audit(f,write=False)

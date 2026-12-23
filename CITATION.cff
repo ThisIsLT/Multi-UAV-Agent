@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software or its recordings, please cite Multi-UAV-Agent and identify the commit and recording used."
+type: software
+title: "Multi-UAV-Agent"
+authors:
+  - name: "ThisIsLT"
+    website: "https://github.com/ThisIsLT"
+date-released: 2026-12-23
+repository-code: "https://github.com/ThisIsLT/Multi-UAV-Agent"
+url: "https://thisislt.github.io/Multi-UAV-Agent/"
+abstract: "Python controllers and recorded simulations for multi-UAV search, tracking and team coordination. The viewer links flight states with local observations, messages and actions."

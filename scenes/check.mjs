@@ -8,6 +8,7 @@ const local = file => new URL(file,import.meta.url);
 const text = file => readFile(local(file),'utf8');
 const read = async file => JSON.parse(await text(file));
 const catalog = await read('catalog.json');
+const provenance = await read('sources.json');
 const captures = {};
 // Baseline and progressive JPEGs store pixel dimensions in the SOF segment.
 function jpegSize(bytes) {
@@ -31,6 +32,17 @@ const seen = new Set();
 const close = (a,b) => assert.ok(Math.abs(a-b) < 1e-6, a + ' differs from ' + b);
 
 for (const city of catalog.cities) {
+  const source = provenance.cities[city.id];
+  assert.equal(source.repository,city.upstream);
+  assert.equal(source.author,city.author);
+  assert.equal(source.licenseFile,city.notice);
+  assert.equal(source.revision,city.revision);
+  assert.match(source.revision,/^[a-f0-9]{40}$/);
+  for (const file of source.files) {
+    assert.match(file.localSha256,/^[a-f0-9]{64}$/);
+    assert.match(file.upstreamSha256,/^[a-f0-9]{64}$/);
+    if (city.id === 'nyc' || file.path === 'LICENSE') assert.equal(file.localSha256,file.upstreamSha256);
+  }
   const notice = await text(city.notice);
   assert.ok(notice.startsWith('MIT License') && notice.includes(city.author) &&
     notice.includes('Permission is hereby granted') && notice.includes('WITHOUT WARRANTY OF ANY KIND'),

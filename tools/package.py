@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parent.parent
 MANIFEST=ROOT/'manifest.sha256'
 CODE=ROOT/'downloads/multi-uav-agent-code.zip'
 HIDDEN={'.git','runs','node_modules','__pycache__','.venv'}
-TOP={'.nojekyll','.gitignore','.gitattributes','README.md','index.html','guide.html','requirements.txt'}
+TOP={'CITATION.cff','CITATION.bib','.nojekyll','.gitignore','.gitattributes','README.md','index.html','guide.html','requirements.txt'}
 FOLDERS={'agent','assets','configs','data','docs','downloads','scenes','tools'}
 PREVIEWS=['agent/yard/run.py','agent/flight/run.py','agent/flight/rt_suite/air/focus3_local.py',
           'agent/flight/flight16x48/provider.py','agent/flight/flight16x48/referee.py',
@@ -35,9 +35,9 @@ def docs():
     page=markdown.markdown(src,extensions=['tables','fenced_code','toc'])
     html="""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=6"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=7"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
-<nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
+<nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a><a href="#citation">Citation</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide">"""+page+"""
 <p><a href="index.html">← Return to Multi-UAV-Agent</a></p></main></body></html>"""
     # Named anchors above headings remain stable when the page changes.
@@ -76,7 +76,7 @@ def compact(rel):
             'requirements.txt','assets/mark.svg','assets/manrope.woff2','assets/manrope-OFL.txt',
             'assets/main.css','assets/app.js','assets/fleet.js','assets/fleet.css','data/fleet.js','data/aircraft.csv','data/air-calls.csv',
             'assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/demos/flight.jpg','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
-            'data/dispatch.json','README.md','.gitignore','.gitattributes'}
+            'CITATION.cff','CITATION.bib','data/dispatch.json','README.md','.gitignore','.gitattributes'}
 
 def make_zip(dest,entries,full=False):
     dest.parent.mkdir(parents=True,exist_ok=True)

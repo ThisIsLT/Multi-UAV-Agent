@@ -6,9 +6,9 @@
   <title>Scene gallery · Multi-UAV-Agent</title>
   <meta name="description" content="Inspect the simulated Tokyo and New York scenes, download camera poses and review credits for each geographic layer.">
   <link rel="icon" href="../assets/mark.svg">
-  <link rel="stylesheet" href="gallery.css?v=6">
-  <script defer src="catalog.js?v=6"></script>
-  <script defer src="gallery.js?v=6"></script>
+  <link rel="stylesheet" href="gallery.css?v=7">
+  <script defer src="catalog.js?v=7"></script>
+  <script defer src="gallery.js?v=7"></script>
   <noscript><style>.switch,.stage,.creditline,.camera-guide{display:none}</style></noscript>
 </head>
 <body id="top">
@@ -79,9 +79,11 @@
     <section class="info" id="credits">
       <h2>Scene credits</h2>
       <div>
-        <h3>Tokyo</h3>
+        <h3 id="tokyo-sources">Tokyo</h3>
         <p>Rendered in a local build of <a href="https://github.com/jeantimex/tokyo">Procedural Tokyo</a> by Yong Su.
-          <a href="licenses/tokyo.txt">MIT code notice</a>. The city model and roof textures come from
+          The local client includes changes to <a href="https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3">revision 1984760</a> and keeps the upstream <a href="https://github.com/jeantimex/tokyo/blob/1984760653e4800adeadcb3505b1e92347415dc3/src/shared/geo.js">coordinate transform</a>.
+          <a href="licenses/tokyo.txt">MIT code notice</a>.</p>
+        <p>The city model and roof textures come from
           <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a>.
           The renderer uses terrain and aerial imagery processed from <a href="https://maps.gsi.go.jp/development/ichiran.html">Geospatial Information Authority of Japan tiles</a>.
           OpenStreetMap supplies roads, railways and place data.
@@ -89,10 +91,11 @@
           <a href="https://github.com/dgreenheck/ez-tree">ez-tree</a> and
           <a href="https://github.com/takram-design-engineering/three-geospatial">takram three-geospatial</a>.
         </p>
-        <h3>New York</h3>
+        <h3 id="nyc-sources">New York</h3>
         <p>Multi-UAV-Agent renders selected data layers from <a href="https://github.com/mrdoob/slop-newyork">Slop New York</a> by Mr.doob.
-          <a href="licenses/nyc.txt">MIT code notice</a>.
-          <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a> provides
+          <a href="https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4">Revision e35c06c</a> supplies the geographic files and <a href="https://github.com/mrdoob/slop-newyork/blob/e35c06c0d896052a80ff117aefe8b99e978913d4/tools/geo-base.mjs">Manhattan grid definition</a>.
+          <a href="licenses/nyc.txt">MIT code notice</a>.</p>
+        <p><a href="https://opendata.cityofnewyork.us/">NYC Open Data</a> provides
           <a href="https://data.cityofnewyork.us/City-Government/BUILDING/5zhs-2jue">building footprints and heights</a>,
           <a href="https://data.cityofnewyork.us/d/inkn-q76z">street centerlines</a>,
           <a href="https://data.cityofnewyork.us/d/enfh-gkve">parks</a> and
@@ -105,7 +108,7 @@
           under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
           Both use <a href="https://threejs.org/">Three.js</a>.
           Geographic data and third-party assets retain their source terms.
-          See the <a href="README.md#data-and-credits">data notes</a> for individual layers and attribution.</p>
+          See the <a href="sources.json">source file checksums</a> and <a href="README.md#data-and-credits">data notes</a> for individual layers and attribution.</p>
       </div>
     </section>
   </main>

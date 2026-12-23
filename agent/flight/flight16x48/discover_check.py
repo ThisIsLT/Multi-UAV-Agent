@@ -152,7 +152,7 @@ def separation(p):
                 checked_segments=(len(p)-1)*len(l),violations=0)
 
 
-def dynamics(p,v,yaw,gim,gaze,closed):
+def dynamics(p,v,yaw,gim,gaze,closed,*,surface=None):
     result=separation(p)
     need(abs(result['min_distance_m']-closed['min_sep'])<1.e-6,'recorded minimum separation differs')
     need(np.all((p>=LIMITS[::2])&(p<=LIMITS[1::2])),'out of bounds')
@@ -178,7 +178,10 @@ def dynamics(p,v,yaw,gim,gaze,closed):
         need(result[key]<=limit+1.e-5,(key,result[key],limit,np.unravel_index(array.argmax(),array.shape)))
         for group,sl in enumerate((slice(None,NA),slice(NA,None))):
             groups[group][key]=float(array[:,sl].max())
-    with np.load(MAP) as npz:h=maximum_filter(npz['height'],size=11)
+    if surface is None:
+        with np.load(MAP,allow_pickle=False) as npz:h=maximum_filter(npz['height'],size=11)
+    else:
+        h=surface
     need(h.shape==(3400,3400),'wrong mission surface')
     ground=h[((p[:,:,2]+50)*2.).astype(int),((p[:,:,0]+100)*2.).astype(int)]
     clearance=p[:,:,1]-ground
@@ -515,8 +518,8 @@ def selftest():
     json.dumps(first,allow_nan=False)
 
     # A stationary initial state, a target accelerated from rest then braking
-    # through the 40 ticks of a postmission tail. Only the public map is read.
-    with np.load(MAP) as npz:surface=maximum_filter(npz['height'],size=11)
+    # through the 40 ticks of a postmission tail, over an in-memory flat surface.
+    surface=np.zeros((3400,3400),dtype='f4')
     start=[]
     for k in range(NA):
         row,col=divmod(k,4)
@@ -539,7 +542,7 @@ def selftest():
                min_clearance=float((start[:,1]-surface[((start[:,2]+50)*2).astype(int),
                    ((start[:,0]+100)*2).astype(int)]).min()))
     close['found'][NA]=5.;close['stopped'][NA]=7.
-    meta=dynamics(pos,v,yaw,gaze,gaze,close)
+    meta=dynamics(pos,v,yaw,gaze,gaze,close,surface=surface)
     need(meta['checked_pairs']==2016,'pair count')
     events={NA:dict(t=5.)}
     info=status(pos,v,yaw,stamps,105,close,events)
@@ -574,5 +577,6 @@ def selftest():
 
 
 if __name__=='__main__':
-    if sys.argv[2]=='--selftest':selftest()
-    else:main(sys.argv[2])
+    if sys.argv[1:]==['--selftest']:selftest()
+    elif len(sys.argv)==2:main(sys.argv[1])
+    else:raise SystemExit('Use discover_check.py --selftest or run.py audit RUN_NAME')

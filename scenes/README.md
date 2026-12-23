@@ -24,6 +24,7 @@ The check verifies the offline configuration, JPEG dimensions and SHA-256 digest
 | File | Purpose |
 | --- | --- |
 | [catalog.json](catalog.json) | Scene identifiers, references, grid frames, tile settings and eight camera presets |
+| [sources.json](sources.json) | Upstream revisions, authors, code notices and SHA-256 comparisons for selected source files |
 | [bridge.mjs](bridge.mjs) | Convert between angles and look points, transform local displacements, and control or read a Three.js camera |
 | [capture.mjs](capture.mjs) | Load a local scene in a private headless browser, apply presets, capture JPEGs and write camera records |
 | [manhattan.mjs](manhattan.mjs) | Render Midtown footprints, roofs, streets, parks and tree locations with procedural materials and shadows |
@@ -80,7 +81,7 @@ Alternatively, set `FLEET_BROWSER` to the executable of an installed Chromium br
 
 ### New York
 
-The [Slop New York source revision](https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4) contains the geographic layers for the included renderer. Keep the upstream directory structure intact.
+The [Slop New York source revision](https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4) supplies the geographic layers for the included renderer. The [city geography](https://github.com/mrdoob/slop-newyork/blob/e35c06c0d896052a80ff117aefe8b99e978913d4/js/nyc-geodata.js), [building decoder](https://github.com/mrdoob/slop-newyork/blob/e35c06c0d896052a80ff117aefe8b99e978913d4/js/building-geodata.js), [tree decoder](https://github.com/mrdoob/slop-newyork/blob/e35c06c0d896052a80ff117aefe8b99e978913d4/js/tree-geodata.js) and both compressed datasets match the pinned archive byte for byte. Keep the upstream directory structure intact.
 
 ```sh
 git clone https://github.com/mrdoob/slop-newyork.git ../scene-nyc
@@ -94,7 +95,7 @@ An experimental `nyc-native` mode instruments the camera update in a served copy
 
 ### Tokyo
 
-The [upstream client and compiler](https://github.com/jeantimex/tokyo) build city tiles from public sources. The commands use a [reference revision](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3) with the expected camera interface. The reference captures came from the existing local simulation build. Its exact upstream revision was unavailable. A fresh download and compilation of the full city dataset remain untested.
+The archived [Procedural Tokyo source](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3) identifies the revision used below. The local build that produced the gallery keeps the upstream [Tokyo Station origin](https://github.com/jeantimex/tokyo/blob/1984760653e4800adeadcb3505b1e92347415dc3/tools/pipeline/config.mjs) and [coordinate transform](https://github.com/jeantimex/tokyo/blob/1984760653e4800adeadcb3505b1e92347415dc3/src/shared/geo.js). Its client entry point and package manifest differ from the archive. The commands below build the upstream version. A fresh compilation of the full dataset remains untested.
 
 ```sh
 git clone https://github.com/jeantimex/tokyo.git ../scene-tokyo

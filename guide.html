@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>User guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=6"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=7"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
-<nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a></nav>
+<nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a><a href="#citation">Citation</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide"><h1 id="multi-uav-agent">Multi-UAV-Agent</h1>
 <p>Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">replay viewer</a> without installing anything.</p>
 <p><a href="https://thisislt.github.io/Multi-UAV-Agent/#demos"><img alt="A reconstructed view of the search formation above Tokyo" src="data/demos/flight.jpg" /></a></p>
@@ -92,7 +92,7 @@ python agent/flight/run.py demo tracking --details
 </tr>
 <tr>
 <td>East and west turns</td>
-<td>Moving-vehicle IDF1</td>
+<td><a href="agent/flight/README.md#read-the-ground-scores">Moving-track IDF1</a>, 3 m</td>
 <td>0.825 and 0.813</td>
 </tr>
 <tr>
@@ -103,13 +103,26 @@ python agent/flight/run.py demo tracking --details
 </tbody>
 </table>
 <p>Each entry describes an individual run or the indicated set of tasks. The <a href="data/runs.json">run summaries</a> include false tracks, duplicate reports and identity switches where applicable.</p>
-<h2 id="scene-and-task-references">Scene and task references</h2>
+<h2 id="citation">Citation</h2>
+<p>If you use the software or a recording, cite the repository and include the commit and recording ID in your methods. For example, <code>TurnEast</code> identifies the east-turn tracking sequence in <a href="data/runs.json">the run catalog</a>.</p>
+<pre><code class="language-bibtex">@misc{thisislt2026multiuavagent,
+  author       = {{ThisIsLT}},
+  title        = {{Multi-UAV-Agent}},
+  year         = {2026},
+  howpublished = {Computer software, GitHub},
+  url          = {https://github.com/ThisIsLT/Multi-UAV-Agent}
+}
+</code></pre>
+<p><a href="CITATION.bib">Software BibTeX</a> · <a href="CITATION.cff">Citation File Format</a> · <a href="docs/references.bib">References BibTeX</a></p>
+<h2 id="references">References</h2>
 <ul>
-<li><a href="https://github.com/jeantimex/tokyo">Procedural Tokyo</a> by Yong Su. Scene sources include <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a> and <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI</a>.</li>
-<li><a href="https://github.com/mrdoob/slop-newyork">Slop New York</a> by Mr.doob. The gallery uses a lightweight WebGL 2 renderer, building and road data from <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a> and selected layers from the upstream project. The upstream project also references <a href="https://data.ny.gov/Transportation/MTA-Subway-Entrances-and-Exits-2024/i9wp-a4ja">MTA station data</a>.</li>
-<li>Both projects include data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. See the <a href="scenes/index.html#credits">gallery credits</a> and <a href="scenes/README.md">technical notes</a> for layer details and MIT notices.</li>
-<li>The nine-task simulation is an independent implementation informed by the <a href="https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications">AeroWeaver task appendix</a>. Its results apply to the rules in this repository.</li>
-<li>The <a href="agent/flight/config/vehicles.json">vehicle inventory</a> identifies <a href="https://mint.gg/free-3d-models">Mint</a> models and source digests. <a href="https://fontsource.org/fonts/manrope">Manrope</a> is bundled under the <a href="assets/manrope-OFL.txt">SIL Open Font License</a>.</li>
+<li><strong>Team tasks.</strong> Jiabin Lou et al. <a href="https://arxiv.org/abs/2609.18520">AeroWeaver</a> (2026). The nine tasks are independently implemented from the <a href="https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications">task specifications</a>. The <a href="#yard">task guide</a> describes local rules and extensions.</li>
+<li><strong>Identity tracking.</strong> Ergys Ristani et al. <a href="https://arxiv.org/abs/1609.01775">Performance Measures and a Data Set for Multi-Target, Multi-Camera Tracking</a> (2016). The <a href="agent/flight/rt_suite/score_ground.py">ground evaluator</a> uses the IDF1 formula with project-specific spatial associations.</li>
+<li><strong>Language model.</strong> Alibaba Cloud Model Studio, <a href="https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash">qwen3.7-flash</a>. The <a href="#models">request statistics</a> come from recorded provider responses.</li>
+<li><strong>Tokyo.</strong> The simulator and gallery use a modified local build of Yong Su’s <a href="https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3">Procedural Tokyo</a>. Sources include <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a> and <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI</a>.</li>
+<li><strong>New York City.</strong> The gallery uses selected layers from Mr.doob’s <a href="https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4">Slop New York</a> and <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a>.</li>
+<li><strong>Map data.</strong> Both projects include data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. See the <a href="scenes/index.html#credits">scene credits</a>, <a href="scenes/sources.json">source revisions and checksums</a> and <a href="scenes/README.md">technical notes</a> for layer details and MIT notices.</li>
+<li><strong>Models and typography.</strong> The <a href="agent/flight/config/vehicles.json">vehicle inventory</a> lists the individual <a href="https://mint.gg/free-3d-vehicle-models">Mint</a> sources, file hashes and licenses. <a href="https://fontsource.org/fonts/manrope">Manrope</a> is bundled under the <a href="assets/manrope-OFL.txt">SIL Open Font License</a>.</li>
 </ul>
 <h2 id="rights">Rights and reuse</h2>
 <p>Third-party code, geographic data, fonts and vehicle meshes retain their own terms. Preserve notices and attribution. The research code and experiment records have no blanket open-source license in this edition. Contact the repository owner for permissions not already granted by a source license.</p>
@@ -208,9 +221,47 @@ python agent/flight/run.py demo tracking --details
 <h3 id="read-a-sample">Read a sample</h3>
 <p>The <strong>Agent inspector</strong> follows the selected aircraft. Air messages include the sender, packet ID, scheduled arrival and recorded inbox read time. The inspector shows the last 2.5 s. The JSON lists the intended recipients (<code>S</code> or <code>E</code> denotes the sender's teammates), the delivery count and any recipients excluded at read time. A pending message has no read time yet. The map displays headings in the range 0–359 degrees. JSON retains the recorded yaw. Ground observations include class candidates and position estimates. Team tasks expose the available actions, chosen tool and execution parameters. The last team sample contains a terminal observation without a subsequent action.</p>
 <p>The tool event field <code>observed</code> counts active local tracks, which can include earlier peer reports. The viewer presents selected fields in English. A model request and its executed action may occur at different samples. Use the request identifier and timestamps to follow the same decision.</p>
+<h3 id="moving-track-idf1">Moving-track IDF1</h3>
+<p>The score uses the identity F1 formula of <a href="https://arxiv.org/abs/1609.01775">Ristani et al. (2016)</a>. This project associates a <a href="agent/flight/rt_suite/ground/offline.py">source proposal</a> with an object using an evaluation-only instance mask and a 3 m distance threshold. The <a href="agent/flight/rt_suite/score_ground.py">scorer</a> checks the reported position again and matches reference IDs to predicted track IDs once across the whole sequence. The denominator includes every moving vehicle at every sample, even during occlusion, plus all qualifying moving predictions.</p>
+<p>Use <code>2 × IDTP / (reference steps + predicted steps)</code> with the <a href="data/runs.json">recorded counts</a>. IDTP counts the matched steps after the one-to-one assignment. The score measures identity continuity independently of vehicle class. Static-only runs have no moving reference trajectories and are omitted here.</p>
+<table>
+<thead>
+<tr>
+<th>Recording</th>
+<th style="text-align: right;">Reference steps</th>
+<th style="text-align: right;">Predicted steps</th>
+<th style="text-align: right;">IDTP</th>
+<th style="text-align: right;">IDF1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MixedV3</td>
+<td style="text-align: right;">1,536</td>
+<td style="text-align: right;">1,243</td>
+<td style="text-align: right;">1,165</td>
+<td style="text-align: right;">0.83843</td>
+</tr>
+<tr>
+<td>TurnEast</td>
+<td style="text-align: right;">4,320</td>
+<td style="text-align: right;">3,355</td>
+<td style="text-align: right;">3,167</td>
+<td style="text-align: right;">0.82528</td>
+</tr>
+<tr>
+<td>TurnWest</td>
+<td style="text-align: right;">4,320</td>
+<td style="text-align: right;">3,315</td>
+<td style="text-align: right;">3,102</td>
+<td style="text-align: right;">0.81257</td>
+</tr>
+</tbody>
+</table>
 <h3 id="other-records">Other records</h3>
-<p>The <a href="data/decisions.csv">decision comparison</a> and <a href="data/dispatch.json">dispatch summary</a> come from separate historical task runs. The comparison pairs selected model changes with the local default. <code>d6</code> measures the difference in return at the six-round horizon and <code>dend</code> at the episode end. These selected changes cannot be used to estimate the overall success rate. In the dispatch summary, <code>correct</code> counts individual first pickups and <code>both</code> counts episodes where both collectors followed the requested order.</p>
+<p>The <a href="data/decisions.csv">decision comparison</a> and <a href="data/dispatch.json">dispatch summary</a> come from separate historical task runs. Each comparison changes one decision and then resumes the same local policy in both branches. Subtract the default branch's cumulative team return from the model branch's return, starting at the round when the decision takes effect. <code>d6</code> covers up to six rounds, ending earlier if the task terminates. <code>dend</code> covers each branch through its terminal round. These selected changes cannot be used to estimate the overall success rate. In the dispatch summary, <code>correct</code> counts individual first pickups and <code>both</code> counts episodes where both collectors followed the requested order.</p>
 <h2 id="yard">Nine tasks in the flight yard</h2>
+<p>The task roles, reward equations and completion criteria follow the <a href="https://github.com/Admire-ljb/AeroWeaver/blob/main/docs/PAPER_APPENDIX.md#task-specifications">AeroWeaver task appendix</a>. This independent implementation uses its own layouts and controllers. It evaluates the <a href="agent/yard/aero/rewards.py">reward equations</a> directly, without an MPE2 dependency. The first-pickup instructions in the cargo task are a local extension.</p>
 <p>Choose a task ID from the sections below. From the repository root, run the following example with Python 3.10 or newer. Use a new or empty output directory each time.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task coverage --out runs/coverage
 </code></pre>
@@ -222,10 +273,10 @@ python agent/flight/run.py demo tracking --details
 <p>Ordinary sensing reaches 45 m. Radio reaches 55 m and delivers packets the following round. The controller checks legal actions every half second. In online <code>plan</code> mode, a choice can remain active for up to three seconds. The English planner receives text. The evaluator's <code>world</code> field can include private goals and positions outside the agent's view. Use that field to interpret the map and oblique images.</p>
 <h3 id="coverage">Coverage</h3>
 <p><code>--task coverage</code></p>
-<p>Three searchers choose among three public landmarks. They can balance routes across visible teammates or follow the nearest unclaimed landmark. Each landmark needs an agent within 3 m for three consecutive rounds. Distance and pair separation below 21 m cost points.</p>
+<p>Three searchers choose among three public landmarks. They can balance routes across visible teammates or follow the nearest unclaimed landmark. Every landmark must have an agent within 3 m for the same three consecutive rounds. All searchers share a penalty based on the distance from each landmark to its nearest agent. Each agent also incurs a penalty for every teammate closer than 21 m.</p>
 <h3 id="pursuit-and-evasion">Pursuit and evasion</h3>
 <p><code>--task pursuit_evasion</code></p>
-<p>Three pursuers can follow a sighting or a teammate's report. An evader following a fixed policy can move at 8.5 m/s. Each pursuer closer than 8.75 m earns the team a contact worth 10 points. Success requires at least two pursuers within 6 m simultaneously.</p>
+<p>Three pursuers can follow a sighting or a teammate's report. An evader following a fixed policy can move at 8.5 m/s. Each contact below 8.75 m adds 10 points to every pursuer's reward. Success requires at least two pursuers within 6 m simultaneously.</p>
 <h3 id="guided-navigation">Guided navigation</h3>
 <p><code>--task guided_navigation</code></p>
 <p>Only the stationary speaker initially knows which of three landmarks is the goal. The listener waits for the signal and then follows it. Each round costs <code>(listener distance in meters / 70)^2</code>. Success requires three consecutive rounds within 3 m.</p>
@@ -251,6 +302,7 @@ python agent/flight/run.py demo tracking --details
 <p>Two informed agents know the private landmark. One approaches it and the other selects a decoy. The fixed opponent chooses the landmark nearest to any visible informed agent and patrols if neither is visible. Each round earns the opponent's distance to the true goal minus the nearest friendly distance, divided by 70.</p>
 <h2 id="models">Models and token usage</h2>
 <p>The replay viewer and offline examples make no model calls. To run online, set <code>QWEN_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> in your local environment and enable <code>--qwen</code>. To use the model identifier in the recordings, set <code>QWEN_MODEL</code> to <code>qwen3.7-flash</code>.</p>
+<p>The recorded model identifier was <a href="https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash"><code>qwen3.7-flash</code></a>. The recording identifies an alias. Its underlying model snapshot is unknown. For the request format, see the <a href="https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions">Chat Completions API</a>. Use the logs below for observed request sizes and timing.</p>
 <h3 id="current-controllers">Current controllers</h3>
 <table>
 <thead>

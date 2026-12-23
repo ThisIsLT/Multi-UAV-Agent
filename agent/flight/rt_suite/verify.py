@@ -148,8 +148,12 @@ def verify_aero(f):
                 assert old['params']==actual['params'] and old['skill']==actual['skill'] and at['source'][str(i)]==w['rid']
     print(f.name,len(res),'tasks',len(all_ids),'unique responses',flush=True)
 if __name__=='__main__':
-    for x in sys.argv[2:]:
-        folder=OUT/x
+    if len(sys.argv)<2:raise SystemExit('Provide one or more completed run names.')
+    sys.path.insert(0,str(HERE.parent))
+    from run import audit
+    for x in sys.argv[1:]:
+        folder=(OUT/x).resolve()
+        if folder.parent!=OUT:raise ValueError('Expected a run under FLEET_RUNS')
         if (folder/'suite.json').is_file():verify_aero(folder)
-        else:verify_ground(folder)
+        else:audit(x)
     print('all checks passed')

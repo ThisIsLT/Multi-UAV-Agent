@@ -35,6 +35,7 @@ def check(root):
         elif f.suffix == ".json":
             assert json.dumps(json.loads(source), ensure_ascii=False).isascii(), f.name
     assert {row["code"] for row in PUBLIC} == set(range(1, 39))
+    check_identity()
     from ground.placement import LIBRARY
     import hashlib
     manifest = json.loads((root / "config/vehicles.json").read_bytes())
@@ -106,6 +107,34 @@ def check(root):
                 ref.step(pos, pos + np.eye(64, 3, -16) * 20 if mode == "gap" and k == 10 else pos)
             found = ref.sample(k * .25, pos, mask)
             assert bool(found) == (mode == "handover" and k == 20)
+
+
+def check_identity():
+    """One moving vehicle, a track split and a final step without a match."""
+    from score_ground import aggregate, digest
+    frames, events = {}, []
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        (folder / "images").mkdir()
+        for k, track in enumerate((10, 10, 11, None)):
+            t, frame = k / 4, f"fixture-{k}"
+            # The scorer verifies bytes. This fixture exercises association only.
+            raw = frame.encode("ascii")
+            (folder / "images" / (frame + ".jpg")).write_bytes(raw)
+            pos = [t * 2, 0, 0]
+            vehicle = dict(id=1, moving=True, xyz=pos, vel=[2, 0, 0], code=5)
+            frames[frame] = dict(t=t, i=0, objects=[vehicle], matches=[1] if track else [],
+                                 pixels={"1": 8} if track else {}, rgb_sha256=digest(raw), depth_sha256="fixture")
+            view = dict(i=0, frame=frame, items=[dict(j=0)] if track else [], sha=digest(raw), depth_sha="fixture")
+            report = dict(track=track, i=0, j=0, frame=frame, xyz=pos, vel=[2, 0, 0],
+                          code=5, moving=True, n=2, q=.8, strong=1)
+            events.append(dict(t=t, views=[view], actions=[], announced=[track] if track else [],
+                               reports=[report] if track else []))
+        (folder / "events.jsonl").write_text("".join(json.dumps(e)+"\n" for e in events), encoding="ascii")
+        score = aggregate(folder, dict(frames=frames), "online", dict(seconds=1, count=1, filter=[]))
+        assert score["motion_truth_steps"] == 4 and score["motion_pred_steps"] == 3
+        assert score["motion_recall"] == .75 and score["id_switches"] == 1
+        assert score["idtp"] == 2 and score["idf1"] == round(4/7, 5)
 
 
 def air(settings):
