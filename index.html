@@ -5,9 +5,11 @@
 <title>Multi-UAV-Agent · Multi-agent flight simulation</title>
 <meta name="description" content="Python tools for multi-UAV search, tracking and team coordination. Browse simulation views, inspect agent messages and run a task locally.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/main.css?v=4"><link rel="stylesheet" href="assets/show.css?v=4">
-<script defer src="assets/app.js?v=4"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script>
-<script defer src="data/show.js?v=4"></script><script defer src="assets/show.js?v=4"></script>
+<link rel="stylesheet" href="assets/main.css?v=5"><link rel="stylesheet" href="assets/show.css?v=5">
+<script defer src="assets/app.js?v=5"></script><script defer src="assets/examples.js"></script><script defer src="data/runs.js"></script>
+<script defer src="data/show.js?v=5"></script><script defer src="assets/show.js?v=5"></script>
+<link rel="stylesheet" href="assets/fleet.css?v=5">
+<script defer src="data/fleet.js?v=5"></script><script defer src="assets/fleet.js?v=5"></script>
 </head>
 <body id="top">
 <main>
@@ -17,12 +19,54 @@
 <nav class="resources" aria-label="Project resources">
 <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">GitHub</a>
 <a href="guide.html#quick-start">Quick start</a>
+<a href="#fleet">64 UAVs</a>
+<a href="#demos">Videos</a>
 <a href="#architecture">Architecture</a>
 <a href="#trace">Agent trace</a>
 <a href="#replay">Flight replay</a>
 <a href="#usage">Token usage</a>
 <a href="scenes/index.html">Scenes</a>
 </nav>
+</section>
+<section id="fleet" aria-labelledby="fleetTitle">
+<h2 id="fleetTitle">64 aircraft over Tokyo</h2>
+<div class="viewSwitch">
+<div class="switches" id="skyViews" role="group" aria-label="Synchronized views">
+<button data-sky="wall" aria-pressed="true">Map + 128 cameras</button>
+<button data-sky="focus" aria-pressed="false">Map + four cameras</button>
+</div>
+<label>Inspect <select id="skyPilot" aria-label="Inspect both cameras on one aircraft"><option value="">Select aircraft</option></select></label>
+</div>
+<div id="theater">
+<div id="skyScreen">
+<div id="cropArea"><video id="skyVideo" muted playsinline disablepictureinpicture preload="none" poster="data/fleet/wall.jpg" src="data/fleet/wall.mp4" aria-label="Tokyo overhead map and 128 cameras on 64 aircraft"></video></div>
+<div id="lensNames" hidden><span id="srcFront"></span><span id="srcDown"></span></div>
+<button id="skyStart" aria-label="Play 64-aircraft recording"><span>▶</span></button>
+<div id="waitSky" role="status" hidden>Loading video…</div>
+</div>
+<div class="skyControls">
+<button id="skyReturn" hidden>Map</button><button id="skyPlay" aria-label="Play recording">▶</button>
+<button id="skyBack" aria-label="Previous camera sample">‹</button><button id="skyStep" aria-label="Next camera sample">›</button>
+<output id="skyClock">0:00 / 0:44</output>
+<input id="skyPosition" type="range" min="0" max="175" step="1" value="0" aria-label="Recording position">
+<output id="skySim">Sim 56.00 s</output>
+<select id="skySpeed" aria-label="Video speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+<button id="skyExpand" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button>
+</div>
+</div>
+<div class="skyChapters" id="skyChapters" role="group" aria-label="Flight intervals">
+<button data-jump="0">0:00  <b>U11 and U19</b></button><button data-jump="48">0:12  <b>U13 and U63</b></button>
+<button data-jump="96">0:24  <b>U08 and U58</b></button><button data-jump="144">0:36  <b>U11 and U60</b></button>
+</div>
+<p class="skyNote" id="skyTip">Select a camera pair or an aircraft on the map to enlarge both views. Switch layouts at any time.</p>
+<p class="skyNote">Both 4K videos use recorded camera poses at 4 Hz. The simulation clock skips from 80 to 418 s. Building materials and tracking marks are for illustration.</p>
+<div class="filmActions"><a id="skyTrace" href="?run=air&amp;actor=11&amp;frame=224#replay">Open flight record</a>
+<a href="data/fleet/wall.mp4" download>128 cameras · 4K</a><a href="data/fleet/focus.mp4" download>Four cameras · 4K</a>
+<a href="#usage">Model calls</a></div>
+<p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+</section>
+<section class="summary moreFilms" aria-label="Additional recordings">
+<h2>Flight excerpts</h2>
 <div id="demos" aria-label="Flight videos">
 <div id="filmTabs" class="switches" role="group" aria-label="Select recording">
 <button data-film="flight" aria-pressed="true">Air search <small>0:56</small></button>
@@ -95,7 +139,28 @@
 <p class="note">Select an aircraft to inspect its position, messages and actions. For team tasks, select the scene image to open it at full resolution. <a href="guide.html#evidence">Viewer controls</a></p>
 </section>
 <section id="usage" class="wrap paper">
-<h2>Recorded results and model usage</h2>
+<h2>How often does each aircraft call Qwen?</h2>
+<p class="standfirst">In the 540 s Tokyo recording, each aircraft called <code>qwen3.7-flash</code> about once every <strong>11.86 s</strong>. Cameras sampled at 4 Hz and physics advanced at 20 Hz. The model ran on a separate schedule.</p>
+<div class="wide"><table class="rates"><thead><tr><th>Aircraft</th><th>Mean gap</th><th>Calls / UAV</th><th>Input</th><th>Text</th><th>Image</th><th>Image share</th><th>Output</th></tr></thead><tbody id="groupRates"></tbody></table></div>
+<p class="rateCaption">Tokens per request. Input includes text and images. Image share is the fraction of input tokens from images. Gaps use consecutive requests from the same aircraft.</p>
+<div id="usageBars" aria-label="Average input size by team"></div>
+<div class="rateText">
+<p><strong>What accounts for the difference?</strong> Both teams sent the same two camera views and sometimes a crop. The pair used 396 tokens. A crop added 66. The larger difference was in text. Evaders listed an average of 46.9 peers per request, compared with 15.0 for searchers.</p>
+<p>In 1,606 of 1,894 evader requests, the prompt still included earlier reports about retired teammates. Retired aircraft stopped calling the model. The recorded token counts do not separate the cost of each line.</p>
+<p><strong>Why does the interval vary?</strong> The controller normally waited 12 s. After rejecting a stale plan it scheduled a new request 6 s after handling the reply. Of 2,550 intervals, 2,471 lasted exactly 12 s and 79 were shorter. Staggered across the fleet, the average was 4.84 requests per second.</p>
+</div>
+<details id="airRates"><summary>Inspect any of the 64 aircraft</summary>
+<div class="selection"><label>Aircraft <select id="ratePilot"></select></label><span id="rateSpan"></span><a href="data/aircraft.csv" download>Per-aircraft CSV</a></div>
+<div id="rateDetail"></div><p id="rangeInfo" class="rateCaption"></p>
+<div class="wide perUnit"><table class="rates"><thead><tr><th>ID</th><th>Calls</th><th>Mean gap</th><th>Input</th><th>Text</th><th>Image</th><th>Image share</th><th>Output</th></tr></thead><tbody id="unitRows"></tbody></table></div>
+</details>
+<details id="costs"><summary>Per-call averages for all tasks and the earlier District B flight</summary>
+<p class="note">Gap is the mean simulation time between requests by the same aircraft. A dash means no aircraft made a second request. Missing usage reports are excluded from token averages. The recorded team tasks used images. The current team client uses text.</p>
+<div class="wide"><table id="byTask" class="rates"><thead><tr><th>Recording</th><th>Mean gap</th><th>Measured / sent</th><th>Input</th><th>Image</th><th>Image share</th><th>Output</th></tr></thead><tbody></tbody></table></div></details>
+<p class="note"><a href="guide.html#models">Model and timing notes</a> · <a href="data/usage.csv" download>Per-task averages</a> · <a href="data/air-calls.csv" download>Air request log (CSV)</a></p>
+</section>
+<section id="results" class="wrap paper">
+<h2>Selected replay outcomes</h2>
 <p class="standfirst">These figures describe individual simulations. The air, vehicle and team tasks use different criteria.</p>
 <div class="wide"><table class="findings"><thead><tr><th>Recording</th><th>Criterion</th><th>Result</th></tr></thead><tbody>
 <tr><td><a href="?run=air&amp;frame=262&amp;actor=11#replay">Air search</a></td><td>Continuous visibility within 5 m for 5 s</td><td>24 of 48 aircraft</td></tr>
@@ -103,11 +168,7 @@
 <tr><td><a href="?run=TurnEast#replay">East</a> / <a href="?run=TurnWest#replay">West</a> turns</td><td>Identity F1 for moving vehicles</td><td>0.825 / 0.813</td></tr>
 <tr><td><a href="?run=collection_delivery#replay">Team tasks</a></td><td>Binary success in seven tasks. Two use rewards only.</td><td>6 of 7 passed</td></tr>
 </tbody></table></div>
-<p class="standfirst">The 16 replays used <code>qwen3.7-flash</code>. The provider reported <strong>11,268,385 tokens</strong> for 3,228 of 3,234 requests. Six ground requests lack usage reports. District B is a separate recording.</p>
-<details id="costs"><summary>Tokens by task and recording</summary>
-<p class="note">Counts cover each full simulation, including unused responses. Input includes image tokens. Missing usage is excluded. The recorded team runs included images, while the current team client uses text.</p>
-<div class="wide"><table id="byTask"><thead><tr><th>Recording</th><th>Measured / sent</th><th>Input</th><th>Of which image</th><th>Output</th><th>Total</th></tr></thead><tbody></tbody></table></div></details>
-<p class="note"><a href="guide.html#models">Model settings and counts</a> · <a href="data/usage.csv" download>Download token usage (CSV)</a> · <a href="data/runs.json" download>Run summaries (JSON)</a></p>
+<p class="note"><a href="data/runs.json" download>Run summaries (JSON)</a></p>
 </section>
 
 <section class="wrap" id="gallery">

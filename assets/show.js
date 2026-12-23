@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const {cases,usage,roles,rounds}=window.flightRecords;
+const {cases,roles,rounds}=window.flightRecords;
 const video=$('movie'), value=(id,s)=>$(id).textContent=s;
 const bind=(id,prop,update)=>$(id).querySelectorAll('button').forEach(button=>button.onclick=()=>update(button.dataset[prop]));
 const titles={
@@ -71,7 +71,7 @@ $('capture').onclick=()=>{
 };
 bind('filmTabs','film',selectFilm);
 $('begin').onclick=()=>video.play().catch(()=>{video.controls=true;$('begin').hidden=true});
-video.onplay=()=>{pause();stopTrace();video.controls=true;$('begin').hidden=true};
+video.onplay=()=>{window.stopSky?.();pause();stopTrace();video.controls=true;$('begin').hidden=true};
 video.onemptied=()=>{video.controls=false;$('begin').hidden=false};
 video.onpause=video.ontimeupdate=video.onseeked=video.onloadedmetadata=sync;
 $('sync').onclick=$('toTrace').onclick=openRecord;
@@ -190,7 +190,7 @@ $('earlier').onclick=()=>{stopTrace();selectEvent(index-1)};
 $('later').onclick=()=>{stopTrace();selectEvent(index+1)};
 $('animate').onclick=()=>{
  if(clock)return stopTrace();
- pause();video.pause();
+ window.stopSky?.();pause();video.pause();
  if(index===trace.events.length-1)selectEvent(0);
  value('animate','Pause');
  const advance=()=>{
@@ -229,11 +229,4 @@ function taskFields(){
 }
 $('promptTask').innerHTML=Object.keys(examples).map(k=>option(k,tasks[k]?.[0]||cap(k))).join('');
 $('promptTask').onchange=taskFields;$('promptPart').onchange=promptPart;taskFields();
-const fmt=x=>x.toLocaleString('en-US');
-$('byTask').querySelector('tbody').innerHTML=usage.map(row=>{
- const title=row.group==='Archive'?clean(row.name)+' (separate)':'<a href="?run='+row.id+'#replay">'+clean(row.name)+'</a>';
- return '<tr><td>'+title+'</td><td>'+fmt(row.measured)+' / '+fmt(row.requests)+'</td>'+['input','image','output','total'].map(k=>'<td>'+fmt(row[k])+'</td>').join('')+'</tr>';
-}).join('');
-if(location.hash==='#usage')$('costs').open=true;
-document.querySelector('[href="#usage"]').addEventListener('click',()=>{$('costs').open=true});
 })();

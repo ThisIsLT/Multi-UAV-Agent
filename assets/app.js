@@ -266,7 +266,7 @@ $('example').onclick=()=>{
  }
  modal('English agent input and output · '+cap(id),html)
 };
-function stopClips(){$('movie').pause(); window.stopTrace?.()}
+function stopClips(){window.stopSky?.();$('movie').pause(); window.stopTrace?.()}
 $('survey').onclick=()=>{
  if(group!=='yard')return;
  $('modal').classList.add('expanded');

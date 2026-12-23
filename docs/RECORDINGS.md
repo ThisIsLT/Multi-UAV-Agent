@@ -11,6 +11,19 @@ Choose **Air search**, **Ground search** or **Team tasks** in the [viewer](https
 - Select **View JSON** to inspect identifiers and structured fields. **English agent I/O** opens a separate offline example for the selected task.
 - Use **Copy replay link** to share the current task, aircraft and sample. A full local checkout also works by opening `index.html`.
 
+## 64 aircraft and 128 cameras
+
+The [large player](https://thisislt.github.io/Multi-UAV-Agent/#fleet) opens with a 3840 × 2160 video of the 1.5 km square and 64 pairs of views. Each pair has a forward camera on the left and a downward camera on the right. Select an aircraft on the map, a camera tile or an ID to open both views from a separate 448 × 448 stream per camera. **Map** returns to the same sample. **Map + four cameras** shows the encounter pair at 988 × 988 per view. Use the arrow buttons to step by 0.25 s and **Full screen** for a larger display.
+
+| Video | Simulation | Aircraft | End of qualifying window |
+| --- | --- | --- | --- |
+| 0 to 12 s | 56 to 68 s | U11 and U19 | 67.75 s |
+| 12 to 24 s | 68 to 80 s | U13 and U63 | 79.25 s |
+| 24 to 36 s | 418 to 430 s | U08 and U58 | 428.75 s |
+| 36 to 44 s | 430 to 438 s | U11 and U60 | 433.00 s |
+
+The two layouts share the same 176 samples. They reconstruct the logged camera orientations and fields of view with illustrative materials. The range, corner marks and five-second progress bar are review overlays. Map symbols grow with altitude. Short leaders separate nearby symbols while keeping the recorded positions visible. The log includes poses for retired aircraft, shown in gray. Only the original attachments in the agent trace represent images supplied with a model request.
+
 ## Video chapters
 
 Choose a [recording](https://thisislt.github.io/Multi-UAV-Agent/#demos), then use the chapter links to skip to a particular interaction. **Save frame** exports a 1920 × 1080 image. **Open flight record** selects the corresponding aircraft and sample. For a team task it opens the source round. Before playback both controls refer to the poster.

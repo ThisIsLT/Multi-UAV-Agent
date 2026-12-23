@@ -1,6 +1,6 @@
 # Multi-UAV-Agent
 
-[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [Demos](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html)
+[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [64 aircraft and 128 cameras](https://thisislt.github.io/Multi-UAV-Agent/#fleet) · [Demos](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html)
 
 Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the [replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) without installing anything.
 
@@ -74,9 +74,11 @@ python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --q
 
 The `--qwen` flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.
 
-The recorded model was `qwen3.7-flash`. Across 16 full recordings, 3,228 of 3,234 requests reported 11,268,385 tokens in total. Six ground requests lack usage reports. The [model guide](docs/MODELS.md) explains the inputs and defaults. The [per-task CSV](data/usage.csv) lists input, image, output and total tokens. District B is reported separately.
+The recorded model was `qwen3.7-flash`. In the Tokyo air recording, the mean interval between requests from the same aircraft was **11.86 s**. A request averaged **3,564.9 input tokens** (404.5 image tokens, 11.35% of input) and **73.5 output tokens**. The cameras ran at 4 Hz. See [per-aircraft and per-task averages](https://thisislt.github.io/Multi-UAV-Agent/#usage) and the [model guide](docs/MODELS.md).
 
 ## Browse scenes and replays
+
+Open the [64-aircraft recording](https://thisislt.github.io/Multi-UAV-Agent/#fleet) to see all 128 cameras beside the overhead map. Switch to **Map + four cameras** for the two aircraft in each encounter. Select an aircraft on the map or choose its ID to enlarge its forward and downward views at the current time.
 
 Open the [Tokyo and New York City gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.
 

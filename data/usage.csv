@@ -1,18 +1,18 @@
-id,name,model,requests,measured,input,image,output,total,group
-air,Search and evasion,qwen3.7-flash,2614,2614,9318574,1057254,192029,9510603,Air
-StaticStable,Static vehicles,qwen3.7-flash,32,32,95356,68054,963,96319,Ground
-AtlasExtraStatic,Extended gallery,qwen3.7-flash,48,47,140141,99682,1426,141567,Ground
-TaskCodes,Class filter,qwen3.7-flash,47,46,142401,100800,1237,143638,Ground
-MixedV3,Moving vehicles,qwen3.7-flash,64,63,191187,138448,1862,193049,Ground
-TurnEast,East turns,qwen3.7-flash,176,175,529387,383480,5164,534551,Ground
-TurnWest,West turns,qwen3.7-flash,176,174,537696,388616,5060,542756,Ground
-coverage,Coverage,qwen3.7-flash,9,9,11542,2970,351,11893,Team
-pursuit_evasion,Pursuit and evasion,qwen3.7-flash,3,3,2754,990,109,2863,Team
-guided_navigation,Guided navigation,qwen3.7-flash,6,6,6096,1980,216,6312,Team
-private_communication,Private communication,qwen3.7-flash,2,2,1702,660,75,1777,Team
-circular_formation,Circle formation,qwen3.7-flash,15,15,24027,4950,578,24605,Team
-line_formation,Line formation,qwen3.7-flash,10,10,14707,3300,380,15087,Team
-world_communication,Team communication,qwen3.7-flash,12,12,16838,3960,428,17266,Team
-collection_delivery,Pickup and delivery,qwen3.7-flash,12,12,16017,3960,467,16484,Team
-goal_concealment,Goal concealment,qwen3.7-flash,8,8,9312,2640,303,9615,Team
-DistrictB,District B,qwen3.7-flash,2558,2553,9188813,2066670,172172,9360985,Archive
+id,name,group,model,agents,requests,measured,gaps,gap,input,image,share,output
+air,Search and evasion,Air,qwen3.7-flash,64,2614,2614,2550,11.85627,3564.87146,404.4583,11.3457,73.46174
+StaticStable,Static vehicles,Ground,qwen3.7-flash,16,32,32,16,8.0,2979.875,2126.6875,71.36835,30.09375
+AtlasExtraStatic,Extended gallery,Ground,qwen3.7-flash,16,48,47,32,8.13281,2981.7234,2120.89362,71.12979,30.34043
+TaskCodes,Class filter,Ground,qwen3.7-flash,16,47,46,31,8.0,3095.67391,2191.30435,70.78602,26.8913
+MixedV3,Moving vehicles,Ground,qwen3.7-flash,16,64,63,48,8.0,3034.71429,2197.5873,72.41497,29.55556
+TurnEast,East turns,Ground,qwen3.7-flash,16,176,175,160,8.02656,3025.06857,2191.31429,72.4385,29.50857
+TurnWest,West turns,Ground,qwen3.7-flash,16,176,174,160,8.05312,3090.2069,2233.42529,72.2743,29.08046
+coverage,Coverage,Team,qwen3.7-flash,3,9,9,6,3.0,1282.44444,330.0,25.73211,39.0
+pursuit_evasion,Pursuit and evasion,Team,qwen3.7-flash,3,3,3,0,,918.0,330.0,35.94771,36.33333
+guided_navigation,Guided navigation,Team,qwen3.7-flash,2,6,6,4,3.0,1016.0,330.0,32.48031,36.0
+private_communication,Private communication,Team,qwen3.7-flash,2,2,2,0,,851.0,330.0,38.77791,37.5
+circular_formation,Circle formation,Team,qwen3.7-flash,5,15,15,10,3.0,1601.8,330.0,20.60182,38.53333
+line_formation,Line formation,Team,qwen3.7-flash,5,10,10,5,3.0,1470.7,330.0,22.43829,38.0
+world_communication,Team communication,Team,qwen3.7-flash,3,12,12,9,3.0,1403.16667,330.0,23.51823,35.66667
+collection_delivery,Pickup and delivery,Team,qwen3.7-flash,4,12,12,8,3.0,1334.75,330.0,24.72373,38.91667
+goal_concealment,Goal concealment,Team,qwen3.7-flash,2,8,8,6,3.0,1164.0,330.0,28.35052,37.875
+DistrictB,District B,Archive,qwen3.7-flash,64,2558,2553,2494,11.9989,3599.2217,809.50646,22.4912,67.43909

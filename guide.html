@@ -65,8 +65,9 @@ python agent/flight/run.py demo tracking --details
 <pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --qwen --out runs/online
 </code></pre>
 <p>The <code>--qwen</code> flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.</p>
-<p>The recorded model was <code>qwen3.7-flash</code>. Across 16 full recordings, 3,228 of 3,234 requests reported 11,268,385 tokens in total. Six ground requests lack usage reports. The <a href="#models">model guide</a> explains the inputs and defaults. The <a href="data/usage.csv">per-task CSV</a> lists input, image, output and total tokens. District B is reported separately.</p>
+<p>The recorded model was <code>qwen3.7-flash</code>. In the Tokyo air recording, the mean interval between requests from the same aircraft was <strong>11.86 s</strong>. A request averaged <strong>3,564.9 input tokens</strong> (404.5 image tokens, 11.35% of input) and <strong>73.5 output tokens</strong>. The cameras ran at 4 Hz. See <a href="https://thisislt.github.io/Multi-UAV-Agent/#usage">per-aircraft and per-task averages</a> and the <a href="#models">model guide</a>.</p>
 <h2 id="browse-scenes-and-replays">Browse scenes and replays</h2>
+<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet">64-aircraft recording</a> to see all 128 cameras beside the overhead map. Switch to <strong>Map + four cameras</strong> for the two aircraft in each encounter. Select an aircraft on the map or choose its ID to enlarge its forward and downward views at the current time.</p>
 <p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/scenes/">Tokyo and New York City gallery</a> to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.</p>
 <p>In the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>, choose a task and aircraft, then move the time slider. <strong>View JSON</strong> opens the selected sample. <strong>Copy replay link</strong> saves the current task, time and aircraft in a URL. See <a href="#evidence">viewer controls</a> and <a href="#build">setup notes</a>.</p>
 <h3 id="selected-replay-outcomes">Selected replay outcomes</h3>
@@ -123,6 +124,45 @@ python agent/flight/run.py demo tracking --details
 <li>Select <strong>View JSON</strong> to inspect identifiers and structured fields. <strong>English agent I/O</strong> opens a separate offline example for the selected task.</li>
 <li>Use <strong>Copy replay link</strong> to share the current task, aircraft and sample. A full local checkout also works by opening <code>index.html</code>.</li>
 </ul>
+<h3 id="64-aircraft-and-128-cameras">64 aircraft and 128 cameras</h3>
+<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet">large player</a> opens with a 3840 × 2160 video of the 1.5 km square and 64 pairs of views. Each pair has a forward camera on the left and a downward camera on the right. Select an aircraft on the map, a camera tile or an ID to open both views from a separate 448 × 448 stream per camera. <strong>Map</strong> returns to the same sample. <strong>Map + four cameras</strong> shows the encounter pair at 988 × 988 per view. Use the arrow buttons to step by 0.25 s and <strong>Full screen</strong> for a larger display.</p>
+<table>
+<thead>
+<tr>
+<th>Video</th>
+<th>Simulation</th>
+<th>Aircraft</th>
+<th>End of qualifying window</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 to 12 s</td>
+<td>56 to 68 s</td>
+<td>U11 and U19</td>
+<td>67.75 s</td>
+</tr>
+<tr>
+<td>12 to 24 s</td>
+<td>68 to 80 s</td>
+<td>U13 and U63</td>
+<td>79.25 s</td>
+</tr>
+<tr>
+<td>24 to 36 s</td>
+<td>418 to 430 s</td>
+<td>U08 and U58</td>
+<td>428.75 s</td>
+</tr>
+<tr>
+<td>36 to 44 s</td>
+<td>430 to 438 s</td>
+<td>U11 and U60</td>
+<td>433.00 s</td>
+</tr>
+</tbody>
+</table>
+<p>The two layouts share the same 176 samples. They reconstruct the logged camera orientations and fields of view with illustrative materials. The range, corner marks and five-second progress bar are review overlays. Map symbols grow with altitude. Short leaders separate nearby symbols while keeping the recorded positions visible. The log includes poses for retired aircraft, shown in gray. Only the original attachments in the agent trace represent images supplied with a model request.</p>
 <h3 id="video-chapters">Video chapters</h3>
 <p>Choose a <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">recording</a>, then use the chapter links to skip to a particular interaction. <strong>Save frame</strong> exports a 1920 × 1080 image. <strong>Open flight record</strong> selects the corresponding aircraft and sample. For a team task it opens the source round. Before playback both controls refer to the poster.</p>
 <table>
@@ -235,69 +275,197 @@ python agent/flight/run.py demo tracking --details
 </tbody>
 </table>
 <p>The recorded team runs included images. The current team client sends text only, so its input counts will differ. See the <a href="agent/flight/README.md">flight guide</a> and <a href="agent/yard/README.md">team guide</a> for setup.</p>
-<h3 id="recorded-usage">Recorded usage</h3>
-<p>The <a href="data/usage.csv">per-run CSV</a> covers complete simulations, including portions outside the video excerpts. All recorded model identifiers are <code>qwen3.7-flash</code>. The first 16 IDs match the <a href="data/runs.json">replay index</a>. District B is an earlier, separate recording.</p>
+<h3 id="per-call-measurements">Per-call measurements</h3>
+<p>Each row describes one recording. <strong>Gap</strong> is the mean of consecutive request start times on the same aircraft, pooled over all such pairs. The clock is simulated time. <strong>Input</strong>, <strong>Image</strong> and <strong>Output</strong> are mean tokens per request with a complete provider report. <strong>Share</strong> is the proportion of input tokens attributable to images. Images are already included in input. A dash means there were no consecutive calls on any aircraft.</p>
 <table>
 <thead>
 <tr>
-<th>Runs</th>
-<th style="text-align: right;">Requests</th>
-<th style="text-align: right;">Measured</th>
+<th>Recording</th>
+<th style="text-align: right;">Gap</th>
 <th style="text-align: right;">Input</th>
-<th style="text-align: right;">Of which image</th>
+<th style="text-align: right;">Image</th>
+<th style="text-align: right;">Share</th>
 <th style="text-align: right;">Output</th>
-<th style="text-align: right;">Total</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Air (1)</td>
-<td style="text-align: right;">2,614</td>
-<td style="text-align: right;">2,614</td>
-<td style="text-align: right;">9,318,574</td>
-<td style="text-align: right;">1,057,254</td>
-<td style="text-align: right;">192,029</td>
-<td style="text-align: right;">9,510,603</td>
+<td>Search and evasion</td>
+<td style="text-align: right;">11.86 s</td>
+<td style="text-align: right;">3,564.9</td>
+<td style="text-align: right;">404.5</td>
+<td style="text-align: right;">11.35%</td>
+<td style="text-align: right;">73.5</td>
 </tr>
 <tr>
-<td>Ground (6)</td>
-<td style="text-align: right;">543</td>
-<td style="text-align: right;">537</td>
-<td style="text-align: right;">1,636,168</td>
-<td style="text-align: right;">1,179,080</td>
-<td style="text-align: right;">15,712</td>
-<td style="text-align: right;">1,651,880</td>
+<td>Static vehicles</td>
+<td style="text-align: right;">8.00 s</td>
+<td style="text-align: right;">2,979.9</td>
+<td style="text-align: right;">2,126.7</td>
+<td style="text-align: right;">71.37%</td>
+<td style="text-align: right;">30.1</td>
 </tr>
 <tr>
-<td>Team (9)</td>
-<td style="text-align: right;">77</td>
-<td style="text-align: right;">77</td>
-<td style="text-align: right;">102,995</td>
-<td style="text-align: right;">25,410</td>
-<td style="text-align: right;">2,907</td>
-<td style="text-align: right;">105,902</td>
+<td>Extended gallery</td>
+<td style="text-align: right;">8.13 s</td>
+<td style="text-align: right;">2,981.7</td>
+<td style="text-align: right;">2,120.9</td>
+<td style="text-align: right;">71.13%</td>
+<td style="text-align: right;">30.3</td>
 </tr>
 <tr>
-<td><strong>Replay total (16)</strong></td>
-<td style="text-align: right;"><strong>3,234</strong></td>
-<td style="text-align: right;"><strong>3,228</strong></td>
-<td style="text-align: right;"><strong>11,057,737</strong></td>
-<td style="text-align: right;"><strong>2,261,744</strong></td>
-<td style="text-align: right;"><strong>210,648</strong></td>
-<td style="text-align: right;"><strong>11,268,385</strong></td>
+<td>Class filter</td>
+<td style="text-align: right;">8.00 s</td>
+<td style="text-align: right;">3,095.7</td>
+<td style="text-align: right;">2,191.3</td>
+<td style="text-align: right;">70.79%</td>
+<td style="text-align: right;">26.9</td>
 </tr>
 <tr>
-<td>District B (archive)</td>
-<td style="text-align: right;">2,558</td>
-<td style="text-align: right;">2,553</td>
-<td style="text-align: right;">9,188,813</td>
-<td style="text-align: right;">2,066,670</td>
-<td style="text-align: right;">172,172</td>
-<td style="text-align: right;">9,360,985</td>
+<td>Moving vehicles</td>
+<td style="text-align: right;">8.00 s</td>
+<td style="text-align: right;">3,034.7</td>
+<td style="text-align: right;">2,197.6</td>
+<td style="text-align: right;">72.41%</td>
+<td style="text-align: right;">29.6</td>
+</tr>
+<tr>
+<td>East turns</td>
+<td style="text-align: right;">8.03 s</td>
+<td style="text-align: right;">3,025.1</td>
+<td style="text-align: right;">2,191.3</td>
+<td style="text-align: right;">72.44%</td>
+<td style="text-align: right;">29.5</td>
+</tr>
+<tr>
+<td>West turns</td>
+<td style="text-align: right;">8.05 s</td>
+<td style="text-align: right;">3,090.2</td>
+<td style="text-align: right;">2,233.4</td>
+<td style="text-align: right;">72.27%</td>
+<td style="text-align: right;">29.1</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,282.4</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">25.73%</td>
+<td style="text-align: right;">39.0</td>
+</tr>
+<tr>
+<td>Pursuit and evasion</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">918.0</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">35.95%</td>
+<td style="text-align: right;">36.3</td>
+</tr>
+<tr>
+<td>Guided navigation</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,016.0</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">32.48%</td>
+<td style="text-align: right;">36.0</td>
+</tr>
+<tr>
+<td>Private communication</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">851.0</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">38.78%</td>
+<td style="text-align: right;">37.5</td>
+</tr>
+<tr>
+<td>Circle formation</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,601.8</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">20.60%</td>
+<td style="text-align: right;">38.5</td>
+</tr>
+<tr>
+<td>Line formation</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,470.7</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">22.44%</td>
+<td style="text-align: right;">38.0</td>
+</tr>
+<tr>
+<td>Team communication</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,403.2</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">23.52%</td>
+<td style="text-align: right;">35.7</td>
+</tr>
+<tr>
+<td>Pickup and delivery</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,334.8</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">24.72%</td>
+<td style="text-align: right;">38.9</td>
+</tr>
+<tr>
+<td>Goal concealment</td>
+<td style="text-align: right;">3.00 s</td>
+<td style="text-align: right;">1,164.0</td>
+<td style="text-align: right;">330.0</td>
+<td style="text-align: right;">28.35%</td>
+<td style="text-align: right;">37.9</td>
+</tr>
+<tr>
+<td>District B</td>
+<td style="text-align: right;">12.00 s</td>
+<td style="text-align: right;">3,599.2</td>
+<td style="text-align: right;">809.5</td>
+<td style="text-align: right;">22.49%</td>
+<td style="text-align: right;">67.4</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Measured</strong> counts calls with recorded input, output and total token counts, including replies the controller did not apply. <strong>Input includes image tokens.</strong> Total equals input plus output. Six ground requests and five District B requests lack complete usage reports. Their token counts remain unknown and are excluded from the sums.</p>
+<p>The <a href="data/usage.csv">task averages</a> cover each full recording. The six ground recordings have six missing usage reports. District B has five. Those calls count for timing, and their token counts remain unknown. District B is a separate, slower recording. Its median gap was 12.00 s in simulation and 40.85 s on the wall clock.</p>
+<h3 id="air-controller-timing">Air controller timing</h3>
+<p>In AirRT3Local, each aircraft takes camera samples at 4 Hz. Physics advances at 20 Hz. The <a href="agent/flight/rt_suite/air/fly.py">scheduler</a> staggers the first requests and usually waits 12 s from the preceding request. If a plan is rejected, it schedules the next request 6 s after processing that reply. It stops issuing requests after 535 s or when the aircraft retires.</p>
+<p>Of 2,550 same-aircraft intervals, 2,471 were exactly 12 s. The other 79 measured 6.75 to 9.75 s. The mean was 11.86 s in both simulation and wall time. Across 64 aircraft, the fleet averaged 4.84 calls per second. The mean per aircraft was 45.00 calls for searchers and 39.46 for evaders. Evaders could retire early.</p>
+<table>
+<thead>
+<tr>
+<th>Aircraft</th>
+<th style="text-align: right;">Gap</th>
+<th style="text-align: right;">Text</th>
+<th style="text-align: right;">Image</th>
+<th style="text-align: right;">Input</th>
+<th style="text-align: right;">Image share</th>
+<th style="text-align: right;">Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16 searchers</td>
+<td style="text-align: right;">11.96 s</td>
+<td style="text-align: right;">1,855.5</td>
+<td style="text-align: right;">412.4</td>
+<td style="text-align: right;">2,267.9</td>
+<td style="text-align: right;">18.18%</td>
+<td style="text-align: right;">71.1</td>
+</tr>
+<tr>
+<td>48 evaders</td>
+<td style="text-align: right;">11.82 s</td>
+<td style="text-align: right;">3,656.5</td>
+<td style="text-align: right;">401.4</td>
+<td style="text-align: right;">4,057.9</td>
+<td style="text-align: right;">9.89%</td>
+<td style="text-align: right;">74.4</td>
+</tr>
+</tbody>
+</table>
+<p>The forward and downward views used 396 image tokens together. The optional crop added 66 tokens in 335 requests. Each request listed 15.0 peer states on average for searchers and 46.9 for evaders. Of the 1,894 evader requests, 1,891 listed all 47 peers and 1,606 included historical entries for retired aircraft. Provider counts separate text and images. They do not attribute a precise number of tokens to the peer list.</p>
+<p>See <a href="data/aircraft.csv">individual aircraft</a> and the <a href="data/air-calls.csv">air request log</a>. The first request on each aircraft has no preceding gap. Simulation times use seconds from the start of the flight. <code>wall_gap_s</code> uses consecutive dispatch timestamps. A request that returned after its track expired still incurred usage.</p>
 <h2 id="build">Setup notes</h2>
 <h3 id="choose-a-package">Choose a package</h3>
 <p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source ZIP</a> includes the offline controllers, task configurations and tests. Use a <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">full checkout</a> for the interactive viewer, media and vehicle meshes. City tiles and terrain caches are separate downloads.</p>

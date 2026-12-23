@@ -1,0 +1,71 @@
+.summary{padding-top:clamp(22px,3.4vh,41px)}
+.resources{margin:12px auto 22px}
+#fleet{width:min(96%,1600px);margin:0 auto;text-align:center;scroll-margin-top:12px}
+#fleet h2{font-size:21px;margin:0 0 6px}
+.viewSwitch,.skyControls,.skyChapters,#lensNames{display:flex;align-items:center;justify-content:center;gap:8px 18px;flex-wrap:wrap}
+.viewSwitch{margin-bottom:12px;font-size:14px}
+.viewSwitch select,#ratePilot{padding:5px 8px;font-size:14px;min-height:32px}
+.viewSwitch .switches{padding:0;gap:15px}
+#theater{position:relative;background:#fff;border:1px solid #d5dce1}
+#skyScreen{aspect-ratio:16/9;position:relative;background:#f6f8fa;overflow:hidden;cursor:pointer;width:100%}
+#cropArea{position:absolute;inset:0;overflow:hidden}
+#skyVideo{display:block;position:absolute;max-width:none;width:100%;height:100%;object-fit:contain;inset:0}
+#skyScreen.dual{background:#132334}
+.dual #cropArea{inset:auto 0 0;aspect-ratio:2/1}
+.dual #skyVideo{width:200%;height:400%;object-fit:fill}
+.dual #cropArea:after{content:"";position:absolute;inset:0 50%;border-right:2px solid white}
+#lensNames{height:11.11%;color:white;font-size:clamp(12px,1.5vw,24px);gap:0}
+#lensNames span{width:50%;font-weight:500}
+#skyStart{position:absolute;top:50%;left:41.2%;transform:translate(-50%,-50%);background:#112638db;border-radius:50%;display:grid;place-items:center;color:white;width:clamp(36px,4.4vw,73px);aspect-ratio:1;font-size:clamp(14px,2vw,28px);padding:0 0 0 .16em;border:2px solid #fff;box-shadow:0 2px 12px #35495b33}
+#skyStart:hover{background:#195977}
+#waitSky{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:#162939ec;color:white;border-radius:3px;padding:5px 10px;font-size:14px;pointer-events:none}
+.skyControls{padding:7px 14px;background:#f7f8fa;gap:7px 12px;border-top:1px solid var(--line);font:14px var(--mono)}
+.skyControls button,.skyControls select{display:grid;place-items:center;min-width:32px;height:32px;border-radius:4px;padding:2px 6px;border:1px solid var(--line);font:600 16px "Segoe UI",sans-serif}
+.skyControls select{font-size:14px}.skyControls #skyReturn{font-size:13px;color:var(--blue)}
+#skyPosition{accent-color:#225a7f;flex:1;min-width:70px}
+#skyClock,#skySim{white-space:nowrap}
+#theater:is(:fullscreen,.expandedSky){display:flex;align-items:center;justify-content:center;flex-direction:column;background:#0e1924;position:fixed;inset:0;width:100%;height:100%;z-index:80;border:0}
+#theater:is(:fullscreen,.expandedSky) #skyScreen{max-width:calc((100dvh - 80px)*16/9);flex:none}
+#theater:is(:fullscreen,.expandedSky) .skyControls{width:100%}
+.skyChapters{margin:12px auto 8px}
+.skyChapters button{background:none;color:var(--muted);font:14px var(--mono);padding:3px}
+.skyChapters b{font:500 15px "Segoe UI",Arial,sans-serif;color:#185785}
+.skyChapters button[aria-current=true] b,.skyChapters button:hover b{text-decoration:underline;text-underline-offset:4px}
+.skyNote{margin:5px auto;text-wrap:balance;color:var(--muted);font-size:14px}
+#skyTip{color:var(--ink);font-size:15px}
+.moreFilms h2{margin:8px auto 13px}
+.rateCaption,.rateText{color:var(--muted);font-size:14px}
+.rateText{color:#344452;font-size:15px;max-width:875px;margin:21px auto}
+#usage .rates :is(td,th):not(:first-child){text-align:right}
+#usage .rates th{position:sticky;top:0}
+#usage .rates td:first-child{white-space:normal}
+#usage .perUnit{max-height:320px}
+#unitRows tr{cursor:pointer}
+#unitRows tr:hover,#unitRows tr.highlight{background:#e7f1f6}
+#unitRows button{background:none;font:600 14px var(--mono);color:#145787;padding:0}
+#usageBars{max-width:845px;margin:22px auto 18px}
+#usageBars>div{display:flex;gap:15px;align-items:center;margin-top:9px;font-size:14px}
+#usageBars span{flex:0 0 132px}#usageBars strong{min-width:47px;text-align:right;font-variant-numeric:tabular-nums}
+.barShell{flex:1;display:flex;height:20px;border-left:1px solid #184869;background:#f5f6f8}
+#usageBars b{background:#396987}#usageBars i{background:#ce8435}
+#usageBars .keyBar{gap:8px;color:#3b4c5b;justify-content:center}
+.keyBar b,.keyBar i{height:12px;width:12px}
+#usageBars .keyBar span{flex:0 0 auto;margin-right:8px}
+#usage .wide td{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #fleet{width:98%}#fleet h2{font-size:19px}
+ #skyScreen{width:100%}
+ .skyControls{padding:5px 6px;gap:4px 6px}
+ .skyControls :is(button,select){height:28px;min-width:26px;font-size:14px}
+ .skyControls #skyPosition{width:100%;flex:1 1 100%;order:-1}
+ #skySim,#skyClock{font-size:12px}#skyClock{display:none}
+ .viewSwitch{gap:7px 15px}.viewSwitch .switches{gap:11px}
+ .viewSwitch .switches button{font-size:14px}
+ .skyChapters{gap:2px 12px;display:grid;grid-template-columns:1fr 1fr}
+ .skyChapters button,.skyChapters b{font-size:12px}
+ #skyTip,.skyNote{padding:0 10px;font-size:13px}
+ #theater:is(:fullscreen,.expandedSky) #skyScreen{max-width:calc((100dvh - 94px)*16/9)}
+ #usageBars>div{gap:6px;font-size:13px}
+ #usageBars span{flex-basis:99px}#usageBars strong{min-width:39px}
+}
+@media(max-width:370px){#skyReturn:not([hidden])~#skySim{display:none}.skyChapters{gap:0}.skyChapters button,.skyChapters b{font-size:11px}}
