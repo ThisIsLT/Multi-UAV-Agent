@@ -1,6 +1,6 @@
 # Tokyo and New York scenes
 
-Open the [camera gallery](index.html) to switch cities, select a camera, open the 1920 × 1080 image or download its pose. The gallery works from a local file and from a GitHub Pages project URL. It needs no API credentials, package installation or online map service. The upstream demo links open separate websites.
+Open the [camera gallery](index.html) to switch cities, select a camera, open the 1920 × 1080 image or download its pose. The gallery works online and offline. It needs no API credentials, package installation or online map service. The upstream demo links open separate websites.
 
 These eight images show the city models under controlled camera settings. They are separate from the mission replay data. In particular, the New York preview does not establish that the Tokyo flight experiments ran in New York.
 
@@ -9,7 +9,7 @@ These eight images show the city models under controlled camera settings. They a
 | [Tokyo Station](index.html?city=tokyo) | [Overview](../assets/cities/tokyo.jpg) · [Rail corridor](../assets/cities/tokyo-corridor.jpg) · [Roofs](../assets/cities/tokyo-detail.jpg) · [Afternoon](../assets/cities/tokyo-evening.jpg) | The local Procedural Tokyo build after tile streaming |
 | [Midtown Manhattan](index.html?city=nyc) | [Overview](../assets/cities/nyc.jpg) · [From the east](../assets/cities/nyc-east.jpg) · [Street grid](../assets/cities/nyc-grid.jpg) · [Golden hour](../assets/cities/nyc-evening.jpg) | Multi-UAV-Agent WebGL 2 rendering of geographic layers from Slop New York |
 
-## Check the published images
+## Verify the scene images
 
 With Node.js installed, run from the project root.
 
@@ -58,7 +58,7 @@ For edited presets, run `node scenes/check.mjs --sync` to regenerate [catalog.js
 
 ## Render from local sources
 
-Keep downloaded projects, compiled tiles, browser binaries and dependencies outside the published tree. The commands start in the Multi-UAV-Agent project root and use sibling directories for city sources and captures. Use a separate working copy for rendering.
+Keep downloaded projects, compiled tiles, browser binaries and dependencies outside the source directory. The commands start in the Multi-UAV-Agent project root and use sibling directories for city sources and captures. Use a separate working copy for rendering.
 
 ### Optional dependencies
 
@@ -89,7 +89,7 @@ An experimental `nyc-native` mode instruments the camera update in a served copy
 
 ### Tokyo
 
-The [upstream client and compiler](https://github.com/jeantimex/tokyo) build city tiles from public sources. The commands use a [reference revision](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3) with the expected camera interface. The published captures came from the existing local simulation build. Its exact upstream revision was unavailable. A fresh download and compilation of the full city dataset remain untested.
+The [upstream client and compiler](https://github.com/jeantimex/tokyo) build city tiles from public sources. The commands use a [reference revision](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3) with the expected camera interface. The reference captures came from the existing local simulation build. Its exact upstream revision was unavailable. A fresh download and compilation of the full city dataset remain untested.
 
 ```sh
 git clone https://github.com/jeantimex/tokyo.git ../scene-tokyo

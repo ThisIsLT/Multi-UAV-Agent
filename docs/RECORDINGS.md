@@ -1,20 +1,20 @@
 # Recorded flights and evaluation
 
-The site contains selected exports of closed Tokyo simulation runs. The English controller examples are independently generated CPU fixtures. Executing those examples does not reproduce historical Qwen decisions.
+The [recordings](../data/runs.json) cover one air search, six vehicle surveys and nine team tasks in Tokyo. Each sample aligns aircraft positions, compressed images and selected fields from the controller logs.
 
-## Playback
+## Reading a replay
 
-Select Air search, Ground search or Team tasks. Use the timeline to play, pause or step one sample. Expand the camera image for a paused view with larger tiles. Click a quadrotor or an aircraft's tile in All cameras. A replay link stores the run, sample and aircraft in the URL. Loading a link returns to the chosen state. Film speed depends on image transfer and decoding. The display waits for each frame to avoid mixing observations from different times.
+The timeline advances after each camera sheet loads. Use the displayed simulation time when measuring durations. Selecting an aircraft exposes its observations, messages and actions. The map shows the evaluator's wider view.
 
-- **View JSON** shows a selected historical record, with free text removed. Language-independent identifiers are preserved. It is a field export, not the entire original API transcript.
-- **English agent I/O** presents current offline prompts, actions and tool output for the corresponding program. These are examples from the Python port. They are separate from the time selected on the timeline.
-- **Qwen example** in Air search opens U00-Q001. The two 448-pixel JPEG inputs are the archived request images. The action and references come from the accepted structured response. The reason and tool note have been translated to English. Compare the input at 0.00 s with the action at 1.00 s.
-- **Vehicle guide** opens the newly rendered overhead and oblique English references. The old model calls used an earlier guide.
-- **Cargo close-ups** demonstrates all four pickups and four handovers with eleven intermediate poses each. Interpolation is for illustration. Only state boundaries are simulation observations.
+- **View JSON** shows the selected record with identifiers preserved and free text omitted.
+- **English agent I/O** shows a separate offline example of a prompt, tool call and action. It is independent of the selected time.
+- **Qwen example** pairs the original front and downward images from request U00-Q001 with its accepted response. The two 448-pixel images were captured at 0.00 s. The controller adopted the action at 1.00 s. The reason and tool note are English translations.
+- **Vehicle guide** shows the current English overhead and oblique references. The archived runs used an earlier guide.
+- **Cargo close-ups** illustrate four pickups and four handovers using eleven poses per event. The intermediate poses are interpolated. Only the recorded boundary states enter the simulation.
 
 ## AirRT3Local
 
-Seed 190581. Searchers U00 through U15 launch within a 50 m square near a corner. U16 through U63 start dispersed. The teams share limits of 4 m/s, 2 m/s² acceleration and 90°/s yaw. The two cameras are mounted forward and downward, with a 30° steering cone and 15°/s slew. Aircraft positions use metres, east X, up Y, south Z. A higher symbol is larger and lighter. Map colours distinguish the teams for readability. Physical airframes have orange and cyan paint.
+Seed 190581. Searchers U00 through U15 launch within a 50 m square near a corner. U16 through U63 start dispersed. The teams share limits of 4 m/s, 2 m/s² acceleration and 90°/s yaw. The two cameras are mounted forward and downward, with a 30° steering cone and 15°/s slew. Aircraft positions use metres, east X, up Y, south Z. Higher aircraft appear larger and lighter on the map. Map colours distinguish the teams for readability. Physical airframes have orange and cyan paint.
 
 The simulator computed 10,800 physics updates over 540 s. It collected 2,160 exposure sets, one every 250 ms, giving 276,480 camera views. The flight record measured 17 deadline misses. Qwen requests were asynchronous. Of 2,614 issued requests, 2,530 were adopted, 80 expired with their track and four were retired. A camera tick therefore need not contain a new model call.
 
@@ -39,7 +39,7 @@ TaskCodes also produced six off-instruction tracks. The evaluation overlay is of
 
 ## Team tasks
 
-The [task guide](YARD.md) details each role, goal and outcome. The Y3PlanA recordings span nine tasks with 126 transitions, 135 state boundaries and a final observation for every task. The historical five-view requests differ from the text-only optional provider in the portable yard program. For fixed opponents the evaluator can show their location, but there is no controlled-agent camera stream.
+The [task guide](YARD.md) details each role, goal and outcome. The Y3PlanA recordings span nine tasks with 126 transitions, 135 state boundaries and a final observation for every task. The archived planner received five images per request. The current team task interface sends text only. For fixed opponents the evaluator can show their location, but there is no controlled-agent camera stream.
 
 ## Paired decision analysis
 
@@ -58,4 +58,4 @@ The browser reads `data/runs.js`, the offline companion of [runs.json](../data/r
 - Ground positions contain X, Y and Z. Candidate entries are X, Y, width, height, top class codes, measured position and quality. Packet entries give sender, sequence, availability, recipient count and item count. Reports record source aircraft, track, class, location, moving flag and frame. Evaluation rows carry object ID, class, X, Y, Z and moving flag. Four columns by four rows of 160-pixel tiles preserve aircraft order.
 - Yard records contain local inputs, decisions, choices, transmissions, evaluator objects and score. Each row of tiles follows controlled aircraft order. Views are north, east, south, west and down. Separate map and oblique files share the sample index.
 
-The raw archives remain external. [Media export](../tools/build_media.py) and [trace export](../tools/build_traces.py) accept a local historical evidence directory. The dated simulator archives and the separate numeric map are required to rebuild those original exports. They are not needed to read the prebuilt site.
+The [media exporter](../tools/build_media.py) selects camera previews, and the [trace exporter](../tools/build_traces.py) selects structured records. The original full-resolution archives and numeric maps are separate from the replay data.

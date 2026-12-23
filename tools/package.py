@@ -1,4 +1,4 @@
-"""Build the documentation, small code download and optional full Pages bundle."""
+"""Build the documentation, source package and optional archive of the experiment records."""
 from pathlib import Path
 import argparse
 from hashlib import sha256
@@ -22,7 +22,8 @@ PREVIEWS=['agent/yard/run.py','agent/flight/run.py','agent/flight/rt_suite/air/f
 def docs():
     src=(ROOT/'README.md').read_text(encoding='utf-8')
     src=src.replace('## Recordings','<a id="recordings"></a>\n\n## Recordings')
-    src=src.replace('[Read the guide](guide.html)','[Source README](README.md)')
+    src=re.sub(r'^\[Project page\].*$', '', src, flags=re.MULTILINE)
+    src=src.replace('](docs/BUILD.md)','](#build)')
     src=src.replace('](docs/RECORDINGS.md)','](#evidence)').replace('](docs/YARD.md)','](#yard)')
     for key,name in [('evidence','RECORDINGS'),('yard','YARD'),('build','BUILD')]:
         text=(ROOT/f'docs/{name}.md').read_text(encoding='utf-8')
@@ -32,9 +33,9 @@ def docs():
     page=markdown.markdown(src,extensions=['tables','fenced_code','toc'])
     html="""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Research guide · Multi-UAV-Agent</title>
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css"></head><body>
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="assets/main.css?v=2"></head><body>
 <header><div class="wrap nav"><a class="brand" href="index.html"><img src="assets/mark.svg" alt="">Multi-UAV-Agent</a>
-<nav aria-label="Guide"><a href="#recordings">Recordings</a><a href="#yard">Team tasks</a><a href="#publish">Publish</a><a href="#build">Maintenance</a></nav>
+<nav aria-label="Guide"><a href="#recordings">Recordings</a><a href="#yard">Team tasks</a><a href="#evidence">Evaluation</a><a href="#build">Validation</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide">"""+page+"""
 <p><a href="index.html">← Return to Multi-UAV-Agent</a></p></main></body></html>"""
     # Named anchors above headings remain stable when the page changes.
@@ -69,7 +70,7 @@ def make_zip(dest,full=False):
             elif not full and key=='README.md':
                 intro="""# Multi-UAV-Agent source package
 
-Run Python from this extracted folder. See [the flight program](agent/flight/README.md), [team tasks](agent/yard/README.md) and [city renderers](scenes/README.md) for setup. The web interface source is included for reference in docs/site-template.html.txt and assets/. Use the full Pages repository for the media, assembled pages and optional vehicle meshes. The following launch commands run offline.
+Run Python from this extracted folder. See [the flight program](agent/flight/README.md), [team tasks](agent/yard/README.md) and [city renderers](scenes/README.md) for setup. The web interface source is included for reference in docs/site-template.html.txt and assets/. The [full repository](https://github.com/ThisIsLT/Multi-UAV-Agent) includes the replay images, interactive viewer and optional vehicle meshes. The following launch commands run offline.
 
     python agent/yard/run.py --task all --out runs/yard
     python -m pip install -r requirements.txt
@@ -78,7 +79,7 @@ Run Python from this extracted folder. See [the flight program](agent/flight/REA
 
 """
                 original=p.read_text(encoding='utf8')
-                z.writestr('Multi-UAV-Agent/README.md',intro+'## Scene and task references'+original.split('## Scene and task references')[1].split('<a id="publish">')[0])
+                z.writestr('Multi-UAV-Agent/README.md',intro+'## Scene and task references'+original.split('## Scene and task references',1)[1])
             else:
                 z.write(p,'Multi-UAV-Agent/'+key)
         if full:z.write(MANIFEST,'Multi-UAV-Agent/manifest.sha256')

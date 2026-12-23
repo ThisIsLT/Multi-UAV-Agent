@@ -9,18 +9,6 @@ const pair=(k,v)=>'<div class="pair"><span>'+clean(k)+'</span><b>'+clean(v)+'</b
 const entry=(k,t)=>'<div class="entry"><strong>'+clean(k)+'</strong>'+t+'</div>';
 const stamp=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 const tabs=(area,attr,key)=>$(area).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===key));
-function city(name){
- const ny=name==='nyc';
- const link='scenes/index.html?city='+name;
- $('city').src='assets/cities/'+name+'.jpg';
- $('city').alt=ny?'New York City geometry rendered in WebGL':'Tokyo Station in the Procedural Tokyo scene';
- $('credit').textContent=ny?'New York preview · Slop New York by Mr.doob · NYC Open Data · MTA':'Tokyo preview · Procedural Tokyo by Yong Su · PLATEAU (MLIT Japan) · GSI';
- $('sceneLink').href=link;$('attribution').href=link+'#credits';
- tabs('cityOptions','city',name);
-}
-document.querySelector('.cities').id='cityOptions';
-document.querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>city(b.dataset.city));
-city('tokyo');
 const tasks={
  air:['Search and evasion','Sixteen searchers leave one corner of a 1.5 km square. A target qualifies after five continuous seconds within 5 m of a searcher that can see it. Both teams have a 4 m/s speed limit.'],
  StaticStable:['Static vehicles','Localize and classify 120 parked vehicles. Match reports to distinct vehicles within 3 m.'],
@@ -130,6 +118,14 @@ $('actor').onchange=()=>select(+$('actor').value);
 $('tick').oninput=()=>next(+$('tick').value);
 $('prev').onclick=()=>next(tick-1);$('next').onclick=()=>next(tick+1);
 $('play').onclick=()=>playing?pause():play();
+document.querySelectorAll('a[data-run]').forEach(a=>a.addEventListener('click',e=>{
+ if(!runs||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+ e.preventDefault();
+ choose(a.dataset.run,parseInt(a.dataset.frame,10));
+ if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',a.href);
+ else if(location.hash!=='#replay')location.hash='replay';
+ $('replay').scrollIntoView();
+}));
 $('watch').onclick=()=>{if(run)play()};
 $('group').onclick=e=>{let g=e.target.dataset.group;if(g)choose({air:'air',ground:'TurnEast',yard:'collection_delivery'}[g])};
 $('tasks').onclick=e=>{let k=e.target.dataset.task;if(k)choose(k)};

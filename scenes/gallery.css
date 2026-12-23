@@ -1,8 +1,8 @@
 @font-face{font-family:Manrope;src:url(../assets/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
-:root{--ink:#10223d;--muted:#50647e;--blue:#2059d5;--line:#d9e2ee;--ice:#f2f6fb;--mono:Consolas,"Liberation Mono",monospace}
+:root{--ink:#22272b;--muted:#545d64;--blue:#1467a0;--line:#dfe3e6;--ice:#f5f7f9;--mono:Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.6 Manrope,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{width:min(90%,1296px);margin:auto}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.6 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(90%,1080px);margin:auto}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
 button{border:0;color:inherit;font:inherit;background:transparent;cursor:pointer}
@@ -11,9 +11,9 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 header{border-bottom:1px solid var(--line)}
 .nav,.brand,nav,.title,.switch,.actions a,.links,footer .wrap{display:flex;align-items:center;gap:14px}
 .nav,.title,footer .wrap{justify-content:space-between}
-.nav{height:80px}
-.brand{font-size:23px;font-weight:800;letter-spacing:-1.1px;gap:11px;color:var(--ink);white-space:nowrap}
-.brand img{width:35px;height:35px}
+.nav{height:64px}
+.brand{font-size:19px;font-weight:800;letter-spacing:-1.1px;gap:11px;color:var(--ink);white-space:nowrap}
+.brand img{width:26px;height:26px}
 .brand:hover,.primary:hover{text-decoration:none}
 nav{gap:clamp(16px,3vw,50px)}
 nav a,footer a{font-size:14px;font-weight:700;color:#344862}
@@ -80,3 +80,6 @@ footer .wrap{padding:22px 0}
 }
 @media(max-width:370px){nav a:first-child{display:none}.brand{font-size:19px}dd,dt{font-size:12px}}
 
+
+h1,h2,h3,.brand{font-family:Manrope,"Segoe UI",sans-serif}
+h1{font-size:clamp(31px,4.4vw,39px)}
