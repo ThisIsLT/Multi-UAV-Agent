@@ -1,8 +1,8 @@
 # Replay viewer
 
-Choose **Air search**, **Ground search** or **Team tasks** in the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay). Use **Aircraft** to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.
+Choose **Air search**, **Ground search** or **Team tasks** in the [reference viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay). Use **Aircraft** to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.
 
-## Navigate a recording
+## Navigate a reference recording
 
 - Drag the time slider or step one sample at a time with the arrow buttons. The clock shows simulation time.
 - In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter. A target qualifies after 5 s of continuous distance coverage within 5 m and positive visibility checks at all 21 exposures. Observers can hand off coverage. The aircraft retires and starts braking on the next 0.25 s boundary. The inspector shows **Stopped** at the first sample after the recorded stop time, or at that time if it falls on a sample. Visibility between exposures is unknown.
@@ -11,33 +11,50 @@ Choose **Air search**, **Ground search** or **Team tasks** in the [viewer](https
 - Select **View JSON** to inspect identifiers and structured fields. **English agent I/O** opens a separate offline example for the selected task.
 - Use **Copy replay link** to share the current task, aircraft and sample. A full local checkout also works by opening `index.html`.
 
-## 64 aircraft and 128 cameras
+## Tokyo flight videos
 
-The [large player](https://thisislt.github.io/Multi-UAV-Agent/#fleet) opens with a 3840 × 2160 video of the 1.5 km square and 64 pairs of views. Each pair has a forward camera on the left and a downward camera on the right. Select an aircraft on the map, a camera tile or an ID to open both views from a separate 448 × 448 stream per camera. **Map** returns to the same sample. **Map + four cameras** shows the encounter pair at 988 × 988 per view. Use the arrow buttons to step by 0.25 s and **Full screen** for a larger display.
+The [air player](https://thisislt.github.io/Multi-UAV-Agent/#fleet) shows 8 search aircraft and 24 evaders over a 1 km square. The complete flight lasted 150 simulated seconds. Its 32 pairs of cameras recorded 750 exposures each, at 1280 × 1280. Each 0.2 s step produced a fresh render of every view, including cameras on retired aircraft. The full run took 498.8 seconds of wall time on the capture machine.
 
-| Video | Simulation | Aircraft | End of qualifying window |
-| --- | --- | --- | --- |
-| 0 to 12 s | 56 to 68 s | U11 and U19 | 67.75 s |
-| 12 to 24 s | 68 to 80 s | U13 and U63 | 79.25 s |
-| 24 to 36 s | 418 to 430 s | U08 and U58 | 428.75 s |
-| 36 to 44 s | 430 to 438 s | U11 and U60 | 433.00 s |
+The video covers 62.0 to 114.0 s, with the last frame at 113.8 s. Use the buttons to step one sample at a time. Both 4K layouts and all aircraft selections share the same 260 timestamps. Each pair has the forward view on the left and the downward view on the right. Choose a camera pair, a symbol on the map or an aircraft in the list to open a 640 × 640 stream for each view. **Map** restores the previous layout. **Map + four cameras** shows the featured pair at 1006 × 1006 per view.
 
-The two layouts share the same 176 samples. They reconstruct the logged camera orientations and fields of view with illustrative materials. The range, corner marks and five-second progress bar are review overlays. Map symbols grow with altitude. Short leaders separate nearby symbols while keeping the recorded positions visible. The log includes poses for retired aircraft, shown in gray. Only the original attachments in the agent trace represent images supplied with a model request.
-
-## Video chapters
-
-Choose a [recording](https://thisislt.github.io/Multi-UAV-Agent/#demos), then use the chapter links to skip to a particular interaction. **Save frame** exports a 1920 × 1080 image. **Open flight record** selects the corresponding aircraft and sample. For a team task it opens the source round. Before playback both controls refer to the poster.
-
-| Recording | Source | Chapter times in the video |
+| Video time | Simulation time | Selected pair |
 | --- | --- | --- |
-| Air search · 56 s | AirRT3Local, external views reconstructed from 20 Hz flight states | Departure at 0 s, descent at 16 s, approach at 23 s, alert at 36 s, response at 42 s, second approach at 49 s |
-| Flight log · 86 s | District B, excerpts of the original map at 4 Hz with a synchronized local view | Departure at 0 s, renewed contact at 22 s, shared observation at 50 s |
-| Vehicle tracking · 42 s | TurnEast, paired camera poses at 4 Hz | U08 to U04 at 0 s, U00 to U01 at 18 s, U01 to U02 at 31 s |
-| Team tasks · 52 s | Circle formation, guided navigation and delivery | Formation at 0 s, radio guidance at 16 s, transfer at 32.125 s |
+| 0:00 | 62 s | U03 and U18 |
+| 0:06 | 68 s | U07 and U18 |
+| 0:11 | 73 s | U03 and U18 |
+| 0:22 | 84 s | U07 and U23 |
+| 0:41 | 103 s | U02 and U23 |
 
-The air video uses illustrative facades, an external camera and enlarged aircraft in some shots. Its clock shows simulation time. District B uses a different run and has no matching map in the viewer. The ground video uses evaluation overlays to identify the same vehicle across camera views. The vehicle outline and route are for inspection only. The team video illustrates winch motion and interpolates between recorded rounds.
+Larger symbols indicate higher aircraft. Gray indicates confirmation, which starts braking. The rule requires continuous range coverage within 5 m, checked on the 20 Hz trajectory, and a qualifying view at each of 26 consecutive exposures. U03 observed U18 throughout 75.8–80.8 s. U02 observed U23 throughout 106.6–111.6 s. U07 saw the encounters from farther away. In this flight two of 24 evaders met the criterion.
 
-The public HD reconstructions use a separate [display layer](../agent/flight/README.md#reconstruct-the-display-layer). In the 56 Tokyo flight tiles it omits 19 of 6,199 footprints that overlap a carriageway by at least 18%. The full city gallery covers a larger area. The team task views also adjust three bridge decks. The source tiles, flight paths, model attachments and evaluation records remain unchanged.
+The [air scenario](../agent/flight/sim/README.md) uses a corrected Tokyo display mesh for the images and visibility test. The display layer excludes 19 of 6,199 building footprints whose overlap with road surfaces reaches 18%. Navigation uses the original height survey. A structure removed from the display may still constrain flight.
+
+## Ground search and follow
+
+Use the [ground player](https://thisislt.github.io/Multi-UAV-Agent/#demos) to switch between the two 2 km squares. **Save frame** exports a 3840 × 2160 image during playback. The two colored IDs identify the aircraft whose views appear to the right of the map. In each row the first view comes from an aircraft. Yellow corners mark a local detection. The second view is an external replay camera directed at the corresponding reference actor. Gray dots on the map show the requested reference locations.
+
+The ground sensors recorded 1536 × 1536 color and lossless depth at 2.5 Hz. At observed instants the first column uses the captured JPEG. At intermediate instants the replay renders the 3D scene from interpolated camera poses. This gives a 5 Hz video. Only the original sensor times count toward detection and following. The external cameras, reference dots and intermediate renders are for review.
+
+- **Localization** uses the first 40 s of a 48 s flight with 64 aircraft. Five pairs illustrate detections in different streets. The running counter measures distinct objects matched at least once. Final scoring requires two or more observation times, one-to-one association and the correct class within 3 m for vehicles or 1 m for people. See [1,000 individual records](../data/static-targets.csv).
+- **Tracking** shows selected intervals from a 60 s flight with 128 aircraft. The scene contains 500 moving vehicles and 500 walking people. The six requested classes are fire engines, ambulances, concrete mixers and people with red, yellow or cyan hats and matching shirts. Each class contains 16 subjects. One pilot owns a visual track at a time. A qualifying interval requires the same pilot, track and reference subject for at least 5 s, continuous detections by that pilot at the sensor times, a unique visible owner, a correct fused class and a slant range of at most 50 m. See [96 individual records](../data/moving-targets.csv).
+
+For placement, inputs, attribution and rerun instructions, see the [world builder](../agent/flight/ground2km/world/README.md) and [mission controller](../agent/flight/ground2km/mission/README.md).
+
+### What the counts mean
+
+The [session summaries](../data/video-sessions.json) include the sampling rates, task criteria and the subjects shown in each ground chapter.
+
+The survey localized 476 vehicles and 484 people within their distance thresholds. Of those, 458 vehicles and 484 people also had the correct class. There were [604 unmatched final reports](../data/static-extra.csv). A separate audit re-rendered the last representative view of each report and matched both the original color and depth hashes. Of these, 571 came from background geometry, 17 were extra parts of localized vehicles, 14 were vehicle parts classified as people and two were parts of missed vehicles. Instance masks were used for this offline review only.
+
+In the moving flight, 38 vehicles and 41 people met the full criterion. No physical subject had simultaneous tracking owners in the review. The [target table](../data/moving-targets.csv) includes a reason for each of the other 17 cases. Three were never localized, two lacked the correct class, nine lacked a qualifying observation by an exclusive owner and three lacked close following. The video selects pairs of successful examples and can revisit the same simulation times. The totals cover all requested actors.
+
+## Inspect a model request
+
+Pause a video and select **Inspect Qwen decisions**. The viewer opens the most recent adopted decision for the displayed aircraft at that simulation time. Use the two menus to switch aircraft or inspect a different decision. The request and reply are recorded text. Original model input images are included for the featured aircraft and selected times. Each entry lists SHA-256 image hashes. The aircraft sample CSV files link simulation times, controls and decision IDs.
+
+The [request log](../data/flight-calls.csv) retains unsuccessful attempts. The [per-aircraft averages](../data/flight-usage.csv) use all requests with provider usage fields, including metered responses that the controller rejected. Calls per aircraft count logical requests, with retries counted separately in the attempts column.
+
+The module timeline, communication traces and reference replay below use separate archived flights. Their aircraft IDs and clocks are local to those runs.
 
 ## Inspect five modules
 

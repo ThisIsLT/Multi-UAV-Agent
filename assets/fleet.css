@@ -71,3 +71,20 @@
  #usageBars span{flex-basis:99px}#usageBars strong{min-width:39px}
 }
 @media(max-width:370px){#skyReturn:not([hidden])~#skySim{display:none}.skyChapters{gap:0}.skyChapters button,.skyChapters b{font-size:11px}}
+
+#skyStart{left:45%}
+.moreFilms{width:min(96%,1600px);max-width:1600px;margin-left:auto;margin-right:auto}
+.moreFilms .cinema{max-width:100%;width:100%;margin:8px auto 0}
+.moreFilms #movie{width:100%;max-width:100%;max-height:none;aspect-ratio:16/9}
+.flightLine{font:14px/1.45 var(--mono);color:#2b4456;margin:8px auto 5px;font-variant-numeric:tabular-nums}
+#usage h3{font-size:19px;margin-top:32px}
+@media(max-width:650px){.flightLine{font-size:12px}.moreFilms h2{font-size:19px}#filmTabs button{font-size:13px}}
+
+.planSelect{display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:8px 0}
+.planSelect select{max-width:100%;padding:6px}
+.planPics{display:flex;flex-wrap:wrap;gap:16px}
+.planPics figure{flex:1 0 170px;margin:0;max-width:100%}
+.planPics img{max-height:320px;width:100%;object-fit:contain;object-position:left top}
+.planPics figcaption{font-size:12px;overflow-wrap:anywhere}
+#planDetail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:none}
+#planDetail h4{margin:1.2em 0 .5em}

@@ -1,0 +1,48 @@
+{
+  "assets": [
+    {
+      "id": "pedestrian-maya",
+      "author": "Innerscene; MakeHuman/MPFB CC0 assets",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/relaxed-walk-maya-3d-person-animated-2c6669a2",
+      "walkClip": "Walk_Relaxed",
+      "walkSpeed": 1.3,
+      "sha256": "933d00b496d4473ef9b1a56d16187ac11f810b468e59b712ecb793f5fe6b089b",
+      "processing": "Blender 5.1.2. Reduced geometry and textures. Preserved skins and walking clips."
+    },
+    {
+      "id": "pedestrian-jordan",
+      "author": "Innerscene; MakeHuman/MPFB CC0 assets",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/locomotion-collection-jordan-3d-person-animated-911f1584",
+      "walkClip": "Walk_Brisk",
+      "walkSpeed": 1.3,
+      "sha256": "5b0508f5b950771c86646f86bc8f2d0e4e5946b20b5bf7ffd6ef1ccba1287ab7",
+      "processing": "Blender 5.1.2. Reduced geometry and textures. Preserved skins and walking clips."
+    },
+    {
+      "id": "pedestrian-sam",
+      "author": "Innerscene; MakeHuman/MPFB CC0 assets",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/relaxed-walk-sam-3d-person-animated-732f1206",
+      "walkClip": "Walk_Relaxed",
+      "walkSpeed": 1.3,
+      "sha256": "c51c43fbe40cec08283a6cdc95f34c240d6d1c4e273f944b26707ce967dfcdc2",
+      "processing": "Blender 5.1.2. Reduced geometry and textures. Preserved skins and walking clips."
+    },
+    {
+      "id": "pedestrian-harper",
+      "author": "Innerscene; MakeHuman/MPFB CC0 assets",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/brisk-walk-harper-3d-person-animated-0efea8f3",
+      "walkClip": "Walk_Brisk",
+      "walkSpeed": 1.7,
+      "sha256": "3ce1c64ef0e852e2b035582b0b261d2906fc834b53b5aad5616f6b794e57c680",
+      "processing": "Blender 5.1.2. Reduced geometry and textures. Preserved skins and walking clips."
+    }
+  ]
+}

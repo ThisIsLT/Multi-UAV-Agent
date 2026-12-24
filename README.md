@@ -1,10 +1,10 @@
 # Multi-UAV-Agent
 
-[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [64 aircraft and 128 cameras](https://thisislt.github.io/Multi-UAV-Agent/#fleet) · [Demos](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html) · [Citation](#citation)
+[Project page](https://thisislt.github.io/Multi-UAV-Agent/) · [Air search](https://thisislt.github.io/Multi-UAV-Agent/#fleet) · [Ground search](https://thisislt.github.io/Multi-UAV-Agent/#demos) · [Replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) · [Scene gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) · [User guide](https://thisislt.github.io/Multi-UAV-Agent/guide.html) · [Citation](#citation)
 
 Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the [replay viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay) without installing anything.
 
-[![A reconstructed view of the search formation above Tokyo](data/demos/flight.jpg)](https://thisislt.github.io/Multi-UAV-Agent/#demos)
+[![Tokyo air search with 32 aircraft and 64 synchronized views](data/fleet/wall.jpg)](https://thisislt.github.io/Multi-UAV-Agent/#fleet)
 
 ## Quick start
 
@@ -60,7 +60,7 @@ The CPU examples print JSON using synthetic observations. Replace `air` with `st
 
 ![Onboard perception, memory, planning, execution and communication](assets/architecture/agent.svg)
 
-The air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.
+The reference air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.
 
 Open the [interactive trace](https://thisislt.github.io/Multi-UAV-Agent/#trace) to follow a report from U58 to U36. Select **Qwen request** for the prompt summary and original images, then **Tool call** for the route calculation. Use the [30-second module timeline](https://thisislt.github.io/Multi-UAV-Agent/#timing) to step through the flight at 250 ms intervals. Choose [U11 tracking](assets/architecture/timing.svg) or [U36 responding to alerts](assets/architecture/timing36.svg) and open a cycle on the map. See the [message exchange](assets/architecture/exchange.svg) and [skill definitions](https://thisislt.github.io/Multi-UAV-Agent/#skills).
 
@@ -74,21 +74,23 @@ python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --q
 
 The `--qwen` flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.
 
-The recorded model was `qwen3.7-flash`. In the Tokyo air recording, the mean interval between requests from the same aircraft was **11.86 s**. A request averaged **3,564.9 input tokens** (404.5 image tokens, 11.35% of input) and **73.5 output tokens**. The cameras ran at 4 Hz. See [per-aircraft and per-task averages](https://thisislt.github.io/Multi-UAV-Agent/#usage) and the [model guide](docs/MODELS.md).
+The Tokyo videos use `qwen3.7-flash`. Each aircraft makes its own requests. See [per-aircraft intervals and token counts](https://thisislt.github.io/Multi-UAV-Agent/#usage) and the [model guide](docs/MODELS.md).
 
 ## Browse scenes and replays
 
-Open the [64-aircraft recording](https://thisislt.github.io/Multi-UAV-Agent/#fleet) to see all 128 cameras beside the overhead map. Switch to **Map + four cameras** for the two aircraft in each encounter. Select an aircraft on the map or choose its ID to enlarge its forward and downward views at the current time.
+Open the [Tokyo air recording](https://thisislt.github.io/Multi-UAV-Agent/#fleet) for the overhead map and 64 synchronized camera views at 5 Hz. Choose **Map + four cameras** for a closer view. Select any aircraft to enlarge its forward and downward cameras. **Inspect Qwen decisions** shows recorded inputs, replies and application times. See the [8 vs. 24 run instructions](agent/flight/sim/README.md).
+
+The [ground player](https://thisislt.github.io/Multi-UAV-Agent/#demos) switches between a 64-aircraft survey and a 128-aircraft search for six moving classes. To rerun either flight, prepare the [Tokyo ground scene](agent/flight/ground2km/world/README.md) and follow the [mission instructions](agent/flight/ground2km/mission/README.md). The ground cameras capture at 2.5 Hz. Replay adds intermediate 3D renders for 5 Hz playback.
 
 Open the [Tokyo and New York City gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.
 
 In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a task and aircraft, then move the time slider. **View JSON** opens the selected sample. **Copy replay link** saves the current task, time and aircraft in a URL. See [viewer controls](docs/RECORDINGS.md) and [setup notes](docs/BUILD.md).
 
-### Selected replay outcomes
+### Selected reference runs
 
 | Recording | Measure | Result |
 | --- | --- | --- |
-| Air search | Within 5 m for 5 s and visible at all 21 samples | 24 of 48 aircraft |
+| AirRT3Local (16 vs. 48) | Within 5 m for 5 s and visible at all 21 samples | 24 of 48 aircraft |
 | Extended gallery | Correct fine class and position within 3 m | 105 of 120 vehicles |
 | East and west turns | [Moving-track IDF1](agent/flight/README.md#read-the-ground-scores), 3 m | 0.825 and 0.813 |
 | Team tasks | Binary success | 6 of 7 tasks, with two additional reward-only tasks |
@@ -119,11 +121,11 @@ If you use the software or a recording, cite the repository and include the comm
 - **Tokyo.** The simulator and gallery use a modified local build of Yong Su’s [Procedural Tokyo](https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3). Sources include [Project PLATEAU, MLIT Japan](https://www.mlit.go.jp/plateau/) and [GSI](https://maps.gsi.go.jp/development/ichiran.html).
 - **New York City.** The gallery uses selected layers from Mr.doob’s [Slop New York](https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4) and [NYC Open Data](https://opendata.cityofnewyork.us/).
 - **Map data.** Both projects include data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). See the [scene credits](scenes/index.html#credits), [source revisions and checksums](scenes/sources.json) and [technical notes](scenes/README.md) for layer details and MIT notices.
-- **Models and typography.** The [vehicle inventory](agent/flight/config/vehicles.json) lists the individual [Mint](https://mint.gg/free-3d-vehicle-models) sources, file hashes and licenses. [Manrope](https://fontsource.org/fonts/manrope) is bundled under the [SIL Open Font License](assets/manrope-OFL.txt).
+- **Models and typography.** The [pedestrian rigs](agent/flight/ground2km/world/assets/README.md) are from Innerscene under CC0. The [vehicle inventory](agent/flight/config/vehicles.json) lists the individual [Mint](https://mint.gg/free-3d-vehicle-models) sources, file hashes and licenses. [Manrope](https://fontsource.org/fonts/manrope) is bundled under the [SIL Open Font License](assets/manrope-OFL.txt).
 
 <a id="rights"></a>
 ## Rights and reuse
 
 The original code and software documentation are available under the [MIT License](LICENSE).
 
-Third-party code, geographic data, fonts and vehicle meshes retain their respective terms. See the [scene credits](scenes/index.html#credits) and [vehicle inventory](agent/flight/config/vehicles.json). For permission to reuse project recordings, screenshots or other research data beyond their applicable source terms, contact the repository owner.
+Third-party code, geographic data, fonts, pedestrian rigs and vehicle meshes retain their respective terms. See the [scene credits](scenes/index.html#credits) and [vehicle inventory](agent/flight/config/vehicles.json). For permission to reuse project recordings, screenshots or other research data beyond their applicable source terms, contact the repository owner.

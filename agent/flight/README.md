@@ -19,6 +19,10 @@ Use `check` to validate the packaged source files, English response format and c
 
 Use `demo` to print one JSON object per mode. Pass a mode name to select one example and add `--details` to include prompts, actions and messages. The air example uses a flat surface, synthetic camera patches and scripted decisions. The ground examples project a synthetic vehicle roof into a depth image. The tracking example also passes a previous observation to a second pilot.
 
+## Tokyo video scenarios
+
+The [32-aircraft flight](sim/README.md) records 64 camera streams at 5 Hz. For the 64-aircraft static and 128-aircraft moving tasks, see the [2 km world](ground2km/world/README.md) and [mission guide](ground2km/mission/README.md). These use separate output directories and validation scripts.
+
 ## Choose a simulation
 
 | Mode | Default task | Main modules |
@@ -69,7 +73,7 @@ Keep the generated rasters with their source tile versions. The archived ground 
 
 For an offline illustration, point `FLEET_MESH` at a new, empty directory and run `node flight16x48/airtiles.mjs --presentation`. The [street filter](flight16x48/streets.mjs) samples footprints against carriageways across tile boundaries, omits structures with at least 18% overlap and smooths road grades. It adjusts water and bridge elevations for the Tokyo Station display. Both renderers recognize `display.json` in this cache and load the [display shader](flight16x48/display.glsl). The audit file lists the excluded source objects by tile and zero-based index.
 
-These are visual approximations. The overlap test can also suppress real structures at different elevations. Keep this cache separate from sensor inputs, collision surveys and evaluation. Restore the original `FLEET_MESH` setting before a simulation.
+These are visual approximations. The overlap test can also suppress real structures at different elevations. For the original reference simulations, restore the original `FLEET_MESH` setting. The 32-aircraft scenario uses this filtered mesh for sensors and visibility, while retaining the original navigation survey. See the [scenario notes](sim/README.md).
 
 ## Run and audit
 

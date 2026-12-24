@@ -1,0 +1,411 @@
+{
+  "air": {
+    "duration_s": 150.0,
+    "frames": 48000,
+    "per_camera": 750,
+    "min_separation_m": 2.234470349278879,
+    "physical_maxima": {
+      "speed_m_s": 4.000000000000001,
+      "gimbal_angle_deg": 29.999999999999993,
+      "accel_m_s2": 2.0000000000000067,
+      "yaw_rate_deg_s": 90.0,
+      "gimbal_rate_deg_s": 15.000000000012522
+    },
+    "adopted_pilots": 32,
+    "pilots_with_actions": 32,
+    "linked_decisions": 406,
+    "hz": 5,
+    "aircraft": 32,
+    "discovery": [
+      {
+        "i": 18,
+        "t": 80.8,
+        "start": 75.8,
+        "first": 3,
+        "observers": [
+          [
+            3,
+            0,
+            3993
+          ]
+        ],
+        "effective": 80.8
+      },
+      {
+        "i": 23,
+        "t": 111.6,
+        "start": 106.6,
+        "first": 2,
+        "observers": [
+          [
+            2,
+            0,
+            6031
+          ]
+        ],
+        "effective": 111.6
+      }
+    ]
+  },
+  "static": {
+    "case": "static",
+    "count": 64,
+    "duration_s": 48.0,
+    "hz": 2.5,
+    "side": 1536,
+    "quality": 96,
+    "max_frames": 121,
+    "decision_period_s": 20,
+    "requested_classes": "all",
+    "planner": "qwen3.7-flash",
+    "axes": "east x, elevation y, south z, metres",
+    "bounds": [
+      -500,
+      -700,
+      1500,
+      1300
+    ],
+    "captured_frames": 7744,
+    "min_aircraft_clearance_m": 135.4,
+    "reports": 70182,
+    "unmatched_observation_tracks": 8997,
+    "qwen": {
+      "aircraft": 64,
+      "applied": 192,
+      "attempts": 194,
+      "unique_provider_ids": 192,
+      "per_call": {
+        "prompt_tokens": 939.03,
+        "completion_tokens": 42.91,
+        "total_tokens": 981.94
+      },
+      "image_tokens_mean": 258,
+      "total": {
+        "prompt_tokens": 180293,
+        "completion_tokens": 8239,
+        "total_tokens": 188532
+      },
+      "latency_mean_s": 0.708
+    },
+    "elapsed_wall_s": 450.406,
+    "unmatched_final_tracks": 604,
+    "success": "two or more exposures, correct fused class and horizontal error <=3 m vehicle / <=1 m person",
+    "person": {
+      "requested": 500,
+      "seen": 485,
+      "correct_ever": 485,
+      "qualified": 484,
+      "localized": 484
+    },
+    "vehicle": {
+      "requested": 500,
+      "seen": 479,
+      "correct_ever": 469,
+      "qualified": 458,
+      "localized": 476
+    },
+    "clips": [
+      {
+        "start_s": 0.0,
+        "exclusive_end_s": 8.0,
+        "views": [
+          {
+            "aircraft": "U20",
+            "subject": 119,
+            "track": 389,
+            "label": "double_deck_bus"
+          },
+          {
+            "aircraft": "U41",
+            "subject": 602,
+            "track": 201,
+            "label": "ped_blue_hat"
+          }
+        ]
+      },
+      {
+        "start_s": 8.0,
+        "exclusive_end_s": 16.0,
+        "views": [
+          {
+            "aircraft": "U36",
+            "subject": 80,
+            "track": 481,
+            "label": "cement_mixer"
+          },
+          {
+            "aircraft": "U02",
+            "subject": 679,
+            "track": 11,
+            "label": "ped_red"
+          }
+        ]
+      },
+      {
+        "start_s": 16.0,
+        "exclusive_end_s": 24.0,
+        "views": [
+          {
+            "aircraft": "U40",
+            "subject": 304,
+            "track": 506,
+            "label": "tanker"
+          },
+          {
+            "aircraft": "U38",
+            "subject": 873,
+            "track": 1398,
+            "label": "ped_yellow_hat"
+          }
+        ]
+      },
+      {
+        "start_s": 24.0,
+        "exclusive_end_s": 32.0,
+        "views": [
+          {
+            "aircraft": "U46",
+            "subject": 283,
+            "track": 1390,
+            "label": "school_bus"
+          },
+          {
+            "aircraft": "U26",
+            "subject": 609,
+            "track": 125,
+            "label": "ped_magenta"
+          }
+        ]
+      },
+      {
+        "start_s": 32.0,
+        "exclusive_end_s": 40.0,
+        "views": [
+          {
+            "aircraft": "U24",
+            "subject": 385,
+            "track": 1603,
+            "label": "minibus"
+          },
+          {
+            "aircraft": "U11",
+            "subject": 834,
+            "track": 62,
+            "label": "ped_cyan_hat"
+          }
+        ]
+      }
+    ]
+  },
+  "moving": {
+    "case": "moving",
+    "count": 128,
+    "duration_s": 60.0,
+    "hz": 2.5,
+    "side": 1536,
+    "quality": 96,
+    "max_frames": 151,
+    "decision_period_s": 20,
+    "requested_classes": [
+      "fire_engine",
+      "ambulance",
+      "cement_mixer",
+      "ped_red_hat",
+      "ped_yellow_hat",
+      "ped_cyan_hat"
+    ],
+    "planner": "qwen3.7-flash",
+    "axes": "east x, elevation y, south z, metres",
+    "bounds": [
+      -500,
+      -700,
+      1500,
+      1300
+    ],
+    "captured_frames": 19328,
+    "min_aircraft_clearance_m": 4.539,
+    "reports": 74671,
+    "unmatched_observation_tracks": 5703,
+    "qwen": {
+      "aircraft": 128,
+      "applied": 384,
+      "attempts": 386,
+      "unique_provider_ids": 384,
+      "per_call": {
+        "prompt_tokens": 1046.34,
+        "completion_tokens": 42.2,
+        "total_tokens": 1088.54
+      },
+      "image_tokens_mean": 299.25,
+      "total": {
+        "prompt_tokens": 401795,
+        "completion_tokens": 16203,
+        "total_tokens": 417998
+      },
+      "latency_mean_s": 0.685
+    },
+    "elapsed_wall_s": 675.125,
+    "wrong_lock_frames": 321,
+    "confirmed_follow_frames": 8307,
+    "double_visible_target_frames": 0,
+    "double_claim_target_frames_including_predictions": 0,
+    "double_follow_target_frames": 0,
+    "conflicting_actor_ids": [],
+    "actor_owner_changes": 0,
+    "success": "one aircraft and one visual track observed continuously for >=5 s at <=50 m slant, correct fused class",
+    "person": {
+      "requested": 48,
+      "seen": 46,
+      "correct_ever": 46,
+      "qualified": 41,
+      "approached": 43,
+      "followed": 41
+    },
+    "vehicle": {
+      "requested": 48,
+      "seen": 47,
+      "correct_ever": 45,
+      "qualified": 38,
+      "approached": 39,
+      "followed": 38
+    },
+    "clips": [
+      {
+        "start_s": 0.0,
+        "exclusive_end_s": 25.6,
+        "views": [
+          {
+            "aircraft": "U79",
+            "subject": 39,
+            "track": 645,
+            "label": "fire_engine"
+          },
+          {
+            "aircraft": "U111",
+            "subject": 826,
+            "track": 341,
+            "label": "ped_red_hat"
+          }
+        ]
+      },
+      {
+        "start_s": 9.2,
+        "exclusive_end_s": 24.4,
+        "views": [
+          {
+            "aircraft": "U125",
+            "subject": 2,
+            "track": 824,
+            "label": "ambulance"
+          },
+          {
+            "aircraft": "U54",
+            "subject": 701,
+            "track": 147,
+            "label": "ped_yellow_hat"
+          }
+        ]
+      },
+      {
+        "start_s": 9.2,
+        "exclusive_end_s": 24.4,
+        "views": [
+          {
+            "aircraft": "U87",
+            "subject": 29,
+            "track": 687,
+            "label": "cement_mixer"
+          },
+          {
+            "aircraft": "U78",
+            "subject": 962,
+            "track": 233,
+            "label": "ped_cyan_hat"
+          }
+        ]
+      }
+    ]
+  },
+  "static_audit": {
+    "extra": 604,
+    "spatial_counts": {
+      "outside gate": 595,
+      "duplicate": 9
+    },
+    "spatial_by_kind": {
+      "vehicle": {
+        "outside gate": 440,
+        "duplicate": 9
+      },
+      "person": {
+        "outside gate": 155
+      }
+    },
+    "replayed_views": 495,
+    "source_counts": {
+      "fixed background": 571,
+      "part of missed actor": 2,
+      "additional part of localized actor": 17,
+      "different kind": 14
+    },
+    "source_by_kind": {
+      "vehicle": {
+        "fixed background": 430,
+        "part of missed actor": 2,
+        "additional part of localized actor": 17
+      },
+      "person": {
+        "fixed background": 141,
+        "different kind": 14
+      }
+    },
+    "exact_image_tracks": 604,
+    "exact_depth_tracks": 604
+  },
+  "tracking": {
+    "outcomes": {
+      "ambulance": {
+        "qualified": 13,
+        "never localized": 1,
+        "no close follow": 1,
+        "no exclusive owner observation": 1
+      },
+      "cement_mixer": {
+        "qualified": 13,
+        "no exclusive owner observation": 3
+      },
+      "fire_engine": {
+        "qualified": 12,
+        "no exclusive owner observation": 2,
+        "no correct class": 2
+      },
+      "ped_red_hat": {
+        "qualified": 15,
+        "never localized": 1
+      },
+      "ped_cyan_hat": {
+        "qualified": 13,
+        "never localized": 1,
+        "no exclusive owner observation": 1,
+        "no close follow": 1
+      },
+      "ped_yellow_hat": {
+        "no exclusive owner observation": 2,
+        "qualified": 13,
+        "no close follow": 1
+      }
+    },
+    "follow_aircraft_frames": {
+      "confirmed": 8307,
+      "outside physical gate": 228,
+      "nonrequested actor": 12
+    },
+    "follow_tracks": 83,
+    "tracks_without_confirmed_frame": 4,
+    "tracks_with_multiple_physical_ids": [],
+    "apparent_stationary_outside_gate": [
+      461,
+      565
+    ]
+  }
+}

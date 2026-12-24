@@ -1,23 +1,31 @@
 'use strict';
 (()=>{
-const {symbols,usage,units,groups}=window.fleetData;
+const {usage,units,groups}=window.fleetData;
+const {air,flights}=window.recordings;
+const {symbols,hz,chapters:cuts,samples}=air;
 const v=$('skyVideo'), shell=$('theater'),screen=$('skyScreen'),pilot=$('skyPilot'),seek=$('skyPosition');
-const chapters=[...$('skyChapters').children],pairs=[[11,19],[13,63],[8,58],[11,60]];
-const clamp=i=>Math.max(0,Math.min(175,i)),sec=i=>(i<96?56:394)+i/4;
-const frame=()=>clamp(Math.floor(v.currentTime*4+1e-5));
-const chapter=()=>index>=144?3:index>=96?2:index>=48?1:0;
+const limit=symbols.length-1, clamp=i=>Math.max(0,Math.min(limit,i));
+seek.max=limit;
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const frame=()=>clamp(Math.floor(v.currentTime*hz+1e-5));
+const chapter=()=>cuts.reduce((a,c,k)=>c[0]<=index?k:a,0);
+const sec=i=>cuts[chapter()][1]+(i-cuts[chapter()][0])/hz;
+const pairs=cuts.map(([,t,a,b])=>[a,b]);
+$('skyChapters').innerHTML=cuts.map(([f,t,a,b])=>'<button data-jump="'+f+'">'+clock(f/hz)+' <b>'+vehicle(a)+' and '+vehicle(b)+'</b></button>').join('');
+const chapters=[...$('skyChapters').children];
+pilot.insertAdjacentHTML('beforeend',Array.from({length:32},(_,i)=>option(i,vehicle(i)+(i<8?' · Search':' · Evasion'))).join(''));
 let index=0,mode='wall',unit=-1,lastMap='wall',pending=null,playWanted=false,starting=true;
 const write=(id,s)=>$(id).textContent=s;
 const num=(x,d=0)=>x==null?'—':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const timegap=x=>x==null?'—':num(x,2)+' s';
 const tick=i=>{
  index=clamp(i);seek.value=index;
- write('skyClock','0:'+String(v.ended?44:Math.floor(index/4)).padStart(2,'0')+' / 0:44');
- write('skySim','Sim '+sec(index).toFixed(2)+' s');
+ write('skyClock',clock(v.ended?(limit+1)/hz:index/hz)+' / '+clock((limit+1)/hz));
+ write('skySim','Sim '+sec(index).toFixed(1)+' s');
  chapters.forEach((b,k)=>b.setAttribute('aria-current',String(k===chapter())));
  const who=unit<0?pairs[chapter()][0]:unit;
- $('skyTrace').href='?run=air&frame='+Math.round(sec(index)*4)+'&actor='+who+'#replay';
- write('skyTrace','Open '+vehicle(who)+' flight record');
+ const [alt,speed,skill,decision]=samples[index][who];
+ write('airLine',vehicle(who)+'    ·    '+alt.toFixed(1)+' m    ·    '+speed.toFixed(1)+' m/s    ·    '+skill+'    ·    '+(decision?'Plan '+decision:'Local control'));
 };
 function playing(on){
  playWanted=on;write('skyPlay',on?'Ⅱ':'▶');$('skyPlay').setAttribute('aria-label',on?'Pause recording':'Play recording');
@@ -26,6 +34,7 @@ function stop(){
  playWanted=false;v.pause();playing(false);
 }
 window.stopSky=stop;
+$('inspectAir').onclick=()=>window.inspectPlans('air',sec(index),unit<0?pairs[chapter()]:[unit]);
 function start(){
  starting=false;$('skyStart').hidden=true;
  window.stopTimeline?.();pause();$('movie').pause();window.stopTrace?.();playing(true);
@@ -36,7 +45,7 @@ function go(i,play=false){
  stop();starting=false;$('skyStart').hidden=true;tick(i);
  pending=index;
  if(v.readyState<1){v.preload='auto';if(!v.networkState||v.networkState===3)v.load();$('waitSky').hidden=false}
- else {v.currentTime=index/4;pending=null}
+ else {v.currentTime=index/hz;pending=null}
  if(play)start();
 }
 function update(){
@@ -50,7 +59,7 @@ function load(view,u=-1){
  if(view!=='single')lastMap=view;
  mode=view;unit=u;
  pilot.value=u<0?'':String(u);
- const asset=u<0?view:'bank'+Math.floor(u/8),src='data/fleet/'+asset+'.mp4?v=8';
+ const asset=u<0?view:'bank'+Math.floor(u/8),src='data/fleet/'+asset+'.mp4?v=9';
  const dual=unit>=0;
  tabs('skyViews','sky',view);
  $('skyReturn').hidden=!dual;
@@ -61,14 +70,13 @@ function load(view,u=-1){
   v.style.left=u%2?'-100%':'0%';
   v.style.top=-(Math.floor(u%8/2)*100)+'%';
   write('srcFront',vehicle(u)+' · Forward');write('srcDown',vehicle(u)+' · Downward');
-  $('ratePilot').value=String(u);showUnit(u);
  }else {v.style.left=v.style.top='0%'}
- v.setAttribute('aria-label',dual?'Forward and downward cameras on '+vehicle(u):view==='wall'?'Map and 128 cameras':'Map and four enlarged cameras');
+ v.setAttribute('aria-label',dual?'Forward and downward cameras on '+vehicle(u):view==='wall'?'Map and 64 cameras':'Map and four enlarged cameras');
  if(v.getAttribute('src')!==src||v.error){
   write('waitSky','Loading video…');
   $('waitSky').hidden=starting&&!dual;
   if(dual||!starting){starting=false;$('skyStart').hidden=true}
-  v.poster=dual?'':'data/fleet/'+view+'.jpg?v=8';
+  v.poster=dual?'':'data/fleet/'+view+'.jpg?v=9';
   pending=starting?null:index;
   v.preload=starting?'none':'auto';v.src=src;v.load();
   v.playbackRate=+$('skySpeed').value;
@@ -77,16 +85,16 @@ function load(view,u=-1){
  tick(index);
 }
 v.onloadedmetadata=()=>{
- if(pending!==null){let k=pending;pending=null;v.currentTime=k/4}
+ if(pending!==null){let k=pending;pending=null;v.currentTime=k/hz}
  v.playbackRate=+$('skySpeed').value;
 };
 v.onplaying=v.oncanplay=v.onseeked=()=>{$('waitSky').hidden=true;update()};
 v.onwaiting=()=>{$('waitSky').hidden=false};
 v.onerror=()=>{stop();write('waitSky','Unable to load this view. Try a different layout or the MP4 links below.');$('waitSky').hidden=false};
-v.onended=()=>{playing(false);tick(175)};
+v.onended=()=>{playing(false);tick(limit)};
 v.ontimeupdate=update;
 if(v.requestVideoFrameCallback){
- const redraw=(_,m)=>{if(!v.paused&&pending===null&&!v.seeking)tick(clamp(Math.round(m.mediaTime*4)));v.requestVideoFrameCallback(redraw)};
+ const redraw=(_,m)=>{if(!v.paused&&pending===null&&!v.seeking)tick(clamp(Math.round(m.mediaTime*hz)));v.requestVideoFrameCallback(redraw)};
  v.requestVideoFrameCallback(redraw);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
@@ -97,14 +105,6 @@ $('skyStep').onclick=()=>go(index+1);
 $('skyReturn').onclick=()=>load(lastMap);
 seek.oninput=()=>go(+seek.value);
 $('skySpeed').onchange=()=>{v.playbackRate=+$('skySpeed').value};
-$('skyTrace').onclick=e=>{
- if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||!runs)return;
- e.preventDefault();stopClips();const a=e.currentTarget,q=new URL(a.href).searchParams;
- choose('air',+q.get('frame'),+q.get('actor'));
- if(location.protocol.startsWith('http'))history.replaceState(null,'',a.href);
- else location.hash='replay';
- $('replay').scrollIntoView();
-};
 const expand=$('skyExpand');
 expand.onclick=async()=>{
  try{
@@ -120,19 +120,17 @@ chapters.forEach(b=>b.onclick=()=>go(+b.dataset.jump,true));
 function hit(e){
  if(unit>=0)return -1;
  const b=screen.getBoundingClientRect(),x=(e.clientX-b.left)*3840/b.width,y=(e.clientY-b.top)*2160/b.height;
- const mapSize=mode==='wall'?1516:1700;
- const px=(x-40)*1800/mapSize,py=(y-122)*1800/mapSize;
- if(px>=0&&py>=0&&px<1800&&py<1800){
-  let distance=86,best=-1;
+ if(x>=40&&x<1700&&y>=120&&y<1780){
+  let distance=58,best=-1;
   symbols[index].forEach(([a,b],k)=>{
-   const d=Math.hypot(a-px,b-py);if(d<distance){best=k;distance=d}
+   const d=Math.hypot(a-x,b-y);if(d<distance){best=k;distance=d}
   });
   return best;
  }
- if(mode==='wall'&&x>=1616&&y>=122){
-  const col=Math.floor((x-1616)/366),row=Math.floor((y-122)/182),id=6*row+col;
-  if(col<6&&id<64)return id;
- }else if(mode==='focus'&&x>=1792&&y>=122&&y<2118)return pairs[chapter()][y>=1130?1:0];
+ if(mode==='wall'&&x>=1760&&y>=120){
+  const col=Math.floor((x-1760)/256),row=Math.floor((y-120)/252);
+  if(col<8&&row<8)return row*4+Math.floor(col/2);
+ }else if(mode==='focus'&&x>=1760&&x<3790&&y>=120&&y<2143)return pairs[chapter()][y>=1137?1:0];
  return -1;
 }
 screen.onpointermove=e=>{
@@ -157,7 +155,7 @@ $('byTask').querySelector('tbody').innerHTML=usage.map(r=>{
  return row([title,timegap(r.gap),num(r.measured)+' / '+num(r.requests),num(r.input,1),num(r.image,1),num(r.share,2)+'%',num(r.output,1)]);
 }).join('');
 const opts=units.map((u,i)=>option(i,u.id+' · '+u.role)).join('');
-pilot.insertAdjacentHTML('beforeend',opts);
+$('flightTotals').innerHTML=flights.map(r=>row([clean(r.name),r.adopted+' / '+r.n,timegap(r.gap),num(r.calls,2),num(r.input,1),num(r.image,1),num(r.share,2)+'%',num(r.output,1)])).join('');
 $('ratePilot').innerHTML=opts;
 $('unitRows').innerHTML=units.map((u,i)=>row(['<button data-unit="'+i+'">'+u.id+'</button>',u.requests,timegap(u.gap),...costs(u)],'data-row="'+i+'"')).join('');
 function showUnit(i){

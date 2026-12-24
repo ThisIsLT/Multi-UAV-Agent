@@ -40,7 +40,11 @@ Each row describes one recording. **Gap** is the mean of consecutive request sta
 
 The [task averages](../data/usage.csv) cover each full recording. The six ground recordings have six missing usage reports. District B has five. Those calls count for timing, and their token counts remain unknown. District B is a separate, slower recording. Its median gap was 12.00 s in simulation and 40.85 s on the wall clock.
 
-## Air controller timing
+## Tokyo video requests
+
+The aircraft in each of the three Tokyo videos use `qwen3.7-flash` for discrete decisions. Onboard code handles tracking, control and collision checks between requests. The airborne search uses a nominal 10 s schedule and two cameras per pilot. The two ground missions request a plan every 20 simulated seconds, with a camera view and optional crop. The controller can reject an output. [Request records](../data/flight-calls.csv) list each attempt. [Pilot summaries](../data/flight-usage.csv) distinguish logical requests, attempts, metered returns and adoption.
+
+## Reference air controller timing
 
 In AirRT3Local, each aircraft takes camera samples at 4 Hz. Physics advances at 20 Hz. The [scheduler](../agent/flight/rt_suite/air/fly.py) staggers the first requests and usually waits 12 s from the preceding request. If a plan is rejected, it schedules the next request 6 s after processing that reply. It stops issuing requests after 535 s or when the aircraft retires.
 

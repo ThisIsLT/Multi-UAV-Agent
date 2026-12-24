@@ -49,15 +49,28 @@ def jpeg_size(f):
     raise ValueError('Missing JPEG frame header')
 
 def check_clip(path):
-    clips={'flight.mp4':1120,'ground.mp4':1008,'yard.mp4':1248,'district.mp4':344}
-    clips.update({'wall.mp4':176,'focus.mp4':176,**{f'bank{i}.mp4':176 for i in range(8)}})
-    size=(1792,1792) if path.name.startswith('bank') else (3840,2160) if path.parent.name=='fleet' else (1920,1080)
+    clips={'static.mp4':200,'moving.mp4':280,'wall.mp4':260,'focus.mp4':260,
+           **{f'bank{i}.mp4':260 for i in range(4)}}
+    size=(2560,2560) if path.name.startswith('bank') else (3840,2160)
     data=path.read_bytes()
     require(path.name in clips and data[4:8]==b'ftyp',path.name)
     i=data.find(b'avc1',data.index(b'stsd'))
     require(i>0 and data[i+28:i+32]==b''.join(n.to_bytes(2,'big') for n in size),'Wrong H.264 resolution '+path.name)
     j=data.index(b'stsz')
     require(int.from_bytes(data[j+12:j+16],'big')==clips[path.name],'Incorrect clip length')
+    k=data.index(b'mdhd')
+    require(data[k+4]==0,'Unsupported media header')
+    timescale=int.from_bytes(data[k+16:k+20],'big')
+    # A B-frame reordering offset can extend the media header beyond the movie.
+    # Check the per-sample time table and the duration presented to the viewer.
+    t=data.index(b'stts')
+    m=data.index(b'mvhd')
+    interval=int.from_bytes(data[t+16:t+20],'big')
+    clock=int.from_bytes(data[m+16:m+20],'big')
+    duration=int.from_bytes(data[m+20:m+24],'big')
+    require(data[m+4]==0 and clock and duration*5==clock*clips[path.name],'Incorrect presentation duration')
+    require(timescale>0 and interval*5==timescale and int.from_bytes(data[t+8:t+12],'big')==1
+            and int.from_bytes(data[t+12:t+16],'big')==clips[path.name],'Expected a constant 5 Hz timeline')
     require(data.index(b'moov')<data.index(b'mdat'),'Missing fast-start header')
 
 def main():
@@ -99,7 +112,7 @@ def main():
                 f.seek(-2,2)
                 require(start==b'\xff\xd8' and f.read()==b'\xff\xd9','Invalid JPEG '+rel)
                 if rel.startswith('data/'):
-                    require(jpeg_size(f)==((2160,3840) if rel.startswith('data/fleet/') else (1080,1920) if rel.startswith('data/demos/') else (1280,1280)),'Unexpected demo resolution '+rel)
+                    require(jpeg_size(f)==((2160,3840) if rel.startswith(('data/fleet/','data/demos/')) else (1280,1280)),'Unexpected demo resolution '+rel)
             continue
         if p.suffix in ('.woff2','.zip','.npz'):continue
         if p.suffix=='.glb':
@@ -144,7 +157,7 @@ def main():
                 require(u.fragment in tags[key],rel+' missing anchor '+link)
             count+=1
     print('Checked',len(expected),'manifest entries,',total,'bytes and',count,'local links')
-    for name in ('flight','ground','yard','district'):
+    for name in ('static','moving'):
         require('data/demos/'+name+'.mp4' in expected,'Missing demonstration clip')
     def content(key):
         return (BASE/key).read_text(encoding='utf8')
@@ -243,14 +256,61 @@ def main():
     for i in range(8):
         for j in range(11):require(f'data/lift/{i}-{j}.jpg' in expected,'Cargo image')
     show=json.loads((BASE/'data/show.js').read_text(encoding='utf8').removeprefix('window.flightRecords='))
-    for name in ('focus','wall',*(f'bank{i}' for i in range(8))):
+    for name in ('focus','wall',*(f'bank{i}' for i in range(4))):
         require('data/fleet/'+name+'.mp4' in expected,'Missing camera feed')
     fleet=json.loads((BASE/'data/fleet.js').read_text(encoding='utf8').removeprefix('window.fleetData='))
-    require(len(fleet['symbols'])==176 and all(len(q)==64 for q in fleet['symbols']),'Map samples')
+    footage=json.loads(content('data/flights.js').removeprefix('window.recordings='))
+    air=footage['air']
+    require(air['hz']==5 and len(air['symbols'])==len(air['samples'])==260,'Camera timeline')
+    require(all(len(q)==32 for q in air['symbols']+air['samples']),'All camera pairs')
+    require(all(t==62+f/5 and 0<=a<8<=b<32 for f,t,a,b in air['chapters']),'Air chapter clock')
+    require(len([key for key in expected if key.endswith('.mp4')])==8,'Unexpected video')
+    require(len(footage['flights'])==3,'Video sessions')
+    for name,n,ticks in [('static',64,200),('moving',128,280)]:
+        film=footage['films'][name]
+        require(len(film['notes'])==len(film['samples'])==ticks,'Ground chapter duration')
+        require(all(0<=t<=60 and 0<=i<n and 0<=j<n and i!=j for t,i,j in film['samples']),'Ground camera assignment')
+        require(film['chapters'][0][0]==0 and all(0<=k*5<ticks for k,label in film['chapters']),'Video chapters')
+    rigpath='agent/flight/ground2km/world/assets/'
+    rigs=read(rigpath+'manifest.assets.json')['assets']
+    require(len(rigs)==4,'Pedestrian models')
+    for rig in rigs:
+        require(rig['license']=='CC0-1.0' and expected[rigpath+'processed/'+rig['id']+'.glb']==rig['sha256'],'Pedestrian rig')
     def rows(key):
         with (BASE/'data'/key).open(encoding='utf8') as file:return list(csv.DictReader(file))
     def formatted(data):
         return [{k:'' if v is None else str(v) for k,v in row.items()} for row in data]
+    attempts=rows('flight-calls.csv')
+    pilots=rows('flight-usage.csv')
+    require(len(pilots)==224,'Per-pilot usage')
+    for task,n,nframes,summary in zip(('air','static','moving'),(32,64,128),(750,121,151),footage['flights']):
+        calls=[r for r in attempts if r['task']==task]
+        ids={f'U{i:02d}' for i in range(n)}
+        require({r['aircraft'] for r in calls if r['applied']=='1'}==ids,'Missing adopted decision')
+        require({r['aircraft'] for r in pilots if r['task']==task}==ids,'Missing pilot summary')
+        met=[r for r in calls if r['input']]
+        require(summary['n']==summary['adopted']==n,'Pilot coverage')
+        require(len(calls)==summary['attempts'] and len(met)==summary['metered'],'Attempt accounting')
+        require(all(r['model']=='qwen3.7-flash' and int(r['input'])>=int(r['image'])>0 for r in met),'Model usage')
+        for col in ('input','image','output'):
+            require(abs(sum(int(r[col]) for r in met)/len(met)-summary[col])<.0001,'Mean '+col)
+        log=rows(task+'-samples.csv')
+        require(len(log)==nframes*n,'Sample count '+task)
+        require(len(set((r['sim_s'],r['aircraft']) for r in log))==len(log),'Duplicate flight sample')
+        require({r['aircraft'] for r in log}==ids,'Flight samples')
+        prefix='window.loadPlans("'+task+'",'
+        requests=json.loads(content('data/plans-'+task+'.js').strip().removeprefix(prefix).removesuffix(')'))
+        require(len(requests)==summary['applied'] and set(requests)=={r['request'] for r in calls if r['applied']=='1'},'Applied model responses')
+        for ref,q in requests.items():
+            require(q['prompt'] and q['answer'] and q['images'],'Incomplete model record')
+            require(all(not path or expected[path]==h for label,h,path in q['images']),'Model attachment')
+        if task!='air':
+            targets=rows(task+'-targets.csv')
+            require(len(targets)==len({e['id'] for e in targets})==(1000 if n==64 else 96),'Target inventory')
+            if n==128:
+                require(set(Counter(r['label'] for r in targets).values())=={16},'Six tracking classes')
+                require(all(r['qualified']!='True' or float(r['best_continuous_s'])>=5 for r in targets),'Tracking duration')
+    print('Checked 224 pilots, model decisions, camera timestamps, targets and moving classes')
     require(rows('usage.csv')==formatted(fleet['usage']),'Per-call task table')
     require(rows('aircraft.csv')==formatted(fleet['units']),'Individual rates')
     require(len(fleet['usage'])==17 and set(r['id'] for r in fleet['usage'][:-1])==set(runs),'Task coverage')
@@ -278,7 +338,7 @@ def main():
     for group,(a,b) in zip(fleet['groups'],[(0,64),(0,16),(16,64)]):
         check_rate(group,[c for c in log if a<=int(c['id'][1:])<b])
     check_rate(fleet['usage'][0],log)
-    print('Checked 64 timing records, 2614 calls, 17 task averages and 176 camera samples')
+    print('Checked 64 timing records, 2614 calls, 17 reference task averages and 260 synchronized air samples')
     for role,name in zip(show['roles'],('search','blue3')):
         require(role==read('agent/flight/flight16x48/'+name+'_team.json'),'Skill definitions')
     require(len(show['cases'])==3,'Missing trace')

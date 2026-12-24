@@ -5,7 +5,7 @@
 <nav aria-label="Guide"><a href="#quick-start">Quick start</a><a href="#yard">Tasks</a><a href="#evidence">Viewer</a><a href="#build">Setup</a><a href="#citation">Citation</a></nav>
 <a class="btn small ink" href="index.html#replay">Flight replay</a></div></header><main class="guide"><h1 id="multi-uav-agent">Multi-UAV-Agent</h1>
 <p>Python tools for multi-UAV search, vehicle tracking and team coordination. Run a task locally, inspect the messages and actions for each aircraft, or open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">replay viewer</a> without installing anything.</p>
-<p><a href="https://thisislt.github.io/Multi-UAV-Agent/#demos"><img alt="A reconstructed view of the search formation above Tokyo" src="data/demos/flight.jpg" /></a></p>
+<p><a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet"><img alt="Tokyo air search with 32 aircraft and 64 synchronized views" src="data/fleet/wall.jpg" /></a></p>
 <h2 id="quick-start">Quick start</h2>
 <p>Use Python 3.10 or later. Download and extract the <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source package</a> for the offline examples. Run the following commands from the folder that contains <code>agent/</code>. The first example only uses the Python standard library.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --out runs/first
@@ -58,19 +58,20 @@ python agent/flight/run.py demo tracking --details
 <p>The CPU examples print JSON using synthetic observations. Replace <code>air</code> with <code>static</code>, <code>moving</code> or <code>tracking</code> to change tasks. For 3D simulation, follow the <a href="agent/flight/README.md">flight setup guide</a> to prepare the Tokyo tiles, mesh cache and ground surfaces. The ground simulator uses Windows shared memory. To reuse a recorded layout and controller settings, choose one of the six <a href="configs/ground.json">ground presets</a> with <code>--preset</code>. See the <a href="agent/flight/README.md">run commands</a> for each task.</p>
 <h2 id="how-an-aircraft-makes-a-decision">How an aircraft makes a decision</h2>
 <p><img alt="Onboard perception, memory, planning, execution and communication" src="assets/architecture/agent.svg" /></p>
-<p>The air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.</p>
+<p>The reference air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.</p>
 <p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#trace">interactive trace</a> to follow a report from U58 to U36. Select <strong>Qwen request</strong> for the prompt summary and original images, then <strong>Tool call</strong> for the route calculation. Use the <a href="https://thisislt.github.io/Multi-UAV-Agent/#timing">30-second module timeline</a> to step through the flight at 250 ms intervals. Choose <a href="assets/architecture/timing.svg">U11 tracking</a> or <a href="assets/architecture/timing36.svg">U36 responding to alerts</a> and open a cycle on the map. See the <a href="assets/architecture/exchange.svg">message exchange</a> and <a href="https://thisislt.github.io/Multi-UAV-Agent/#skills">skill definitions</a>.</p>
 <h2 id="optional-qwen-integration">Optional Qwen integration</h2>
 <p>The examples above run offline. For a model-backed task, set <code>QWEN_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> and <code>QWEN_MODEL</code> in your local environment. Keep keys out of configuration files and browser code.</p>
 <pre><code class="language-sh">python agent/yard/run.py --task collection_delivery --mode plan --brief-id 0 --qwen --out runs/online
 </code></pre>
 <p>The <code>--qwen</code> flag sends observations to the configured provider and may incur charges. The team controller sends text. The flight controller can also send camera images.</p>
-<p>The recorded model was <code>qwen3.7-flash</code>. In the Tokyo air recording, the mean interval between requests from the same aircraft was <strong>11.86 s</strong>. A request averaged <strong>3,564.9 input tokens</strong> (404.5 image tokens, 11.35% of input) and <strong>73.5 output tokens</strong>. The cameras ran at 4 Hz. See <a href="https://thisislt.github.io/Multi-UAV-Agent/#usage">per-aircraft and per-task averages</a> and the <a href="#models">model guide</a>.</p>
+<p>The Tokyo videos use <code>qwen3.7-flash</code>. Each aircraft makes its own requests. See <a href="https://thisislt.github.io/Multi-UAV-Agent/#usage">per-aircraft intervals and token counts</a> and the <a href="#models">model guide</a>.</p>
 <h2 id="browse-scenes-and-replays">Browse scenes and replays</h2>
-<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet">64-aircraft recording</a> to see all 128 cameras beside the overhead map. Switch to <strong>Map + four cameras</strong> for the two aircraft in each encounter. Select an aircraft on the map or choose its ID to enlarge its forward and downward views at the current time.</p>
+<p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet">Tokyo air recording</a> for the overhead map and 64 synchronized camera views at 5 Hz. Choose <strong>Map + four cameras</strong> for a closer view. Select any aircraft to enlarge its forward and downward cameras. <strong>Inspect Qwen decisions</strong> shows recorded inputs, replies and application times. See the <a href="agent/flight/sim/README.md">8 vs. 24 run instructions</a>.</p>
+<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">ground player</a> switches between a 64-aircraft survey and a 128-aircraft search for six moving classes. To rerun either flight, prepare the <a href="agent/flight/ground2km/world/README.md">Tokyo ground scene</a> and follow the <a href="agent/flight/ground2km/mission/README.md">mission instructions</a>. The ground cameras capture at 2.5 Hz. Replay adds intermediate 3D renders for 5 Hz playback.</p>
 <p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/scenes/">Tokyo and New York City gallery</a> to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.</p>
 <p>In the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>, choose a task and aircraft, then move the time slider. <strong>View JSON</strong> opens the selected sample. <strong>Copy replay link</strong> saves the current task, time and aircraft in a URL. See <a href="#evidence">viewer controls</a> and <a href="#build">setup notes</a>.</p>
-<h3 id="selected-replay-outcomes">Selected replay outcomes</h3>
+<h3 id="selected-reference-runs">Selected reference runs</h3>
 <table>
 <thead>
 <tr>
@@ -81,7 +82,7 @@ python agent/flight/run.py demo tracking --details
 </thead>
 <tbody>
 <tr>
-<td>Air search</td>
+<td>AirRT3Local (16 vs. 48)</td>
 <td>Within 5 m for 5 s and visible at all 21 samples</td>
 <td>24 of 48 aircraft</td>
 </tr>
@@ -122,14 +123,14 @@ python agent/flight/run.py demo tracking --details
 <li><strong>Tokyo.</strong> The simulator and gallery use a modified local build of Yong Su’s <a href="https://github.com/jeantimex/tokyo/tree/1984760653e4800adeadcb3505b1e92347415dc3">Procedural Tokyo</a>. Sources include <a href="https://www.mlit.go.jp/plateau/">Project PLATEAU, MLIT Japan</a> and <a href="https://maps.gsi.go.jp/development/ichiran.html">GSI</a>.</li>
 <li><strong>New York City.</strong> The gallery uses selected layers from Mr.doob’s <a href="https://github.com/mrdoob/slop-newyork/tree/e35c06c0d896052a80ff117aefe8b99e978913d4">Slop New York</a> and <a href="https://opendata.cityofnewyork.us/">NYC Open Data</a>.</li>
 <li><strong>Map data.</strong> Both projects include data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, available under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. See the <a href="scenes/index.html#credits">scene credits</a>, <a href="scenes/sources.json">source revisions and checksums</a> and <a href="scenes/README.md">technical notes</a> for layer details and MIT notices.</li>
-<li><strong>Models and typography.</strong> The <a href="agent/flight/config/vehicles.json">vehicle inventory</a> lists the individual <a href="https://mint.gg/free-3d-vehicle-models">Mint</a> sources, file hashes and licenses. <a href="https://fontsource.org/fonts/manrope">Manrope</a> is bundled under the <a href="assets/manrope-OFL.txt">SIL Open Font License</a>.</li>
+<li><strong>Models and typography.</strong> The <a href="agent/flight/ground2km/world/assets/README.md">pedestrian rigs</a> are from Innerscene under CC0. The <a href="agent/flight/config/vehicles.json">vehicle inventory</a> lists the individual <a href="https://mint.gg/free-3d-vehicle-models">Mint</a> sources, file hashes and licenses. <a href="https://fontsource.org/fonts/manrope">Manrope</a> is bundled under the <a href="assets/manrope-OFL.txt">SIL Open Font License</a>.</li>
 </ul>
 <h2 id="rights">Rights and reuse</h2>
 <p>The original code and software documentation are available under the <a href="LICENSE">MIT License</a>.</p>
-<p>Third-party code, geographic data, fonts and vehicle meshes retain their respective terms. See the <a href="scenes/index.html#credits">scene credits</a> and <a href="agent/flight/config/vehicles.json">vehicle inventory</a>. For permission to reuse project recordings, screenshots or other research data beyond their applicable source terms, contact the repository owner.</p>
+<p>Third-party code, geographic data, fonts, pedestrian rigs and vehicle meshes retain their respective terms. See the <a href="scenes/index.html#credits">scene credits</a> and <a href="agent/flight/config/vehicles.json">vehicle inventory</a>. For permission to reuse project recordings, screenshots or other research data beyond their applicable source terms, contact the repository owner.</p>
 <h2 id="evidence">Replay viewer</h2>
-<p>Choose <strong>Air search</strong>, <strong>Ground search</strong> or <strong>Team tasks</strong> in the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>. Use <strong>Aircraft</strong> to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.</p>
-<h3 id="navigate-a-recording">Navigate a recording</h3>
+<p>Choose <strong>Air search</strong>, <strong>Ground search</strong> or <strong>Team tasks</strong> in the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">reference viewer</a>. Use <strong>Aircraft</strong> to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.</p>
+<h3 id="navigate-a-reference-recording">Navigate a reference recording</h3>
 <ul>
 <li>Drag the time slider or step one sample at a time with the arrow buttons. The clock shows simulation time.</li>
 <li>In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter. A target qualifies after 5 s of continuous distance coverage within 5 m and positive visibility checks at all 21 exposures. Observers can hand off coverage. The aircraft retires and starts braking on the next 0.25 s boundary. The inspector shows <strong>Stopped</strong> at the first sample after the recorded stop time, or at that time if it falls on a sample. Visibility between exposures is unknown.</li>
@@ -138,80 +139,63 @@ python agent/flight/run.py demo tracking --details
 <li>Select <strong>View JSON</strong> to inspect identifiers and structured fields. <strong>English agent I/O</strong> opens a separate offline example for the selected task.</li>
 <li>Use <strong>Copy replay link</strong> to share the current task, aircraft and sample. A full local checkout also works by opening <code>index.html</code>.</li>
 </ul>
-<h3 id="64-aircraft-and-128-cameras">64 aircraft and 128 cameras</h3>
-<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet">large player</a> opens with a 3840 × 2160 video of the 1.5 km square and 64 pairs of views. Each pair has a forward camera on the left and a downward camera on the right. Select an aircraft on the map, a camera tile or an ID to open both views from a separate 448 × 448 stream per camera. <strong>Map</strong> returns to the same sample. <strong>Map + four cameras</strong> shows the encounter pair at 988 × 988 per view. Use the arrow buttons to step by 0.25 s and <strong>Full screen</strong> for a larger display.</p>
+<h3 id="tokyo-flight-videos">Tokyo flight videos</h3>
+<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#fleet">air player</a> shows 8 search aircraft and 24 evaders over a 1 km square. The complete flight lasted 150 simulated seconds. Its 32 pairs of cameras recorded 750 exposures each, at 1280 × 1280. Each 0.2 s step produced a fresh render of every view, including cameras on retired aircraft. The full run took 498.8 seconds of wall time on the capture machine.</p>
+<p>The video covers 62.0 to 114.0 s, with the last frame at 113.8 s. Use the buttons to step one sample at a time. Both 4K layouts and all aircraft selections share the same 260 timestamps. Each pair has the forward view on the left and the downward view on the right. Choose a camera pair, a symbol on the map or an aircraft in the list to open a 640 × 640 stream for each view. <strong>Map</strong> restores the previous layout. <strong>Map + four cameras</strong> shows the featured pair at 1006 × 1006 per view.</p>
 <table>
 <thead>
 <tr>
-<th>Video</th>
-<th>Simulation</th>
-<th>Aircraft</th>
-<th>End of qualifying window</th>
+<th>Video time</th>
+<th>Simulation time</th>
+<th>Selected pair</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0 to 12 s</td>
-<td>56 to 68 s</td>
-<td>U11 and U19</td>
-<td>67.75 s</td>
+<td>0:00</td>
+<td>62 s</td>
+<td>U03 and U18</td>
 </tr>
 <tr>
-<td>12 to 24 s</td>
-<td>68 to 80 s</td>
-<td>U13 and U63</td>
-<td>79.25 s</td>
+<td>0:06</td>
+<td>68 s</td>
+<td>U07 and U18</td>
 </tr>
 <tr>
-<td>24 to 36 s</td>
-<td>418 to 430 s</td>
-<td>U08 and U58</td>
-<td>428.75 s</td>
+<td>0:11</td>
+<td>73 s</td>
+<td>U03 and U18</td>
 </tr>
 <tr>
-<td>36 to 44 s</td>
-<td>430 to 438 s</td>
-<td>U11 and U60</td>
-<td>433.00 s</td>
+<td>0:22</td>
+<td>84 s</td>
+<td>U07 and U23</td>
+</tr>
+<tr>
+<td>0:41</td>
+<td>103 s</td>
+<td>U02 and U23</td>
 </tr>
 </tbody>
 </table>
-<p>The two layouts share the same 176 samples. They reconstruct the logged camera orientations and fields of view with illustrative materials. The range, corner marks and five-second progress bar are review overlays. Map symbols grow with altitude. Short leaders separate nearby symbols while keeping the recorded positions visible. The log includes poses for retired aircraft, shown in gray. Only the original attachments in the agent trace represent images supplied with a model request.</p>
-<h3 id="video-chapters">Video chapters</h3>
-<p>Choose a <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">recording</a>, then use the chapter links to skip to a particular interaction. <strong>Save frame</strong> exports a 1920 × 1080 image. <strong>Open flight record</strong> selects the corresponding aircraft and sample. For a team task it opens the source round. Before playback both controls refer to the poster.</p>
-<table>
-<thead>
-<tr>
-<th>Recording</th>
-<th>Source</th>
-<th>Chapter times in the video</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Air search · 56 s</td>
-<td>AirRT3Local, external views reconstructed from 20 Hz flight states</td>
-<td>Departure at 0 s, descent at 16 s, approach at 23 s, alert at 36 s, response at 42 s, second approach at 49 s</td>
-</tr>
-<tr>
-<td>Flight log · 86 s</td>
-<td>District B, excerpts of the original map at 4 Hz with a synchronized local view</td>
-<td>Departure at 0 s, renewed contact at 22 s, shared observation at 50 s</td>
-</tr>
-<tr>
-<td>Vehicle tracking · 42 s</td>
-<td>TurnEast, paired camera poses at 4 Hz</td>
-<td>U08 to U04 at 0 s, U00 to U01 at 18 s, U01 to U02 at 31 s</td>
-</tr>
-<tr>
-<td>Team tasks · 52 s</td>
-<td>Circle formation, guided navigation and delivery</td>
-<td>Formation at 0 s, radio guidance at 16 s, transfer at 32.125 s</td>
-</tr>
-</tbody>
-</table>
-<p>The air video uses illustrative facades, an external camera and enlarged aircraft in some shots. Its clock shows simulation time. District B uses a different run and has no matching map in the viewer. The ground video uses evaluation overlays to identify the same vehicle across camera views. The vehicle outline and route are for inspection only. The team video illustrates winch motion and interpolates between recorded rounds.</p>
-<p>The public HD reconstructions use a separate <a href="agent/flight/README.md#reconstruct-the-display-layer">display layer</a>. In the 56 Tokyo flight tiles it omits 19 of 6,199 footprints that overlap a carriageway by at least 18%. The full city gallery covers a larger area. The team task views also adjust three bridge decks. The source tiles, flight paths, model attachments and evaluation records remain unchanged.</p>
+<p>Larger symbols indicate higher aircraft. Gray indicates confirmation, which starts braking. The rule requires continuous range coverage within 5 m, checked on the 20 Hz trajectory, and a qualifying view at each of 26 consecutive exposures. U03 observed U18 throughout 75.8–80.8 s. U02 observed U23 throughout 106.6–111.6 s. U07 saw the encounters from farther away. In this flight two of 24 evaders met the criterion.</p>
+<p>The <a href="agent/flight/sim/README.md">air scenario</a> uses a corrected Tokyo display mesh for the images and visibility test. The display layer excludes 19 of 6,199 building footprints whose overlap with road surfaces reaches 18%. Navigation uses the original height survey. A structure removed from the display may still constrain flight.</p>
+<h3 id="ground-search-and-follow">Ground search and follow</h3>
+<p>Use the <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">ground player</a> to switch between the two 2 km squares. <strong>Save frame</strong> exports a 3840 × 2160 image during playback. The two colored IDs identify the aircraft whose views appear to the right of the map. In each row the first view comes from an aircraft. Yellow corners mark a local detection. The second view is an external replay camera directed at the corresponding reference actor. Gray dots on the map show the requested reference locations.</p>
+<p>The ground sensors recorded 1536 × 1536 color and lossless depth at 2.5 Hz. At observed instants the first column uses the captured JPEG. At intermediate instants the replay renders the 3D scene from interpolated camera poses. This gives a 5 Hz video. Only the original sensor times count toward detection and following. The external cameras, reference dots and intermediate renders are for review.</p>
+<ul>
+<li><strong>Localization</strong> uses the first 40 s of a 48 s flight with 64 aircraft. Five pairs illustrate detections in different streets. The running counter measures distinct objects matched at least once. Final scoring requires two or more observation times, one-to-one association and the correct class within 3 m for vehicles or 1 m for people. See <a href="data/static-targets.csv">1,000 individual records</a>.</li>
+<li><strong>Tracking</strong> shows selected intervals from a 60 s flight with 128 aircraft. The scene contains 500 moving vehicles and 500 walking people. The six requested classes are fire engines, ambulances, concrete mixers and people with red, yellow or cyan hats and matching shirts. Each class contains 16 subjects. One pilot owns a visual track at a time. A qualifying interval requires the same pilot, track and reference subject for at least 5 s, continuous detections by that pilot at the sensor times, a unique visible owner, a correct fused class and a slant range of at most 50 m. See <a href="data/moving-targets.csv">96 individual records</a>.</li>
+</ul>
+<p>For placement, inputs, attribution and rerun instructions, see the <a href="agent/flight/ground2km/world/README.md">world builder</a> and <a href="agent/flight/ground2km/mission/README.md">mission controller</a>.</p>
+<h4 id="what-the-counts-mean">What the counts mean</h4>
+<p>The <a href="data/video-sessions.json">session summaries</a> include the sampling rates, task criteria and the subjects shown in each ground chapter.</p>
+<p>The survey localized 476 vehicles and 484 people within their distance thresholds. Of those, 458 vehicles and 484 people also had the correct class. There were <a href="data/static-extra.csv">604 unmatched final reports</a>. A separate audit re-rendered the last representative view of each report and matched both the original color and depth hashes. Of these, 571 came from background geometry, 17 were extra parts of localized vehicles, 14 were vehicle parts classified as people and two were parts of missed vehicles. Instance masks were used for this offline review only.</p>
+<p>In the moving flight, 38 vehicles and 41 people met the full criterion. No physical subject had simultaneous tracking owners in the review. The <a href="data/moving-targets.csv">target table</a> includes a reason for each of the other 17 cases. Three were never localized, two lacked the correct class, nine lacked a qualifying observation by an exclusive owner and three lacked close following. The video selects pairs of successful examples and can revisit the same simulation times. The totals cover all requested actors.</p>
+<h3 id="inspect-a-model-request">Inspect a model request</h3>
+<p>Pause a video and select <strong>Inspect Qwen decisions</strong>. The viewer opens the most recent adopted decision for the displayed aircraft at that simulation time. Use the two menus to switch aircraft or inspect a different decision. The request and reply are recorded text. Original model input images are included for the featured aircraft and selected times. Each entry lists SHA-256 image hashes. The aircraft sample CSV files link simulation times, controls and decision IDs.</p>
+<p>The <a href="data/flight-calls.csv">request log</a> retains unsuccessful attempts. The <a href="data/flight-usage.csv">per-aircraft averages</a> use all requests with provider usage fields, including metered responses that the controller rejected. Calls per aircraft count logical requests, with retries counted separately in the attempts column.</p>
+<p>The module timeline, communication traces and reference replay below use separate archived flights. Their aircraft IDs and clocks are local to those runs.</p>
 <h3 id="inspect-five-modules">Inspect five modules</h3>
 <p>Choose an aircraft in the <a href="https://thisislt.github.io/Multi-UAV-Agent/#timing">module timeline</a>. Each interval has 120 control cycles and three model requests. Select a column or jump to an event. Expand the record to compare a control decision with the previous command in flight. The chart uses simulation time. Sensing and control times are fleet measurements. Model latency is elapsed API time.</p>
 <ul>
@@ -493,7 +477,9 @@ python agent/flight/run.py demo tracking --details
 </tbody>
 </table>
 <p>The <a href="data/usage.csv">task averages</a> cover each full recording. The six ground recordings have six missing usage reports. District B has five. Those calls count for timing, and their token counts remain unknown. District B is a separate, slower recording. Its median gap was 12.00 s in simulation and 40.85 s on the wall clock.</p>
-<h3 id="air-controller-timing">Air controller timing</h3>
+<h3 id="tokyo-video-requests">Tokyo video requests</h3>
+<p>The aircraft in each of the three Tokyo videos use <code>qwen3.7-flash</code> for discrete decisions. Onboard code handles tracking, control and collision checks between requests. The airborne search uses a nominal 10 s schedule and two cameras per pilot. The two ground missions request a plan every 20 simulated seconds, with a camera view and optional crop. The controller can reject an output. <a href="data/flight-calls.csv">Request records</a> list each attempt. <a href="data/flight-usage.csv">Pilot summaries</a> distinguish logical requests, attempts, metered returns and adoption.</p>
+<h3 id="reference-air-controller-timing">Reference air controller timing</h3>
 <p>In AirRT3Local, each aircraft takes camera samples at 4 Hz. Physics advances at 20 Hz. The <a href="agent/flight/rt_suite/air/fly.py">scheduler</a> staggers the first requests and usually waits 12 s from the preceding request. If a plan is rejected, it schedules the next request 6 s after processing that reply. It stops issuing requests after 535 s or when the aircraft retires.</p>
 <p>Of 2,550 same-aircraft intervals, 2,471 were exactly 12 s. The other 79 measured 6.75 to 9.75 s. The mean was 11.86 s in both simulation and wall time. Across 64 aircraft, the fleet averaged 4.84 calls per second. The mean per aircraft was 45.00 calls for searchers and 39.46 for evaders. Evaders could retire early.</p>
 <table>
@@ -533,7 +519,7 @@ python agent/flight/run.py demo tracking --details
 <p>See <a href="data/aircraft.csv">individual aircraft</a> and the <a href="data/air-calls.csv">air request log</a>. The first request on each aircraft has no preceding gap. Simulation times use seconds from the start of the flight. <code>wall_gap_s</code> uses consecutive dispatch timestamps. A request that returned after its track expired still incurred usage.</p>
 <h2 id="build">Setup notes</h2>
 <h3 id="choose-a-package">Choose a package</h3>
-<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source ZIP</a> includes the offline controllers, task configurations and tests. Use a <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">full checkout</a> for the interactive viewer, media and vehicle meshes. City tiles and terrain caches are separate downloads.</p>
+<p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source ZIP</a> includes the offline controllers, task configurations and tests. Use a <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">full checkout</a> for the interactive viewer, media, pedestrian rigs and vehicle meshes. City tiles and terrain caches are separate downloads.</p>
 <h3 id="check-the-installation">Check the installation</h3>
 <p>Run these commands from the repository root. The team tests use the standard library. Install <code>requirements.txt</code> before running the flight checks.</p>
 <pre><code class="language-sh">python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests
@@ -549,7 +535,7 @@ python tools/verify.py
 </code></pre>
 <p>The compact ZIP supports the offline examples. The HTML template in <code>docs/</code> is a reference for the full site. Large recordings and model meshes are separate.</p>
 <h3 id="working-with-archived-logs">Working with archived logs</h3>
-<p>The optional exporters require the original simulator archive, which is separate from the public files. <code>tools/build_traces.py</code> reads the flight, receipt, task and evaluation logs and requires the adjacent Tokyo height cache. <code>tools/build_media.py</code> creates small diagnostic contact sheets. Both require <code>--out</code> pointing to a new or empty directory under <code>runs/</code> or outside the project. Keep the output separate from the original archive. These tools do not generate the HD video reconstructions.</p>
+<p>The optional exporters require the original simulator archive, which is separate from the public files. <code>tools/build_traces.py</code> reads the flight, receipt, task and evaluation logs and requires the adjacent Tokyo height cache. <code>tools/build_media.py</code> creates small diagnostic contact sheets. Both require <code>--out</code> pointing to a new or empty directory under <code>runs/</code> or outside the project. Keep the output separate from the original archive. The Tokyo demonstration flights have separate <a href="agent/flight/sim/README.md">air</a> and <a href="agent/flight/ground2km/mission/README.md">ground</a> recording commands.</p>
 <h3 id="troubleshooting">Troubleshooting</h3>
 <table>
 <thead>

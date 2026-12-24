@@ -1,15 +1,10 @@
 'use strict';
 (()=>{
-const {cases,roles,rounds}=window.flightRecords;
+const {cases,roles}=window.flightRecords;
 const video=$('movie'), value=(id,s)=>$(id).textContent=s;
 const bind=(id,prop,update)=>$(id).querySelectorAll('button').forEach(button=>button.onclick=()=>update(button.dataset[prop]));
-const titles={
- flight:['Air search in Tokyo','Sixteen aircraft leave one corner to search for 48 others. The external camera follows recorded paths. Facades are illustrative and the displayed scale applies only to the aircraft models.',7.5,[[0,'Departure',0,0],[16,'Descent',35,11],[23,'U11 follows U19',55,11],[36,'U58 sends an alert',404,58],[42,'U36 reacts',410,36],[49,'U08 closes in',422,8]]],
- district:['District B flight log','Three excerpts from the original District B map recording, with a synchronized local view. U00 and U15 both observe U41. Only U00 maintains the full five seconds. This earlier flight has its own clock.',72.25,[[0,'Fan-out'],[22,'U03 regains contact'],[50,'U15 reports to U00']]],
- ground:['One vehicle across five aircraft','Three pairs of aircraft follow the same SUV in Tokyo. The blue ticks mark reports used by the receiving controller. The camera poses are recorded. The HD views, target brackets and route are for review.',38.25,[[0,'U08 to U04',18,8],[18,'U00 to U01',45,0],[31,'U01 to U02',58,1]]],
- yard:['Formation, guidance and delivery','Five aircraft form a circle, a speaker guides a listener, and two collectors transfer four parcels to two receivers. Flight between recorded rounds and winch movements are illustrated.',0,[[0,'Formation'],[16,'Radio guidance'],[32.125,'Parcel transfer']]]
-};
-let current='flight';
+const titles=window.recordings.films;
+let current='static';
 const url=(run,frame,actor)=>'?run='+run+'&frame='+frame+'&actor='+actor+'#replay';
 function openRecord(e){
  if(e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||!runs)return;
@@ -20,35 +15,31 @@ function openRecord(e){
  else location.hash='replay';
  $('replay').scrollIntoView();
 }
-const time=()=>$("begin").hidden&&video.readyState>=2&&(video.played.length||video.currentTime)?video.currentTime:titles[current][2];
+const time=()=>video.readyState>=2&&$('begin').hidden?video.currentTime:0;
 function sync(){
- const t=time(),chapters=titles[current][3],row=chapters.filter(a=>a[0]<=t+.00001).pop();
+ const t=time(),{chapters,notes}=titles[current];
+ const row=chapters.filter(a=>a[0]<=t+.00001).pop();
  $('chapters').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.start===row[0])));
- if(current==='district')return;
- let target;
- if(current==='yard'){
-  const [,task,round]=rounds.filter(a=>a[0]<=t+.00001).pop();
-  target=[task,round,0];
- }else{
-  const sec=row[2]+Math.max(0,Math.min(t,video.duration||999)-row[0]-(video.ended ? .001 : 0));
-  target=[current==='flight'?'air':'TurnEast',Math.floor(sec*4+1e-6),row[3]];
- }
- $('sync').href=url(...target);
+ value('groundLine',notes[Math.min(notes.length-1,Math.floor(t*5+1e-5))]);
 }
 function selectFilm(key){
- const [title,note,,chapters]=titles[key];
+ const {title,note,chapters}=titles[key];
  if(key!==current){
   video.controls=false;$('begin').hidden=false;
   video.pause();current=key;
-  video.poster='data/demos/'+key+'.jpg?v=8';
-  video.src='data/demos/'+key+'.mp4?v=8';video.load();
+  video.poster='data/demos/'+key+'.jpg?v=9';
+  video.src='data/demos/'+key+'.mp4?v=9';video.load();
  }
  tabs('filmTabs','film',key);
  video.setAttribute('aria-label',title);
  if(!video.played.length&&video.paused){video.controls=false;$('begin').hidden=false}
  value('filmNote',note);$('dlFilm').href=video.src;
- $('sync').hidden=key==='district';
- $('chapters').innerHTML=chapters.map(([t,name])=>'<button data-start="'+t+'"><span>'+Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'</span> '+name+'</button>').join('');
+ $('sync').href='data/'+key+'-samples.csv';
+ $('outcomes').href='data/'+key+'-targets.csv';
+ $('chapters').innerHTML=chapters.map(([t,name])=>{
+  const stamp=Math.floor(t/60)+':'+(t%60).toFixed(Number.isInteger(t)?0:1).padStart(Number.isInteger(t)?2:4,'0');
+  return '<button data-start="'+t+'"><span>'+stamp+'</span> '+clean(name)+'</button>';
+ }).join('');
  bind('chapters','start',start=>{video.currentTime=+start;video.play().catch(()=>{})});
  sync();
 }
@@ -69,12 +60,16 @@ $('capture').onclick=()=>{
   modal('Save a frame','<p>Use the <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">online viewer</a> or serve this directory over HTTP to export frames.</p>');
  }
 };
+$('inspectGround').onclick=()=>{
+ const film=titles[current],k=Math.min(film.notes.length-1,Math.floor(time()*5+.00001));
+ const [sim,...ids]=film.samples[k];window.inspectPlans(current,sim,ids);
+};
 bind('filmTabs','film',selectFilm);
 $('begin').onclick=()=>video.play().catch(()=>{video.controls=true;$('begin').hidden=true});
 video.onplay=()=>{window.stopTimeline?.();window.stopSky?.();pause();stopTrace();video.controls=true;$('begin').hidden=true};
 video.onemptied=()=>{video.controls=false;$('begin').hidden=false};
 video.onpause=video.ontimeupdate=video.onseeked=video.onloadedmetadata=sync;
-$('sync').onclick=$('toTrace').onclick=openRecord;
+$('toTrace').onclick=openRecord;
 $('cycleMap').onclick=openRecord;
 selectFilm(current);
 const figures={

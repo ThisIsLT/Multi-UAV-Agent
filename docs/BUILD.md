@@ -2,7 +2,7 @@
 
 ## Choose a package
 
-The [source ZIP](https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip) includes the offline controllers, task configurations and tests. Use a [full checkout](https://github.com/ThisIsLT/Multi-UAV-Agent) for the interactive viewer, media and vehicle meshes. City tiles and terrain caches are separate downloads.
+The [source ZIP](https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip) includes the offline controllers, task configurations and tests. Use a [full checkout](https://github.com/ThisIsLT/Multi-UAV-Agent) for the interactive viewer, media, pedestrian rigs and vehicle meshes. City tiles and terrain caches are separate downloads.
 
 ## Check the installation
 
@@ -30,7 +30,7 @@ The compact ZIP supports the offline examples. The HTML template in `docs/` is a
 
 ## Working with archived logs
 
-The optional exporters require the original simulator archive, which is separate from the public files. `tools/build_traces.py` reads the flight, receipt, task and evaluation logs and requires the adjacent Tokyo height cache. `tools/build_media.py` creates small diagnostic contact sheets. Both require `--out` pointing to a new or empty directory under `runs/` or outside the project. Keep the output separate from the original archive. These tools do not generate the HD video reconstructions.
+The optional exporters require the original simulator archive, which is separate from the public files. `tools/build_traces.py` reads the flight, receipt, task and evaluation logs and requires the adjacent Tokyo height cache. `tools/build_media.py` creates small diagnostic contact sheets. Both require `--out` pointing to a new or empty directory under `runs/` or outside the project. Keep the output separate from the original archive. The Tokyo demonstration flights have separate [air](../agent/flight/sim/README.md) and [ground](../agent/flight/ground2km/mission/README.md) recording commands.
 
 ## Troubleshooting
 

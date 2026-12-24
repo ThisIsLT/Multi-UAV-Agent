@@ -1,0 +1,97 @@
+id,kind,label,first_seen_s,first_correct_s,first_approach_s,first_follow_s,best_aircraft,best_track,best_start_s,best_end_s,best_continuous_s,best_range_m,last_label,last_error_m,qualified,outcome
+2,vehicle,ambulance,0.0,0.0,0.4,14.8,125,824,14.8,60.0,45.2,27.767,ambulance,0.0218,True,qualified
+11,vehicle,cement_mixer,0.0,0.0,0.4,14.8,57,548,14.8,60.0,45.2,27.64,cement_mixer,0.0618,True,qualified
+16,vehicle,ambulance,0.0,0.0,2.4,15.2,103,735,15.2,60.0,44.8,27.874,ambulance,0.0224,True,qualified
+19,vehicle,fire_engine,0.0,0.0,0.4,14.8,85,670,14.8,60.0,45.2,27.779,fire_engine,0.1427,True,qualified
+24,vehicle,ambulance,0.0,0.0,20.4,34.8,66,1879,34.8,60.0,25.2,27.9,ambulance,0.0692,True,qualified
+29,vehicle,cement_mixer,0.0,0.0,0.4,14.8,87,687,14.8,60.0,45.2,27.616,cement_mixer,0.0258,True,qualified
+39,vehicle,fire_engine,0.0,0.0,0.4,15.2,79,645,15.2,60.0,44.8,27.937,fire_engine,0.1438,True,qualified
+69,vehicle,fire_engine,0.0,0.0,0.4,14.8,20,428,14.8,60.0,45.2,27.935,fire_engine,0.1259,True,qualified
+80,vehicle,ambulance,,,,,,,,,0.0,,,,False,never localized
+85,vehicle,fire_engine,1.6,1.6,,,,,,,0.0,,fire_engine,0.0748,False,no exclusive owner observation
+99,vehicle,fire_engine,4.4,4.4,5.2,19.6,105,1211,19.6,60.0,40.4,27.984,fire_engine,0.1033,True,qualified
+102,vehicle,ambulance,4.0,4.0,18.0,33.2,1,1173,33.2,60.0,26.8,27.981,ambulance,0.0276,True,qualified
+120,vehicle,ambulance,0.0,0.0,0.4,14.8,44,504,14.8,60.0,45.2,28.0,ambulance,0.0165,True,qualified
+121,vehicle,ambulance,0.8,0.8,11.6,19.6,43,942,19.6,60.0,40.4,28.011,ambulance,0.0406,True,qualified
+130,vehicle,cement_mixer,0.0,0.0,0.4,15.6,77,626,15.6,60.0,44.4,27.999,cement_mixer,0.0301,True,qualified
+133,vehicle,cement_mixer,0.0,0.0,0.4,14.8,61,571,14.8,60.0,45.2,27.998,cement_mixer,0.0189,True,qualified
+142,vehicle,ambulance,0.0,0.0,0.4,14.8,72,605,14.8,60.0,45.2,28.01,ambulance,0.0718,True,qualified
+157,vehicle,fire_engine,1.6,1.6,2.4,16.8,69,1016,16.8,60.0,43.2,27.857,fire_engine,0.1005,True,qualified
+187,vehicle,fire_engine,0.8,0.8,,,,,,,0.0,,fire_engine,0.2018,False,no exclusive owner observation
+192,vehicle,cement_mixer,0.0,0.0,0.4,14.8,106,758,14.8,60.0,45.2,27.657,cement_mixer,0.0416,True,qualified
+207,vehicle,cement_mixer,0.4,0.4,,,,,,,0.0,,cement_mixer,0.4926,False,no exclusive owner observation
+216,vehicle,ambulance,0.0,0.0,30.8,45.2,22,2256,45.2,60.0,14.8,28.006,ambulance,0.0396,True,qualified
+217,vehicle,cement_mixer,0.0,0.0,0.4,14.8,23,440,14.8,60.0,45.2,27.908,cement_mixer,0.0292,True,qualified
+229,vehicle,ambulance,0.0,0.0,56.0,,,,,,0.0,88.709,ambulance,0.0249,False,no close follow
+250,vehicle,cement_mixer,1.2,1.2,2.0,16.8,88,981,16.8,60.0,43.2,28.009,cement_mixer,0.0491,True,qualified
+253,vehicle,cement_mixer,0.0,0.0,0.4,14.8,82,663,14.8,60.0,45.2,28.026,cement_mixer,0.0183,True,qualified
+268,vehicle,fire_engine,0.0,,,,,,,,0.0,,street_sweeper,1.6715,False,no correct class
+270,vehicle,cement_mixer,0.0,0.0,,,,,,,0.0,,cement_mixer,0.0526,False,no exclusive owner observation
+284,vehicle,cement_mixer,0.0,0.0,0.4,14.8,60,563,14.8,60.0,45.2,28.037,cement_mixer,0.0401,True,qualified
+299,vehicle,fire_engine,5.6,5.6,11.6,20.8,27,1282,20.8,60.0,39.2,27.338,fire_engine,0.0674,True,qualified
+301,vehicle,fire_engine,0.4,0.4,1.2,15.6,26,867,15.6,60.0,44.4,27.612,fire_engine,0.0862,True,qualified
+304,vehicle,ambulance,0.0,0.0,0.4,17.2,89,609,17.2,60.0,42.8,27.989,ambulance,0.0873,True,qualified
+316,vehicle,ambulance,0.0,0.0,0.4,14.8,112,779,14.8,60.0,45.2,28.019,ambulance,0.0164,True,qualified
+335,vehicle,ambulance,0.0,0.0,24.8,39.2,115,2038,39.2,60.0,20.8,28.007,ambulance,0.0083,True,qualified
+340,vehicle,cement_mixer,0.0,0.0,0.4,15.2,118,804,15.2,60.0,44.8,27.002,cement_mixer,0.0978,True,qualified
+356,vehicle,cement_mixer,0.0,0.0,,,,,,,0.0,,cement_mixer,0.1576,False,no exclusive owner observation
+365,vehicle,fire_engine,0.0,0.0,5.2,14.8,74,616,14.8,60.0,45.2,27.062,fire_engine,0.0971,True,qualified
+366,vehicle,fire_engine,0.0,0.0,0.4,14.8,73,617,14.8,60.0,45.2,27.062,fire_engine,0.1032,True,qualified
+369,vehicle,cement_mixer,0.0,0.0,0.4,15.6,49,473,15.6,60.0,44.4,28.048,cement_mixer,0.0437,True,qualified
+377,vehicle,cement_mixer,0.0,0.0,0.4,15.2,124,820,15.2,60.0,44.8,28.042,cement_mixer,0.0167,True,qualified
+386,vehicle,fire_engine,0.0,0.0,0.4,14.8,2,391,14.8,60.0,45.2,27.921,fire_engine,0.0404,True,qualified
+444,vehicle,ambulance,0.0,0.0,,,,,,,0.0,,street_sweeper,1.1688,False,no exclusive owner observation
+450,vehicle,ambulance,0.4,0.4,1.2,20.8,39,866,20.8,60.0,39.2,27.957,ambulance,0.0346,True,qualified
+451,vehicle,fire_engine,8.4,,,,,,,,0.0,,street_sweeper,1.5931,False,no correct class
+453,vehicle,fire_engine,1.6,1.6,2.4,16.8,109,1023,16.8,60.0,43.2,28.029,fire_engine,0.0798,True,qualified
+459,vehicle,fire_engine,0.0,0.0,0.4,14.8,24,443,14.8,60.0,45.2,28.017,fire_engine,0.0989,True,qualified
+461,vehicle,cement_mixer,0.0,0.0,0.4,14.8,41,492,14.8,60.0,45.2,28.027,cement_mixer,0.0439,True,qualified
+470,vehicle,ambulance,0.0,0.0,0.4,14.8,97,717,14.8,60.0,45.2,27.915,ambulance,0.0376,True,qualified
+507,person,ped_red_hat,0.0,1.6,2.0,16.4,16,52,16.4,60.0,43.6,27.927,ped_red_hat,0.0958,True,qualified
+535,person,ped_cyan_hat,0.0,0.0,4.0,14.8,98,291,14.8,60.0,45.2,26.989,ped_cyan_hat,0.0953,True,qualified
+541,person,ped_yellow_hat,0.0,0.0,,,,,,,0.0,,ped_yellow_hat,0.0531,False,no exclusive owner observation
+556,person,ped_yellow_hat,0.0,0.0,0.4,14.8,96,283,14.8,60.0,45.2,27.907,ped_yellow_hat,0.1066,True,qualified
+559,person,ped_red_hat,0.0,0.0,0.4,14.8,3,8,14.8,60.0,45.2,27.956,ped_red_hat,0.0841,True,qualified
+588,person,ped_yellow_hat,0.0,0.0,0.4,14.8,67,198,14.8,60.0,45.2,27.962,ped_yellow_hat,0.1004,True,qualified
+589,person,ped_yellow_hat,0.0,0.0,0.4,14.8,40,112,14.8,60.0,45.2,27.928,ped_yellow_hat,0.1254,True,qualified
+594,person,ped_yellow_hat,0.0,0.0,5.2,17.2,100,1163,17.2,60.0,42.8,27.956,ped_yellow_hat,0.0627,True,qualified
+603,person,ped_cyan_hat,0.0,0.0,0.4,14.8,92,272,14.8,60.0,45.2,27.001,ped_cyan_hat,0.1261,True,qualified
+614,person,ped_cyan_hat,,,,,,,,,0.0,,,,False,never localized
+659,person,ped_red_hat,0.0,0.0,0.4,15.2,59,169,15.2,60.0,44.8,27.16,ped_red_hat,0.1158,True,qualified
+664,person,ped_yellow_hat,0.0,0.0,0.4,14.8,81,246,14.8,60.0,45.2,26.994,ped_yellow_hat,0.1253,True,qualified
+667,person,ped_cyan_hat,0.0,0.0,0.4,14.8,80,242,14.8,60.0,45.2,27.913,ped_cyan_hat,0.0984,True,qualified
+670,person,ped_cyan_hat,0.8,0.8,36.0,54.4,18,2247,54.4,60.0,5.6,27.969,ped_cyan_hat,0.1269,True,qualified
+678,person,ped_yellow_hat,0.0,0.0,0.4,14.8,55,154,14.8,60.0,45.2,27.911,ped_yellow_hat,0.1418,True,qualified
+679,person,ped_cyan_hat,23.6,23.6,38.4,46.0,83,2008,46.0,60.0,14.0,27.001,ped_cyan_hat,0.1452,True,qualified
+693,person,ped_red_hat,4.0,4.8,5.2,18.0,114,1170,18.0,60.0,42.0,26.989,ped_red_hat,0.0568,True,qualified
+701,person,ped_yellow_hat,0.0,0.0,0.4,14.8,54,147,14.8,60.0,45.2,26.995,ped_yellow_hat,0.1407,True,qualified
+703,person,ped_red_hat,0.0,0.0,5.2,19.6,45,179,19.6,60.0,40.4,27.914,ped_red_hat,0.0991,True,qualified
+722,person,ped_red_hat,3.2,3.2,9.6,20.8,108,1101,20.8,60.0,39.2,27.952,ped_red_hat,0.0717,True,qualified
+729,person,ped_yellow_hat,0.0,0.0,0.4,14.8,53,145,14.8,60.0,45.2,26.992,ped_yellow_hat,0.1266,True,qualified
+759,person,ped_cyan_hat,0.0,0.0,0.4,15.2,94,282,15.2,60.0,44.8,26.997,ped_cyan_hat,0.0924,True,qualified
+761,person,ped_red_hat,0.0,0.0,0.4,18.4,42,160,18.4,60.0,41.6,27.03,ped_red_hat,0.1481,True,qualified
+762,person,ped_cyan_hat,0.0,0.0,0.4,14.8,4,12,14.8,60.0,45.2,27.959,ped_cyan_hat,0.0973,True,qualified
+772,person,ped_red_hat,0.0,0.0,4.4,16.8,95,1126,16.8,60.0,43.2,26.994,ped_red_hat,0.1084,True,qualified
+781,person,ped_red_hat,0.4,0.4,2.4,15.6,46,830,15.6,60.0,44.4,27.912,ped_red_hat,0.0957,True,qualified
+793,person,ped_yellow_hat,0.0,0.0,0.4,22.8,102,317,22.8,60.0,37.2,26.988,ped_yellow_hat,0.1152,True,qualified
+807,person,ped_yellow_hat,0.0,0.0,0.4,14.8,34,104,14.8,60.0,45.2,27.924,ped_yellow_hat,0.1094,True,qualified
+810,person,ped_red_hat,0.0,0.0,0.4,14.8,6,16,14.8,60.0,45.2,27.963,ped_red_hat,0.0695,True,qualified
+821,person,ped_yellow_hat,0.0,0.0,,,,,,,0.0,,ped_yellow_hat,0.044,False,no exclusive owner observation
+826,person,ped_red_hat,0.0,0.0,0.4,15.2,111,341,15.2,60.0,44.8,27.922,ped_red_hat,0.0998,True,qualified
+843,person,ped_red_hat,0.0,0.0,0.4,14.8,5,14,14.8,60.0,45.2,27.954,ped_red_hat,0.1081,True,qualified
+849,person,ped_cyan_hat,26.4,26.4,,,,,,,0.0,,ped_cyan_hat,0.132,False,no exclusive owner observation
+850,person,ped_cyan_hat,0.0,0.0,0.4,14.8,29,82,14.8,60.0,45.2,27.832,ped_cyan_hat,0.1415,True,qualified
+853,person,ped_yellow_hat,0.0,0.0,0.4,14.8,91,271,14.8,60.0,45.2,27.943,ped_yellow_hat,0.1324,True,qualified
+858,person,ped_cyan_hat,0.0,0.0,0.4,14.8,33,90,14.8,60.0,45.2,27.941,ped_cyan_hat,0.1406,True,qualified
+868,person,ped_cyan_hat,0.0,0.0,0.4,17.2,58,176,17.2,47.2,30.0,27.38,ped_cyan_hat,0.0505,True,qualified
+869,person,ped_red_hat,0.0,0.0,0.4,14.8,75,226,14.8,60.0,45.2,27.917,ped_red_hat,0.131,True,qualified
+872,person,ped_yellow_hat,0.0,0.0,0.4,14.8,101,314,14.8,60.0,45.2,27.949,ped_yellow_hat,0.0941,True,qualified
+879,person,ped_cyan_hat,27.6,27.6,55.2,,,,,,0.0,86.502,ped_cyan_hat,0.0803,False,no close follow
+880,person,ped_red_hat,,,,,,,,,0.0,,,,False,never localized
+894,person,ped_cyan_hat,0.0,0.0,0.4,15.2,47,132,15.2,60.0,44.8,27.95,ped_cyan_hat,0.0282,True,qualified
+915,person,ped_cyan_hat,4.0,4.0,8.4,25.6,93,1164,25.6,60.0,34.4,26.993,ped_cyan_hat,0.1283,True,qualified
+945,person,ped_red_hat,0.0,0.0,0.4,15.2,76,231,15.2,60.0,44.8,26.993,ped_red_hat,0.0812,True,qualified
+960,person,ped_yellow_hat,0.0,0.0,11.6,39.6,56,159,39.6,60.0,20.4,26.996,ped_yellow_hat,0.0919,True,qualified
+962,person,ped_cyan_hat,0.0,0.0,1.6,14.8,78,233,14.8,60.0,45.2,26.994,ped_cyan_hat,0.0749,True,qualified
+989,person,ped_red_hat,0.0,0.0,0.4,14.8,113,349,14.8,60.0,45.2,27.038,ped_red_hat,0.1334,True,qualified
+991,person,ped_yellow_hat,57.2,57.2,58.0,,,,,,0.0,179.792,ped_yellow_hat,0.1134,False,no close follow
