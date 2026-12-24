@@ -2,12 +2,18 @@
 
 Choose **Air search**, **Ground search** or **Team tasks** in the [reference viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay). Use **Aircraft** to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.
 
+## Read the flight paths
+
+Air and ground maps show the route of each aircraft from the start of the flight to the displayed simulation time. Darker sections are newer. The oldest sections remain visible. Seeking backward removes later positions. Changing playback speed leaves the shading unchanged.
+
+The **Trail age** scale below each video map shows seconds before the current frame. Its ticks are closer in time near the present to make recent maneuvers easier to read. The air maps use the recorded 20 Hz positions, including the first 62 seconds before the clip. Ground routes join recorded positions at 0.4 s intervals and end at the displayed pose, interpolated halfway between samples when needed. The tracking chapters return to earlier simulation times to show different aircraft.
+
 ## Navigate a reference recording
 
 - Drag the time slider or step one sample at a time with the arrow buttons. The clock shows simulation time.
 - In air search, select an observation window to jump to its first sample. The map distinguishes searchers and evaders. Higher aircraft appear larger and lighter. A target qualifies after 5 s of continuous distance coverage within 5 m and positive visibility checks at all 21 exposures. Observers can hand off coverage. The aircraft retires and starts braking on the next 0.25 s boundary. The inspector shows **Stopped** at the first sample after the recorded stop time, or at that time if it falls on a sample. Visibility between exposures is unknown.
 - In ground search, switch on **Evaluation layer** to see reference positions on the map. The controller receives local observations. Reference identities and masks stay with the evaluator.
-- In team tasks, switch between the overhead and oblique views. Open **Cargo close-ups** during pickup and delivery to inspect the transfer.
+- In team tasks, choose **Overhead view** for paths connecting all recorded rounds. The selected aircraft has a ring and a thicker path. Open the image to inspect the routes at full size. **Save original image** saves the unmarked render. Open **Cargo close-ups** during pickup and delivery to inspect the transfer.
 - Select **View JSON** to inspect identifiers and structured fields. **English agent I/O** opens a separate offline example for the selected task.
 - Use **Copy replay link** to share the current task, aircraft and sample. A full local checkout also works by opening `index.html`.
 

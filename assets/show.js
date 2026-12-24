@@ -27,8 +27,8 @@ function selectFilm(key){
  if(key!==current){
   video.controls=false;$('begin').hidden=false;
   video.pause();current=key;
-  video.poster='data/demos/'+key+'.jpg?v=9';
-  video.src='data/demos/'+key+'.mp4?v=9';video.load();
+  video.poster='data/demos/'+key+'.jpg?v=10';
+  video.src='data/demos/'+key+'.mp4?v=10';video.load();
  }
  tabs('filmTabs','film',key);
  video.setAttribute('aria-label',title);

@@ -82,6 +82,8 @@ Open the [Tokyo air recording](https://thisislt.github.io/Multi-UAV-Agent/#fleet
 
 The [ground player](https://thisislt.github.io/Multi-UAV-Agent/#demos) switches between a 64-aircraft survey and a 128-aircraft search for six moving classes. To rerun either flight, prepare the [Tokyo ground scene](agent/flight/ground2km/world/README.md) and follow the [mission instructions](agent/flight/ground2km/mission/README.md). The ground cameras capture at 2.5 Hz. Replay adds intermediate 3D renders for 5 Hz playback.
 
+In the air and ground maps, each line follows an aircraft from takeoff to the displayed time. Darker sections show more recent positions. Use the **Trail age** scale in the videos to read elapsed seconds.
+
 Open the [Tokyo and New York City gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.
 
 In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a task and aircraft, then move the time slider. **View JSON** opens the selected sample. **Copy replay link** saves the current task, time and aircraft in a URL. See [viewer controls](docs/RECORDINGS.md) and [setup notes](docs/BUILD.md).

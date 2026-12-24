@@ -48,9 +48,28 @@ window.receiveFrames=([name,n,data])=>{chunks[name+'-'+n]=data};
 function frames(name,n){
  const id=name+'-'+n;
  if(chunks[id])return Promise.resolve(chunks[id]);
- return script('data/'+name+'/trace-'+n+'.js?v=6').then(()=>chunks[id]);
+ const src='data/'+name+'/trace-'+n+'.js?v=6';
+ return script(src).then(()=>{
+  if(!chunks[id]){delete loads[src];throw new Error('Missing replay data in '+src)}
+  return chunks[id]
+ });
 }
 function get(k){return chunks[key+'-'+Math.floor(k/run.chunk)]?.[k%run.chunk]}
+// A shared link can open the final sample before any of its history is cached.
+// Load the current chunk first and bound the concurrent history requests.
+async function replayFrames(name,n,v){
+ const current=frames(name,n);
+ if(!n||runs[name].group==='yard')return current;
+ let previous=n-1;
+ async function historyWorker(){
+  while(previous>=0&&v===version){
+   const part=previous--;
+   if(!chunks[name+'-'+part])await frames(name,part);
+  }
+ }
+ const [data]=await Promise.all([current,...Array.from({length:Math.min(3,n)},historyWorker)]);
+ return data
+}
 function choose(name,at,user){
  if(!Object.hasOwn(runs,name))name='air';
  pause();key=name;run=runs[key];group=run.group;
@@ -66,12 +85,10 @@ function choose(name,at,user){
  $('objective').innerHTML='<strong>Objective. </strong>'+tasks[key][1];
  $('config').href='configs/'+group+'.json';$('lift').hidden=key!=='collection_delivery';$('catalog').hidden=!ground;
  $('truthWrap').hidden=!ground;
- $('legend').innerHTML=air?'<span style="--c:#cf5726">Search</span><span style="--c:#2059d5">Evasion</span><span style="--c:#66758c">Found</span> Higher aircraft appear larger.':
- ground?'<span style="--c:#2059d5">Aircraft</span><span style="--c:#00826e">Reported track</span> 240 m square':
- 'Evaluator view · fixed and controlled roles';
+ flightLegend();
  $('events').innerHTML=air?'<label for="jump">Observation windows</label><select id="jump">'+option('', 'Jump to an event')+run.found.map((e,i)=>option(i,stamp(e.start)+' · '+vehicle(e.first)+' → '+vehicle(e.i))).join('')+'</select>':
  yard?'Round 0 to '+sum.rounds+' · terminal view included':'38 classes · '+sum.task_n+' task vehicles · 3 m match radius';
- if(air)$('jump').onchange=()=>{const j=$('jump').value;if(j==='')return;const e=run.found[j];actor=e.first;$('actor').value=actor;pause();seek(Math.round(e.start*4))};
+ if(air)$('jump').onchange=()=>{const j=$('jump').value;if(j==='')return;const e=run.found[j];actor=e.first;$('actor').value=actor;pause();seek(Math.round(e.start*run.hz))};
  $('tick').max=run.frames-1;
  seek(Number.isInteger(at)?at:air?258:ground?0:key==='collection_delivery'?2:0);
 }
@@ -98,18 +115,18 @@ async function seek(k){
  raw=null;$('raw').disabled=true;
  const loading=setTimeout(()=>{
   if(v!==version||raw)return;
-  $('logBody').textContent='Loading sample…';
+  $('logBody').textContent=n&&group!=='yard'?'Loading flight history…':'Loading sample…';
   $('survey').hidden=$('plot').hidden=true;positions=[];
  },180);
  try{
-  const [data,bg]=await Promise.all([frames(key,n),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg?v=8'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
+  const [data,bg]=await Promise.all([replayFrames(key,n,v),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg?v=8'):'assets/'+group+'-relief.jpg')]);
   if(v!==version)return;
   focus=data[tick%run.chunk];map(focus,bg);inspect(focus);$('raw').disabled=false;
   if(playing){
    if(tick+1>=run.frames){pause();return}
    const nextSrc='data/'+key+'/'+(tick+1);
    if(group==='yard')picture(nextSrc+(mode?'-map.jpg':'-oblique.jpg?v=8')).catch(()=>{});
-   if((tick+1)%run.chunk===0)frames(key,n+1).catch(()=>{});
+   if((tick+1)%run.chunk===0&&v===version)frames(key,n+1).catch(()=>{});
    timer=setTimeout(()=>seek(tick+1),Math.max(12,1000/run.hz/Number($('speed').value)-(performance.now()-start)));
   }
  }catch(err){if(v!==version)return;pause();$('logBody').textContent='Sample unavailable.';
@@ -125,8 +142,8 @@ $('prev').onclick=()=>next(tick-1);$('next').onclick=()=>next(tick+1);
 $('play').onclick=()=>playing?pause():play();
 $('group').onclick=e=>{let g=e.target.dataset.group;if(g)choose({air:'air',ground:'TurnEast',yard:'collection_delivery'}[g])};
 $('tasks').onclick=e=>{let k=e.target.dataset.task;if(k)choose(k)};
-$('truth').onchange=()=>seek(tick);
-$('mapMode').onclick=()=>{if(group==='yard')mode=1-mode;else zoom=!zoom;seek(tick)};
+$('truth').onchange=()=>{flightLegend();seek(tick)};
+$('mapMode').onclick=()=>{if(group==='yard')mode=1-mode;else zoom=!zoom;flightLegend();seek(tick)};
 $('share').onclick=async()=>{
  const u=new URL(location.href);u.search=new URLSearchParams({run:key,frame:tick,actor});u.hash='replay';
  try{await navigator.clipboard.writeText(u.href);$('share').textContent='Copied';setTimeout(()=>$('share').textContent='Copy replay link',1800)}
@@ -146,14 +163,112 @@ function drone(ctx,x,y,size,hue,lit,angle,selected,done){
  }
  ctx.fillStyle=color;ctx.fillRect(-3,-6,6,11);ctx.restore()
 }
+// Normalize elapsed simulation seconds against the duration of this recording.
+// The oldest segment keeps 35% of its color even at the very end of the run.
+const trailCache=new WeakMap();
+function trailDuration(){return (group==='yard'?run.summary.rounds:run.frames)/run.hz}
+function trailColor(search,seconds,selected=false){
+ const duration=trailDuration();
+ const weight=1-.65*Math.log1p(12*seconds/duration)/Math.log(13);
+ const rgb=search?(selected?[193,68,13]:[207,87,38]):(selected?[16,70,192]:[32,89,213]);
+ return 'rgb('+rgb.map(c=>Math.round(255-(255-c)*weight)).join(',')+')'
+}
+function mapWidth(){
+ return group==='air'?(zoom?375:1500):(zoom?120:240)
+}
+function flightLegend(){
+ const air=group==='air',yard=group==='yard';
+ if(yard&&!mode){$('legend').textContent='Evaluator view · fixed and controlled roles';return}
+ if(yard&&key==='private_communication'){$('legend').textContent='All aircraft hold position throughout this recording. The ring marks the selected aircraft.';return}
+ const roles=yard?'Team paths · the selected aircraft has a thicker line.':air?'<span style="--c:#cf5726">Search</span><span style="--c:#2059d5">Evasion</span><span style="--c:#66758c">Found</span> Higher aircraft appear larger.':
+ '<span style="--c:#2059d5">Aircraft</span><span style="--c:#00826e">Reports</span>'+($('truth').checked?'<span style="--c:#ac36bb">Truth · evaluation only</span>':'');
+ const duration=trailDuration();
+ const ramp=search=>'<i aria-hidden="true" style="display:block;height:4px;background:linear-gradient(to right,'+
+  Array.from({length:41},(_,i)=>trailColor(search,duration*i/40)).join(',')+')"></i>';
+ $('legend').innerHTML=roles+(yard?'':'<div>'+mapWidth()+' m wide</div>')+'<div style="width:100%;display:grid;gap:3px">Paths since '+(yard?'round 0':'takeoff')+' · darker is newer'+
+  (air?ramp(true):'')+ramp(false)+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr">'+
+  '<div>Now</div><div style="text-align:center">'+duration/2+' s ago</div><div style="text-align:right">'+duration+' s ago</div></div></div>';
+}
+function flightPaths(ctx,scale,offsetX,offsetY){
+ if(!tick)return;
+ const air=group==='air',cache=trailCache.get(run)||[];
+ trailCache.set(run,cache);
+ const positions=Array.from({length:tick+1},(_,k)=>get(k).p);
+ const stride=Math.ceil(run.frames/96);
+ // World coordinates let the same history serve the area view and any zoom.
+ // Adjacent intervals share a vertex, including the boundary of two trace files.
+ function geometry(start,end,first,last){
+  const path=new Path2D();
+  for(let i=first;i<last;i++){
+   let p=positions[start][i];
+   path.moveTo(p[0],p[2]);
+   for(let k=start+1;k<=end;k++){
+    const q=positions[k][i];
+    if(q[0]!==p[0]||q[2]!==p[2])path.lineTo(q[0],q[2]);
+    p=q;
+   }
+  }
+  return path
+ }
+ ctx.save();
+ ctx.translate(-offsetX,-offsetY);ctx.scale(scale,scale);
+ ctx.lineCap='round';ctx.lineJoin='bevel';
+ // Cache complete spatial paths only. Each redraw assigns the current age
+ // from the segment's end time and clips the unfinished segment at this tick.
+ function paint(first,last,selected){
+  const search=air&&first<16;
+  ctx.lineWidth=(selected?6:2.8)/scale;
+  for(let start=0;start<tick;start+=stride){
+   const end=Math.min(start+stride,tick);
+   ctx.strokeStyle=trailColor(search,(tick-end)/run.hz,selected);
+   if(!selected&&end===start+stride){
+    const row=cache[start/stride]??=[];
+    ctx.stroke(row[first]??=geometry(start,end,first,last));
+   }else ctx.stroke(geometry(start,end,first,last));
+  }
+ }
+ if(air)paint(0,16,false);
+ paint(air?16:0,run.agents,false);
+ paint(actor,actor+1,true);
+ ctx.restore();
+}
+// Match the fixed overhead camera in agent/yard/render.py and the per-aircraft
+// lanes in agent/yard/geometry.py. Local observations and the oblique view stay raw.
+function yardPaths(d){
+ const sheet=$('yardPaths'),ctx=sheet.getContext('2d'),mid=sheet.width/2;
+ const lanes=key==='collection_delivery'?[10.2,13.4,3.55,6.15]:[10.2,11.95,13.7,15.45,17.2];
+ const scale=lanes.map(h=>mid/Math.tan(41*Math.PI/180)/(105-h));
+ const pos=(k,i)=>get(k).p[i].map(u=>mid+scale[i]*u);
+ const order=d.p.map((_,i)=>i).filter(i=>i!==actor).concat(actor);
+ ctx.clearRect(0,0,sheet.width,sheet.height);
+ ctx.lineCap='round';
+ for(const halo of [true,false])for(let k=1;k<=tick;k++)for(const i of order){
+  const a=pos(k-1,i),b=pos(k,i);
+  if(a[0]===b[0]&&a[1]===b[1])continue;
+  ctx.strokeStyle=halo?'white':trailColor(false,(tick-k)/run.hz,i===actor);
+  ctx.lineWidth=(i===actor?10:6)+(halo?4:0);
+  ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+ }
+ // Leave the recorded vehicle and any attached cargo visible.
+ ctx.save();ctx.globalCompositeOperation='destination-out';
+ for(const i of order){
+  ctx.beginPath();ctx.arc(...pos(tick,i),2.5*scale[i],0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+ const point=pos(tick,actor);
+ for(const [w,c] of [[6,'white'],[3,'#1046c0']]){
+  ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.arc(...point,2.8*scale[actor],0,Math.PI*2);ctx.stroke()
+ }
+}
 function map(d,bg){
  const yard=group==='yard',air=group==='air',panel=$('plot');
  $('survey').hidden=!yard;panel.hidden=yard;
  $('mapTitle').textContent=yard?(mode?'Overhead view':'Oblique view'):'Flight paths';
  $('mapMode').textContent=yard?(mode?'Oblique view':'Overhead view'):zoom?'Full area':'Zoom in';
- if(yard){$('survey').src=bg.src;return}
+ $('yardPaths').hidden=!yard||!mode;
+ if(yard){$('survey').src=bg.src;if(mode)yardPaths(d);return}
  const ctx=panel.getContext('2d'),L=panel.width,origin=air?[0,50]:[480,840],size=air?1500:240;
- const scale=zoom?(air?4:2):1,sz=L*scale;
+ const scale=size/mapWidth(),sz=L*scale;
  const pos=p=>[(p[0]-origin[0])*sz/size,(p[2]-origin[1])*sz/size];
  const clamp=q=>Math.min(Math.max(q-L/2,0),sz-L);
  const [ox,oy]=pos(d.p[actor]).map(clamp);
@@ -161,30 +276,23 @@ function map(d,bg){
  ctx.drawImage(bg,-ox,-oy,sz,sz);
  ctx.strokeStyle='#3a4d611c';ctx.lineWidth=1.4;
  for(let x=0;x<=6;x++){ctx.beginPath();ctx.moveTo(x*L/6,0);ctx.lineTo(x*L/6,L);ctx.moveTo(0,x*L/6);ctx.lineTo(L,x*L/6);ctx.stroke()}
+ flightPaths(ctx,sz/size,ox+origin[0]*sz/size,oy+origin[1]*sz/size);
  function dot(p,color,r){ctx.beginPath();ctx.arc(...xy(p),r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke()}
  if(!air){
   if($('truth').checked)d.evaluation.forEach(v=>dot(v.slice(2,5),'#ac36bb',7));
   d.r.forEach(r=>dot(r[3],'#018473',5));
-  $('legend').innerHTML='<span style="--c:#2059d5">Aircraft</span><span style="--c:#00826e">Reports</span>'+($('truth').checked?'<span style="--c:#ac36bb">Truth · evaluation only</span>':'240 m square');
  }
  positions=d.p.map(xy);
  const order=d.p.map((_,i)=>i).filter(i=>i!==actor);order.push(actor);
  for(const i of order){
-  const selected=i===actor,searcher=air&&i<16;
-  ctx.beginPath();
-  for(let k=Math.max(0,tick-(selected?115:56));k<=tick;k++){const prev=get(k);if(prev)ctx.lineTo(...xy(prev.p[i]))}
-  ctx.lineWidth=selected?6:2.8;ctx.strokeStyle=searcher?(selected?'#c24e0b':'#d25b20a6'):(selected?'#144bce':'#2059d59f');ctx.stroke();
- }
- for(const i of order){
   const p=d.p[i],h=Math.max(0,Math.min(1,(p[1]-10)/80)),[x,y]=positions[i],sel=i===actor;
-  const done=air&&run.summary.found[i]!=null&&run.summary.found[i]<=tick/4;
+  const done=air&&run.summary.found[i]!=null&&run.summary.found[i]<=tick/run.hz;
   drone(ctx,x,y,(.85+h*.68)*(sel?1.32:1),air&&i<16?20:210,33+h*24,p[3]||0,sel,done);
   if(sel){
    const a=Math.min(L-86,Math.max(6,x+24)),b=Math.min(L-43,Math.max(6,y-46));
    ctx.fillStyle='#10233c';ctx.fillRect(a,b,80,38);ctx.fillStyle='#fff';ctx.font='bold 26px monospace';ctx.fillText(vehicle(i),a+16,b+28)
   }
  }
- ctx.fillStyle='#10233c';ctx.fillRect(18,L-54,152,40);ctx.fillStyle='#fff';ctx.font='22px monospace';ctx.fillText(size/scale+' m wide',26,L-27)
 }
 $('plot').onclick=e=>{const rect=e.target.getBoundingClientRect();let min=48,id=-1;positions.forEach(([x,y],i)=>{let dist=Math.hypot(x-e.offsetX*900/rect.width,y-e.offsetY*900/rect.height);if(dist<min){min=dist;id=i}});if(id>=0)select(id)};
 
@@ -285,7 +393,8 @@ function stopClips(){window.stopTimeline?.();window.stopSky?.();$('movie').pause
 $('survey').onclick=()=>{
  if(group!=='yard'||!raw)return;
  $('modal').classList.add('expanded');
- modal($('mapTitle').textContent+' · '+stamp(tick/run.hz),'<img id="viewFull" alt="Full simulation view" src="'+clean($('survey').src)+'"><a download href="'+clean($('survey').src)+'">Save image</a>');
+ const overlay=mode?'<img class="fullPaths" alt="" src="'+$('yardPaths').toDataURL()+'">':'';
+ modal($('mapTitle').textContent+' · '+stamp(tick/run.hz),'<div class="fullScene"><img id="viewFull" alt="Full simulation view" src="'+clean($('survey').src)+'">'+overlay+'</div><a download href="'+clean($('survey').src)+'">Save original image</a>');
 };
 $('survey').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('survey').click()}};
 

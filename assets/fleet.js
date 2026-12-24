@@ -59,7 +59,7 @@ function load(view,u=-1){
  if(view!=='single')lastMap=view;
  mode=view;unit=u;
  pilot.value=u<0?'':String(u);
- const asset=u<0?view:'bank'+Math.floor(u/8),src='data/fleet/'+asset+'.mp4?v=9';
+ const asset=u<0?view:'bank'+Math.floor(u/8),src='data/fleet/'+asset+'.mp4?v=10';
  const dual=unit>=0;
  tabs('skyViews','sky',view);
  $('skyReturn').hidden=!dual;
@@ -76,7 +76,7 @@ function load(view,u=-1){
   write('waitSky','Loading video…');
   $('waitSky').hidden=starting&&!dual;
   if(dual||!starting){starting=false;$('skyStart').hidden=true}
-  v.poster=dual?'':'data/fleet/'+view+'.jpg?v=9';
+  v.poster=dual?'':'data/fleet/'+view+'.jpg?v=10';
   pending=starting?null:index;
   v.preload=starting?'none':'auto';v.src=src;v.load();
   v.playbackRate=+$('skySpeed').value;
