@@ -150,6 +150,7 @@ def main():
         return (BASE/key).read_text(encoding='utf8')
     bib=content('CITATION.bib').strip()
     cff=content('CITATION.cff')
+    require('license: MIT' in cff.splitlines() and content('LICENSE').startswith('MIT License\n'),'Project license metadata')
     refs=content('docs/references.bib')
     require(bib.startswith('@misc{') and bib.count('@misc{')==1,'Software BibTeX entry')
     for key in ('README.md','index.html','guide.html'):
@@ -344,13 +345,14 @@ def main():
         require(z.testzip() is None,'Invalid code ZIP')
         require(len(z.namelist())==len(set(z.namelist())),'Duplicate ZIP entry')
         names={key.removeprefix('Multi-UAV-Agent/') for key in z.namelist()}
-        require({'CITATION.bib','CITATION.cff','docs/references.bib','scenes/sources.json','README.md','requirements.txt','agent/yard/run.py','agent/flight/run.py','configs/ground.json'}<=names,'Missing offline entry point')
+        require({'LICENSE','CITATION.bib','CITATION.cff','docs/references.bib','scenes/sources.json','README.md','requirements.txt','agent/yard/run.py','agent/flight/run.py','configs/ground.json'}<=names,'Missing offline entry point')
         for path in z.namelist():
             require(path.startswith('Multi-UAV-Agent/'),'Invalid archive root')
             key=path.removeprefix('Multi-UAV-Agent/')
             if key=='docs/site-template.html.txt':key='index.html'
             require(key in expected and key!='downloads/multi-uav-agent-code.zip',path)
             require(sha256(z.read(path)).hexdigest()==expected[key],path)
+        require(z.read('Multi-UAV-Agent/LICENSE')==(BASE/'LICENSE').read_bytes(),'Packaged license differs')
         print('Verified',len(z.namelist()),'code package files.')
     print('Publication checks passed.')
 

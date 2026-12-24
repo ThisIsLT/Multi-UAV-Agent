@@ -13,7 +13,7 @@ ROOT=Path(__file__).resolve().parent.parent
 MANIFEST=ROOT/'manifest.sha256'
 CODE=ROOT/'downloads/multi-uav-agent-code.zip'
 HIDDEN={'.git','runs','node_modules','__pycache__','.venv'}
-TOP={'CITATION.cff','CITATION.bib','.nojekyll','.gitignore','.gitattributes','README.md','index.html','guide.html','requirements.txt'}
+TOP={'LICENSE','CITATION.cff','CITATION.bib','.nojekyll','.gitignore','.gitattributes','README.md','index.html','guide.html','requirements.txt'}
 FOLDERS={'agent','assets','configs','data','docs','downloads','scenes','tools'}
 PREVIEWS=['agent/yard/run.py','agent/flight/run.py','agent/flight/rt_suite/air/focus3_local.py',
           'agent/flight/flight16x48/provider.py','agent/flight/flight16x48/referee.py',
@@ -76,7 +76,7 @@ def compact(rel):
             'requirements.txt','assets/mark.svg','assets/manrope.woff2','assets/manrope-OFL.txt',
             'assets/main.css','assets/app.js','assets/fleet.js','assets/fleet.css','data/fleet.js','data/aircraft.csv','data/air-calls.csv',
             'assets/timing.js','assets/timing.css','data/timing.js','assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/demos/flight.jpg','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
-            'CITATION.cff','CITATION.bib','data/dispatch.json','README.md','.gitignore','.gitattributes'}
+            'LICENSE','CITATION.cff','CITATION.bib','data/dispatch.json','README.md','.gitignore','.gitattributes'}
 
 def make_zip(dest,entries,full=False):
     dest.parent.mkdir(parents=True,exist_ok=True)

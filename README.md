@@ -124,4 +124,6 @@ If you use the software or a recording, cite the repository and include the comm
 <a id="rights"></a>
 ## Rights and reuse
 
-Third-party code, geographic data, fonts and vehicle meshes retain their own terms. Preserve notices and attribution. The research code and experiment records have no blanket open-source license in this edition. Contact the repository owner for permissions not already granted by a source license.
+The original code and software documentation are available under the [MIT License](LICENSE).
+
+Third-party code, geographic data, fonts and vehicle meshes retain their respective terms. See the [scene credits](scenes/index.html#credits) and [vehicle inventory](agent/flight/config/vehicles.json). For permission to reuse project recordings, screenshots or other research data beyond their applicable source terms, contact the repository owner.
