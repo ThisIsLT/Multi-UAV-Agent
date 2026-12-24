@@ -31,7 +31,8 @@ window.inspectPlans=async(name,time,pilots)=>{
  const p=$('planPilot'),q=$('planChoice');
  p.innerHTML=list.map(i=>option(i,vehicle(i)+(pilots.includes(i)?' · on screen':''))).join('');
  function decision(){
-  const r=rosters.get(+p.value)[+q.value];
+  const item=rosters.get(+p.value)[+q.value];
+  const r=item&&{...item,images:item.images.map(([label,hash,path])=>[label,hash,path||requestImage(hash)])};
   const body=$('planDetail');
   if(!r){body.innerHTML='<p>Local control was active. The first model decision had yet to arrive. Select another time above to read a decision.</p>';return}
   const pics=r.images.map(([key,hash,path])=>'<figure>'+(path?'<a href="'+clean(path)+'" target="_blank" rel="noopener"><img loading="lazy" alt="'+clean(key)+'" src="'+clean(path)+'"></a>':'')+'<figcaption>'+clean(key)+'<br><code>'+clean(hash)+'</code></figcaption></figure>').join('');

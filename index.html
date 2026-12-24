@@ -6,14 +6,19 @@
 <meta name="description" content="Python tools for multi-UAV search, tracking and team coordination. Browse simulation views, inspect agent messages and run a task locally.">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/main.css?v=10"><link rel="stylesheet" href="assets/show.css?v=10">
-<script defer src="assets/app.js?v=10"></script><script defer src="assets/examples.js?v=10"></script><script defer src="data/runs.js?v=10"></script>
-<script defer src="assets/plans.js?v=10"></script>
+<script defer src="assets/record-data.js?v=11"></script>
+<script defer src="assets/app.js?v=11"></script><script defer src="assets/examples.js?v=10"></script><script defer src="data/runs.js?v=10"></script>
+<script defer src="assets/plans.js?v=11"></script>
 <script defer src="data/flights.js?v=10"></script>
-<script defer src="data/show.js?v=10"></script><script defer src="assets/show.js?v=10"></script>
+<script defer src="data/show.js?v=10"></script><script defer src="assets/show.js?v=11"></script>
 <link rel="stylesheet" href="assets/fleet.css?v=10">
-<script defer src="data/fleet.js?v=10"></script><script defer src="assets/fleet.js?v=10"></script>
+<script defer src="data/fleet.js?v=10"></script><script defer src="assets/fleet.js?v=11"></script>
 <link rel="stylesheet" href="assets/timing.css?v=10">
 <script defer src="data/timing.js?v=10"></script><script defer src="assets/timing.js?v=10"></script>
+<link rel="stylesheet" href="assets/records.css?v=11">
+<script defer src="assets/record-media.js?v=11"></script>
+<script defer src="assets/record-details.js?v=11"></script>
+<script defer src="assets/records.js?v=11"></script>
 </head>
 <body id="top">
 <main>
@@ -65,7 +70,7 @@
 <p class="skyNote" id="skyTip">Select a camera pair or an aircraft on the map to enlarge both views. Switch layouts at any time.</p>
 <div class="flightLine" id="airLine" aria-label="Current aircraft record"></div>
 <p class="skyNote">All 64 cameras run at 5 Hz. Each pair shows the forward view on the left and the downward view on the right. Paths start at takeoff, 62 s before the clip begins. Darker sections are more recent. An evader starts braking after five continuous seconds within 5 m of a searcher and in view. The 26 marks below the map count consecutive qualifying exposures for the selected pair.</p>
-<div class="filmActions"><button id="inspectAir">Inspect Qwen decisions</button><a href="data/air-samples.csv" download>Flight samples</a>
+<div class="filmActions"><button id="recordAir">Full flight record</button><button id="inspectAir">Inspect Qwen decisions</button><a href="data/air-samples.csv" download>Flight samples</a>
 <a href="data/fleet/wall.mp4?v=10" download>64 cameras · 4K</a><a href="data/fleet/focus.mp4?v=10" download>Four cameras · 4K</a>
 <a href="#usage">Model calls</a></div>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
@@ -82,7 +87,7 @@
 <div class="flightLine" id="groundLine"></div>
 <p id="filmNote"></p>
 <p class="skyNote">Each path runs from takeoff to the displayed simulation time. Darker sections are more recent. The tracking chapters revisit the same flight from different aircraft.</p>
-<div class="filmActions"><button id="inspectGround">Inspect Qwen decisions</button><a id="outcomes" download>Target records</a><a id="sync" href="data/static-samples.csv" download>Flight samples</a><button id="capture">Save frame</button><a id="dlFilm" download href="data/demos/static.mp4?v=10">Download MP4</a><a href="guide.html#what-the-counts-mean">Scoring notes</a><a href="#usage">Model calls</a></div>
+<div class="filmActions"><button id="recordGround">Full flight record</button><button id="inspectGround">Inspect Qwen decisions</button><a id="outcomes" download>Target records</a><a id="sync" href="data/static-samples.csv" download>Flight samples</a><button id="capture">Save frame</button><a id="dlFilm" download href="data/demos/static.mp4?v=10">Download MP4</a><a href="guide.html#what-the-counts-mean">Scoring notes</a><a href="#usage">Model calls</a></div>
 </div>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>
@@ -142,7 +147,45 @@
 </section>
 
 <section class="wrap section" id="replay">
-<div class="row spread"><h2>Reference flight logs</h2><div class="tabs" id="group" role="group" aria-label="Replay family"><button data-group="air" aria-pressed="true">Air search</button><button data-group="ground">Ground search</button><button data-group="yard">Team tasks</button></div></div>
+<h2>Flight records</h2>
+<div id="bookTabs" class="flightChoose" role="group" aria-label="Flight recording">
+<button data-book="air">32 aircraft · Air search</button>
+<button data-book="static">64 aircraft · Localization</button>
+<button data-book="moving">128 aircraft · Tracking</button>
+<button data-book="reference">Reference runs</button>
+</div>
+<article id="logbook" aria-label="Full Tokyo flight record">
+<div class="lbToolbar"><div><strong id="lbTitle">Tokyo</strong><div class="lbMuted" id="lbDesc"></div></div>
+<div><label>Aircraft <select id="lbPilot"></select></label><button id="lbCopy">Copy link</button><button id="lbRaw">View JSON</button></div></div>
+<div id="lbStatus" role="status">Reading the flight record…</div>
+<div id="lbBody" hidden>
+<div class="lbTransport"><button aria-label="Play flight record" id="lbPlay">▶</button>
+<button id="lbPrev" aria-label="Previous sensor sample">‹</button><button id="lbNext" aria-label="Next sensor sample">›</button>
+<label class="lbTime"><input type="number" id="lbTime" aria-label="Simulation seconds" min="0" value="0"> s</label>
+<input id="lbRange" type="range" aria-label="Full flight position" min="0" step="1" value="0">
+<output id="lbSample"></output><select id="lbSpeed" aria-label="Flight record speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div class="lbMain">
+<div class="lbImages">
+<div class="lbTitles"><strong>Flight paths</strong><button id="lbZoom">Zoom in</button><button id="lbFull">Enlarge</button></div>
+<canvas id="lbMap" width="1050" height="1050" aria-label="Flight paths from takeoff. Select an aircraft to inspect it."></canvas>
+<div class="lbAge"><span>Now</span><i></i><span id="lbOld"></span></div>
+<div class="lbLegend" id="lbLegend"></div>
+<div class="lbTitles"><strong id="lbCamName">Camera</strong><button id="lbExpand">Enlarge view</button></div>
+<div id="lbCamera"><video id="lbVideo" muted playsinline preload="auto" hidden></video><canvas id="lbScreen" width="960" height="480" aria-label="Selected sensor exposure"></canvas><span id="lbLoading">Loading camera…</span></div>
+<div class="lbMuted" id="lbCamNote"></div>
+</div>
+<div class="lbPanel">
+<div class="lbInfo" id="lbInfo"></div>
+<div id="lbModules" role="group" aria-label="Module details">
+<button data-module="sense">Perception</button><button data-module="memory">Memory</button><button data-module="comm">Communication</button><button data-module="plan">Planning</button><button data-module="exec">Execution</button><button data-module="calls">Skills &amp; tools</button></div>
+<div class="lbEvents"><button id="lbPast" aria-label="Previous event">↑</button><select id="lbEvent" aria-label="Jump to an aircraft event"></select><button id="lbFuture" aria-label="Next event">↓</button></div>
+<div id="lbDetail" tabindex="0"></div>
+</div></div>
+<div class="lbFoot"><label><input type="checkbox" id="lbBoxes" checked> Detection boxes</label><span id="lbTip"></span></div>
+</div>
+</article>
+<div id="legacyRuns" hidden>
+<div class="row spread"><h3>Reference flight logs</h3><div class="tabs" id="group" role="group" aria-label="Replay family"><button data-group="air" aria-pressed="true">Air search</button><button data-group="ground">Ground search</button><button data-group="yard">Team tasks</button></div></div>
 <div id="tasks" class="taskRow"></div>
 <article class="console">
 <div class="bar spread row"><div><h3 id="mission">Search and evasion</h3><span class="sub" id="detail"></span></div><div class="row"><label class="field">Aircraft <select id="actor"></select></label><button class="mini" id="share">Copy replay link</button></div></div>
@@ -168,6 +211,7 @@
 </article>
 <div class="context"><p id="objective"></p></div>
 <p class="note">Select an aircraft to inspect its position, messages and actions. For team tasks, select the scene image to open it at full resolution. <a href="guide.html#evidence">Viewer controls</a></p>
+</div>
 </section>
 <section id="usage" class="wrap paper">
 <h2>How often does each aircraft call Qwen?</h2>

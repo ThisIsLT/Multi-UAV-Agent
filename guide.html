@@ -71,7 +71,8 @@ python agent/flight/run.py demo tracking --details
 <p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/#demos">ground player</a> switches between a 64-aircraft survey and a 128-aircraft search for six moving classes. To rerun either flight, prepare the <a href="agent/flight/ground2km/world/README.md">Tokyo ground scene</a> and follow the <a href="agent/flight/ground2km/mission/README.md">mission instructions</a>. The ground cameras capture at 2.5 Hz. Replay adds intermediate 3D renders for 5 Hz playback.</p>
 <p>In the air and ground maps, each line follows an aircraft from takeoff to the displayed time. Darker sections show more recent positions. Use the <strong>Trail age</strong> scale in the videos to read elapsed seconds.</p>
 <p>Open the <a href="https://thisislt.github.io/Multi-UAV-Agent/scenes/">Tokyo and New York City gallery</a> to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.</p>
-<p>In the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">viewer</a>, choose a task and aircraft, then move the time slider. <strong>View JSON</strong> opens the selected sample. <strong>Copy replay link</strong> saves the current task, time and aircraft in a URL. See <a href="#evidence">viewer controls</a> and <a href="#build">setup notes</a>.</p>
+<p>In <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">Flight records</a>, select any of the 224 aircraft and enter a simulation time. The map and cameras follow the selected sample. Use the module buttons to inspect observations, memory, communication, model requests, execution and tool calls. Try a <a href="https://thisislt.github.io/Multi-UAV-Agent/?flight=air&amp;actor=3&amp;frame=385&amp;module=comm#replay">query and reply</a>, a <a href="https://thisislt.github.io/Multi-UAV-Agent/?flight=static&amp;actor=20&amp;frame=50&amp;module=memory#replay">shared track</a> or a <a href="https://thisislt.github.io/Multi-UAV-Agent/?flight=moving&amp;actor=79&amp;frame=50&amp;module=plan#replay">tracking decision</a>.</p>
+<p>Choose <strong>Reference runs</strong> for the earlier recordings. Select a task and aircraft, then move the time slider. <strong>View JSON</strong> opens the selected sample. <strong>Copy replay link</strong> saves the current task, time and aircraft in a URL. See <a href="#evidence">viewer controls</a> and <a href="#build">setup notes</a>.</p>
 <h3 id="selected-reference-runs">Selected reference runs</h3>
 <table>
 <thead>
@@ -130,7 +131,52 @@ python agent/flight/run.py demo tracking --details
 <p>The original code and software documentation are available under the <a href="LICENSE">MIT License</a>.</p>
 <p>Third-party code, geographic data, fonts, pedestrian rigs and vehicle meshes retain their respective terms. See the <a href="scenes/index.html#credits">scene credits</a> and <a href="agent/flight/config/vehicles.json">vehicle inventory</a>. For permission to reuse project recordings, screenshots or other research data beyond their applicable source terms, contact the repository owner.</p>
 <h2 id="evidence">Replay viewer</h2>
-<p>Choose <strong>Air search</strong>, <strong>Ground search</strong> or <strong>Team tasks</strong> in the <a href="https://thisislt.github.io/Multi-UAV-Agent/#replay">reference viewer</a>. Use <strong>Aircraft</strong> to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.</p>
+<h3 id="full-tokyo-flight-records">Full Tokyo flight records</h3>
+<p>Open <strong>Full flight record</strong> under a video to inspect the aircraft at the displayed simulation time. A ground video frame between two exposures opens the earlier sensor sample. The inspector covers the full flight even where the video is an excerpt.</p>
+<table>
+<thead>
+<tr>
+<th>Flight</th>
+<th style="text-align: right;">Aircraft</th>
+<th>Sensor times</th>
+<th style="text-align: right;">Samples per aircraft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://thisislt.github.io/Multi-UAV-Agent/?flight=air&amp;actor=3&amp;frame=385&amp;module=comm#replay">Air search and evasion</a></td>
+<td style="text-align: right;">32</td>
+<td>0 to 149.8 s, every 0.2 s</td>
+<td style="text-align: right;">750</td>
+</tr>
+<tr>
+<td><a href="https://thisislt.github.io/Multi-UAV-Agent/?flight=static&amp;actor=20&amp;frame=50&amp;module=memory#replay">Stationary localization</a></td>
+<td style="text-align: right;">64</td>
+<td>0 to 48 s, every 0.4 s</td>
+<td style="text-align: right;">121</td>
+</tr>
+<tr>
+<td><a href="https://thisislt.github.io/Multi-UAV-Agent/?flight=moving&amp;actor=79&amp;frame=50&amp;module=plan#replay">Moving target tracking</a></td>
+<td style="text-align: right;">128</td>
+<td>0 to 60 s, every 0.4 s</td>
+<td style="text-align: right;">151</td>
+</tr>
+</tbody>
+</table>
+<p>Select the aircraft on the map or by ID. Enter a time in seconds or step through each sensor sample. Use <strong>Jump to event</strong> and the arrow buttons next to it to find a change in the selected module. <strong>Copy link</strong> preserves flight, aircraft, sample and module. <strong>View JSON</strong> shows the selected sample and its associated records. Times and identifiers belong to one flight.</p>
+<ul>
+<li><strong>Perception</strong> shows the current RGB preview, geometry, detections and observation records. Turn off detection boxes to inspect the camera image. Each 480 × 480 preview comes from the corresponding logged exposure. The original depth buffers stay in the local research archive.</li>
+<li><strong>Memory</strong> shows air tracks, source frames, last peer states and predictions, or the ground fleet's shared tracker. Select a ground track ID to inspect its history up to the current sample. Positions and velocities use X, altitude, Z in metres and metres per second.</li>
+<li><strong>Communication</strong> links air packets to senders, recipients, queries and replies. A delivery alone establishes no decision impact. For example, U03 received query 14947 at 77 s, issued report 14989 and sent reply 14990. The ground flights used shared observations. The stationary run had no explicit assignment messages. The moving run recorded claims and releases without per-recipient network timestamps.</li>
+<li><strong>Planning</strong> separates requests, replies and applied controls. Inspect the original prompt, attachments, response if retained, token usage and retries. A missing response remains empty. Ground planning uses one user message. Only the planner sent language prompts. The other modules exchanged structured data.</li>
+<li><strong>Execution</strong> shows control inputs, commands and the resulting state. Air records include four 0.05 s physics steps per command. The terminal ground view has no subsequent step.</li>
+<li><strong>Skills &amp; tools</strong> separates logged air tool calls from ongoing flight skills. Ground pilots selected policies at planning times. Their controller function traces include reconstructed arguments and outcomes.</li>
+</ul>
+<h4 id="record-sources">Record sources</h4>
+<p>The replay combines recorded observations, messages, commands and model receipts with deterministic reconstruction of intermediate tracker states and steering candidates. Replay used the archived controller, observations and recorded decisions. The resulting camera poses, decisions, communications and controls were checked against the run logs. Air camera and execution geometry are rounded to five decimal places, memory to four. The web viewer does not make model calls. Fleet sensing times and API latency are separate measurements. The archives do not provide independent timings for every module.</p>
+<p>The main branch contains the compressed structured records and map data. <a href="https://github.com/ThisIsLT/Multi-UAV-Agent/tree/bec9eaa2fefe508830597d05b187b4205afe09de">Replay media</a> contains per-aircraft previews and original Qwen image attachments. Image names are SHA-256 digests. For offline playback, use the <a href="#build">setup instructions</a>. Run <code>python tools/verify_records.py</code> in the full checkout to check the records.</p>
+<h3 id="reference-runs">Reference runs</h3>
+<p>Choose <strong>Reference runs</strong>, then <strong>Air search</strong>, <strong>Ground search</strong> or <strong>Team tasks</strong> in the <a href="https://thisislt.github.io/Multi-UAV-Agent/?run=air#replay">reference viewer</a>. Use <strong>Aircraft</strong> to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.</p>
 <h3 id="read-the-flight-paths">Read the flight paths</h3>
 <p>Air and ground maps show the route of each aircraft from the start of the flight to the displayed simulation time. Darker sections are newer. The oldest sections remain visible. Seeking backward removes later positions. Changing playback speed leaves the shading unchanged.</p>
 <p>The <strong>Trail age</strong> scale below each video map shows seconds before the current frame. Its ticks are closer in time near the present to make recent maneuvers easier to read. The air maps use the recorded 20 Hz positions, including the first 62 seconds before the clip. Ground routes join recorded positions at 0.4 s intervals and end at the displayed pose, interpolated halfway between samples when needed. The tracking chapters return to earlier simulation times to show different aircraft.</p>
@@ -197,9 +243,9 @@ python agent/flight/run.py demo tracking --details
 <p>The survey localized 476 vehicles and 484 people within their distance thresholds. Of those, 458 vehicles and 484 people also had the correct class. There were <a href="data/static-extra.csv">604 unmatched final reports</a>. A separate audit re-rendered the last representative view of each report and matched both the original color and depth hashes. Of these, 571 came from background geometry, 17 were extra parts of localized vehicles, 14 were vehicle parts classified as people and two were parts of missed vehicles. Instance masks were used for this offline review only.</p>
 <p>In the moving flight, 38 vehicles and 41 people met the full criterion. No physical subject had simultaneous tracking owners in the review. The <a href="data/moving-targets.csv">target table</a> includes a reason for each of the other 17 cases. Three were never localized, two lacked the correct class, nine lacked a qualifying observation by an exclusive owner and three lacked close following. The video selects pairs of successful examples and can revisit the same simulation times. The totals cover all requested actors.</p>
 <h3 id="inspect-a-model-request">Inspect a model request</h3>
-<p>Pause a video and select <strong>Inspect Qwen decisions</strong>. The viewer opens the most recent adopted decision for the displayed aircraft at that simulation time. Use the two menus to switch aircraft or inspect a different decision. The request and reply are recorded text. Original model input images are included for the featured aircraft and selected times. Each entry lists SHA-256 image hashes. The aircraft sample CSV files link simulation times, controls and decision IDs.</p>
+<p>Pause a video and select <strong>Inspect Qwen decisions</strong>. The viewer opens the most recent adopted decision for the displayed aircraft at that simulation time. Use the two menus to switch aircraft or inspect a different decision. The request and reply are recorded text. Original model input images are available for every archived request through the pinned media revision. Each entry lists SHA-256 image hashes. The aircraft sample CSV files link simulation times, controls and decision IDs.</p>
 <p>The <a href="data/flight-calls.csv">request log</a> retains unsuccessful attempts. The <a href="data/flight-usage.csv">per-aircraft averages</a> use all requests with provider usage fields, including metered responses that the controller rejected. Calls per aircraft count logical requests, with retries counted separately in the attempts column.</p>
-<p>The module timeline, communication traces and reference replay below use separate archived flights. Their aircraft IDs and clocks are local to those runs.</p>
+<p>The module timeline, example communication traces and reference runs use separate archived flights. Their aircraft IDs and clocks are local to those runs.</p>
 <h3 id="inspect-five-modules">Inspect five modules</h3>
 <p>Choose an aircraft in the <a href="https://thisislt.github.io/Multi-UAV-Agent/#timing">module timeline</a>. Each interval has 120 control cycles and three model requests. Select a column or jump to an event. Expand the record to compare a control decision with the previous command in flight. The chart uses simulation time. Sensing and control times are fleet measurements. Model latency is elapsed API time.</p>
 <ul>
@@ -524,6 +570,13 @@ python agent/flight/run.py demo tracking --details
 <h2 id="build">Setup notes</h2>
 <h3 id="choose-a-package">Choose a package</h3>
 <p>The <a href="https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip">source ZIP</a> includes the offline controllers, task configurations and tests. Use a <a href="https://github.com/ThisIsLT/Multi-UAV-Agent">full checkout</a> for the interactive viewer, media, pedestrian rigs and vehicle meshes. City tiles and terrain caches are separate downloads.</p>
+<h3 id="offline-flight-records">Offline flight records</h3>
+<p>The main checkout contains the structured logs. A current browser with gzip stream decompression can read them directly. To include all 224 camera previews and original prompt attachments offline, place the pinned <a href="https://github.com/ThisIsLT/Multi-UAV-Agent/archive/bec9eaa2fefe508830597d05b187b4205afe09de.zip">media archive</a> in a directory named <code>replay-media</code> next to <code>index.html</code>. Extract the archive so that <code>replay-media/media</code> and <code>replay-media/requests</code> are direct children. The viewer looks there when opened from disk or localhost.</p>
+<p>With Git, run these commands inside a fresh full checkout with no existing <code>replay-media</code> directory.</p>
+<pre><code class="language-sh">git clone --single-branch --branch replay-media https://github.com/ThisIsLT/Multi-UAV-Agent.git replay-media
+git -C replay-media checkout --detach bec9eaa2fefe508830597d05b187b4205afe09de
+</code></pre>
+<p>The media branch includes checksums in <code>streams.sha256</code> and <code>requests.sha256</code>. The site fetches a single aircraft preview when it is selected. The model attachments are loaded when needed.</p>
 <h3 id="check-the-installation">Check the installation</h3>
 <p>Run these commands from the repository root. The team tests use the standard library. Install <code>requirements.txt</code> before running the flight checks.</p>
 <pre><code class="language-sh">python -m unittest agent.yard.test_release agent.yard.aero.protocol_tests

@@ -34,8 +34,10 @@ function stop(){
  playWanted=false;v.pause();playing(false);
 }
 window.stopSky=stop;
+$('recordAir').onclick=()=>window.openFlightRecord('air',sec(index),unit<0?pairs[chapter()][0]:unit);
 $('inspectAir').onclick=()=>window.inspectPlans('air',sec(index),unit<0?pairs[chapter()]:[unit]);
 function start(){
+ window.stopFlightRecord?.();
  starting=false;$('skyStart').hidden=true;
  window.stopTimeline?.();pause();$('movie').pause();window.stopTrace?.();playing(true);
  if(v.ended&&pending===null){v.currentTime=0;tick(0)}

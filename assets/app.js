@@ -48,7 +48,8 @@ window.receiveFrames=([name,n,data])=>{chunks[name+'-'+n]=data};
 function frames(name,n){
  const id=name+'-'+n;
  if(chunks[id])return Promise.resolve(chunks[id]);
- const src='data/'+name+'/trace-'+n+'.js?v=6';
+ const src='data/'+name+'/trace-'+n+'.js?v=11';
+ if(name==='air')return readFlightData('legacy-'+id,src).then(row=>window.receiveFrames(row)).then(()=>chunks[id]);
  return script(src).then(()=>{
   if(!chunks[id]){delete loads[src];throw new Error('Missing replay data in '+src)}
   return chunks[id]
@@ -71,6 +72,7 @@ async function replayFrames(name,n,v){
  return data
 }
 function choose(name,at,user){
+ window.referenceRecords?.();
  if(!Object.hasOwn(runs,name))name='air';
  pause();key=name;run=runs[key];group=run.group;
  const air=group==='air',yard=group==='yard',ground=group==='ground',sum=run.summary;
@@ -353,6 +355,7 @@ function inspect(d){
  $('logBody').innerHTML='<div id="telemetry">'+metrics+'</div>'+html;
 }
 function modal(title,html){
+ window.stopFlightRecord?.();
  pause();$('dialogTitle').textContent=title;$('dialogContent').innerHTML=html;$('modal').showModal();$('dialogContent').scrollTop=0
 }
 $('close').onclick=()=>$('modal').close();
@@ -389,7 +392,7 @@ $('example').onclick=()=>{
  }
  modal('English agent input and output · '+cap(id),html)
 };
-function stopClips(){window.stopTimeline?.();window.stopSky?.();$('movie').pause(); window.stopTrace?.()}
+function stopClips(){window.stopFlightRecord?.();window.stopTimeline?.();window.stopSky?.();$('movie').pause(); window.stopTrace?.()}
 $('survey').onclick=()=>{
  if(group!=='yard'||!raw)return;
  $('modal').classList.add('expanded');

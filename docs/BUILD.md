@@ -4,6 +4,19 @@
 
 The [source ZIP](https://thisislt.github.io/Multi-UAV-Agent/downloads/multi-uav-agent-code.zip) includes the offline controllers, task configurations and tests. Use a [full checkout](https://github.com/ThisIsLT/Multi-UAV-Agent) for the interactive viewer, media, pedestrian rigs and vehicle meshes. City tiles and terrain caches are separate downloads.
 
+## Offline flight records
+
+The main checkout contains the structured logs. A current browser with gzip stream decompression can read them directly. To include all 224 camera previews and original prompt attachments offline, place the pinned [media archive](https://github.com/ThisIsLT/Multi-UAV-Agent/archive/bec9eaa2fefe508830597d05b187b4205afe09de.zip) in a directory named `replay-media` next to `index.html`. Extract the archive so that `replay-media/media` and `replay-media/requests` are direct children. The viewer looks there when opened from disk or localhost.
+
+With Git, run these commands inside a fresh full checkout with no existing `replay-media` directory.
+
+```sh
+git clone --single-branch --branch replay-media https://github.com/ThisIsLT/Multi-UAV-Agent.git replay-media
+git -C replay-media checkout --detach bec9eaa2fefe508830597d05b187b4205afe09de
+```
+
+The media branch includes checksums in `streams.sha256` and `requests.sha256`. The site fetches a single aircraft preview when it is selected. The model attachments are loaded when needed.
+
 ## Check the installation
 
 Run these commands from the repository root. The team tests use the standard library. Install `requirements.txt` before running the flight checks.

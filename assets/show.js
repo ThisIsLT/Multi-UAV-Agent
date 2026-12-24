@@ -66,7 +66,12 @@ $('inspectGround').onclick=()=>{
 };
 bind('filmTabs','film',selectFilm);
 $('begin').onclick=()=>video.play().catch(()=>{video.controls=true;$('begin').hidden=true});
-video.onplay=()=>{window.stopTimeline?.();window.stopSky?.();pause();stopTrace();video.controls=true;$('begin').hidden=true};
+$('recordGround').onclick=()=>{
+ const samples=titles[current].samples;
+ const [sim,pilot]=samples[Math.min(samples.length-1,Math.floor(time()*5+.00001))];
+ window.openFlightRecord(current,sim,pilot);
+};
+video.onplay=()=>{window.stopFlightRecord?.();window.stopTimeline?.();window.stopSky?.();pause();stopTrace();video.controls=true;$('begin').hidden=true};
 video.onemptied=()=>{video.controls=false;$('begin').hidden=false};
 video.onpause=video.ontimeupdate=video.onseeked=video.onloadedmetadata=sync;
 $('toTrace').onclick=openRecord;
@@ -190,7 +195,7 @@ $('earlier').onclick=()=>{stopTrace();selectEvent(index-1)};
 $('later').onclick=()=>{stopTrace();selectEvent(index+1)};
 $('animate').onclick=()=>{
  if(clock)return stopTrace();
- window.stopTimeline?.();window.stopSky?.();pause();video.pause();
+ window.stopFlightRecord?.();window.stopTimeline?.();window.stopSky?.();pause();video.pause();
  if(index===trace.events.length-1)selectEvent(0);
  value('animate','Pause');
  const advance=()=>{

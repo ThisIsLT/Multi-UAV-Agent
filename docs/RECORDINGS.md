@@ -1,6 +1,33 @@
 # Replay viewer
 
-Choose **Air search**, **Ground search** or **Team tasks** in the [reference viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay). Use **Aircraft** to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.
+## Full Tokyo flight records
+
+Open **Full flight record** under a video to inspect the aircraft at the displayed simulation time. A ground video frame between two exposures opens the earlier sensor sample. The inspector covers the full flight even where the video is an excerpt.
+
+| Flight | Aircraft | Sensor times | Samples per aircraft |
+| --- | ---: | --- | ---: |
+| [Air search and evasion](https://thisislt.github.io/Multi-UAV-Agent/?flight=air&actor=3&frame=385&module=comm#replay) | 32 | 0 to 149.8 s, every 0.2 s | 750 |
+| [Stationary localization](https://thisislt.github.io/Multi-UAV-Agent/?flight=static&actor=20&frame=50&module=memory#replay) | 64 | 0 to 48 s, every 0.4 s | 121 |
+| [Moving target tracking](https://thisislt.github.io/Multi-UAV-Agent/?flight=moving&actor=79&frame=50&module=plan#replay) | 128 | 0 to 60 s, every 0.4 s | 151 |
+
+Select the aircraft on the map or by ID. Enter a time in seconds or step through each sensor sample. Use **Jump to event** and the arrow buttons next to it to find a change in the selected module. **Copy link** preserves flight, aircraft, sample and module. **View JSON** shows the selected sample and its associated records. Times and identifiers belong to one flight.
+
+- **Perception** shows the current RGB preview, geometry, detections and observation records. Turn off detection boxes to inspect the camera image. Each 480 × 480 preview comes from the corresponding logged exposure. The original depth buffers stay in the local research archive.
+- **Memory** shows air tracks, source frames, last peer states and predictions, or the ground fleet's shared tracker. Select a ground track ID to inspect its history up to the current sample. Positions and velocities use X, altitude, Z in metres and metres per second.
+- **Communication** links air packets to senders, recipients, queries and replies. A delivery alone establishes no decision impact. For example, U03 received query 14947 at 77 s, issued report 14989 and sent reply 14990. The ground flights used shared observations. The stationary run had no explicit assignment messages. The moving run recorded claims and releases without per-recipient network timestamps.
+- **Planning** separates requests, replies and applied controls. Inspect the original prompt, attachments, response if retained, token usage and retries. A missing response remains empty. Ground planning uses one user message. Only the planner sent language prompts. The other modules exchanged structured data.
+- **Execution** shows control inputs, commands and the resulting state. Air records include four 0.05 s physics steps per command. The terminal ground view has no subsequent step.
+- **Skills & tools** separates logged air tool calls from ongoing flight skills. Ground pilots selected policies at planning times. Their controller function traces include reconstructed arguments and outcomes.
+
+### Record sources
+
+The replay combines recorded observations, messages, commands and model receipts with deterministic reconstruction of intermediate tracker states and steering candidates. Replay used the archived controller, observations and recorded decisions. The resulting camera poses, decisions, communications and controls were checked against the run logs. Air camera and execution geometry are rounded to five decimal places, memory to four. The web viewer does not make model calls. Fleet sensing times and API latency are separate measurements. The archives do not provide independent timings for every module.
+
+The main branch contains the compressed structured records and map data. [Replay media](https://github.com/ThisIsLT/Multi-UAV-Agent/tree/bec9eaa2fefe508830597d05b187b4205afe09de) contains per-aircraft previews and original Qwen image attachments. Image names are SHA-256 digests. For offline playback, use the [setup instructions](BUILD.md). Run `python tools/verify_records.py` in the full checkout to check the records.
+
+## Reference runs
+
+Choose **Reference runs**, then **Air search**, **Ground search** or **Team tasks** in the [reference viewer](https://thisislt.github.io/Multi-UAV-Agent/?run=air#replay). Use **Aircraft** to switch between agents. Each sample shows the selected aircraft's state, the actions it took and the messages available at that point.
 
 ## Read the flight paths
 
@@ -56,11 +83,11 @@ In the moving flight, 38 vehicles and 41 people met the full criterion. No physi
 
 ## Inspect a model request
 
-Pause a video and select **Inspect Qwen decisions**. The viewer opens the most recent adopted decision for the displayed aircraft at that simulation time. Use the two menus to switch aircraft or inspect a different decision. The request and reply are recorded text. Original model input images are included for the featured aircraft and selected times. Each entry lists SHA-256 image hashes. The aircraft sample CSV files link simulation times, controls and decision IDs.
+Pause a video and select **Inspect Qwen decisions**. The viewer opens the most recent adopted decision for the displayed aircraft at that simulation time. Use the two menus to switch aircraft or inspect a different decision. The request and reply are recorded text. Original model input images are available for every archived request through the pinned media revision. Each entry lists SHA-256 image hashes. The aircraft sample CSV files link simulation times, controls and decision IDs.
 
 The [request log](../data/flight-calls.csv) retains unsuccessful attempts. The [per-aircraft averages](../data/flight-usage.csv) use all requests with provider usage fields, including metered responses that the controller rejected. Calls per aircraft count logical requests, with retries counted separately in the attempts column.
 
-The module timeline, communication traces and reference replay below use separate archived flights. Their aircraft IDs and clocks are local to those runs.
+The module timeline, example communication traces and reference runs use separate archived flights. Their aircraft IDs and clocks are local to those runs.
 
 ## Inspect five modules
 

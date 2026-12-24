@@ -28,7 +28,7 @@ def docs():
     src=src.replace('](docs/BUILD.md)','](#build)')
     src=src.replace('](docs/RECORDINGS.md)','](#evidence)').replace('](docs/YARD.md)','](#yard)')
     for key,name in [('evidence','RECORDINGS'),('yard','YARD'),('models','MODELS'),('build','BUILD')]:
-        text=(ROOT/f'docs/{name}.md').read_text(encoding='utf-8')
+        text=(ROOT/f'docs/{name}.md').read_text(encoding='utf-8').replace('](BUILD.md)','](#build)')
         text=text.replace('](../','](').replace('](YARD.md)','](#yard)')
         text=re.sub(r'^(#+) ',r'#\1 ',text,flags=re.MULTILINE)
         src+='\n\n<a id="'+key+'"></a>\n\n'+text
@@ -74,7 +74,7 @@ def compact(rel):
     return (rel.startswith(('agent/','configs/','scenes/','docs/','tools/','assets/cities/','assets/architecture/','assets/inputs/'))
             and not rel.endswith('.glb')) or rel in {
             'requirements.txt','assets/mark.svg','assets/manrope.woff2','assets/manrope-OFL.txt',
-            'assets/main.css','assets/app.js','assets/fleet.js','assets/fleet.css','data/fleet.js','data/aircraft.csv','data/air-calls.csv',
+            'assets/records.css','assets/record-data.js','assets/record-media.js','assets/record-details.js','assets/records.js','assets/main.css','assets/app.js','assets/fleet.js','assets/fleet.css','data/fleet.js','data/aircraft.csv','data/air-calls.csv',
             'assets/timing.js','assets/timing.css','data/timing.js','assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/fleet/wall.jpg','data/flights.js','assets/plans.js','data/flight-calls.csv','data/flight-usage.csv','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
             'LICENSE','CITATION.cff','CITATION.bib','data/dispatch.json','README.md','.gitignore','.gitattributes'}
 

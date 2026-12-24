@@ -86,7 +86,9 @@ In the air and ground maps, each line follows an aircraft from takeoff to the di
 
 Open the [Tokyo and New York City gallery](https://thisislt.github.io/Multi-UAV-Agent/scenes/) to select a viewpoint or download its camera pose. Tokyo is the flight environment. New York City is available for viewing and rendering.
 
-In the [viewer](https://thisislt.github.io/Multi-UAV-Agent/#replay), choose a task and aircraft, then move the time slider. **View JSON** opens the selected sample. **Copy replay link** saves the current task, time and aircraft in a URL. See [viewer controls](docs/RECORDINGS.md) and [setup notes](docs/BUILD.md).
+In [Flight records](https://thisislt.github.io/Multi-UAV-Agent/#replay), select any of the 224 aircraft and enter a simulation time. The map and cameras follow the selected sample. Use the module buttons to inspect observations, memory, communication, model requests, execution and tool calls. Try a [query and reply](https://thisislt.github.io/Multi-UAV-Agent/?flight=air&actor=3&frame=385&module=comm#replay), a [shared track](https://thisislt.github.io/Multi-UAV-Agent/?flight=static&actor=20&frame=50&module=memory#replay) or a [tracking decision](https://thisislt.github.io/Multi-UAV-Agent/?flight=moving&actor=79&frame=50&module=plan#replay).
+
+Choose **Reference runs** for the earlier recordings. Select a task and aircraft, then move the time slider. **View JSON** opens the selected sample. **Copy replay link** saves the current task, time and aircraft in a URL. See [viewer controls](docs/RECORDINGS.md) and [setup notes](docs/BUILD.md).
 
 ### Selected reference runs
 

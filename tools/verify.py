@@ -5,6 +5,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import ast
+import base64
+import gzip
+import runpy
 import csv
 import json
 import re
@@ -93,7 +96,7 @@ def main():
         for file in BASE.rglob('*'):
             if not file.is_file():continue
             name=file.relative_to(BASE).as_posix()
-            if name=='manifest.sha256' or set(file.relative_to(BASE).parts).intersection({'.git','runs','.venv','__pycache__','node_modules'}):continue
+            if name=='manifest.sha256' or set(file.relative_to(BASE).parts).intersection({'.git','runs','.venv','__pycache__','node_modules','replay-media'}):continue
             require(name in expected,'Unexpected file in publication tree '+name)
     for rel,h in expected.items():
         p=BASE/rel
@@ -111,7 +114,9 @@ def main():
                 start=f.read(2)
                 f.seek(-2,2)
                 require(start==b'\xff\xd8' and f.read()==b'\xff\xd9','Invalid JPEG '+rel)
-                if rel.startswith('data/'):
+                if rel.startswith('data/records/'):
+                    require(jpeg_size(f)==(1350,1350),'Unexpected map resolution '+rel)
+                elif rel.startswith('data/'):
                     require(jpeg_size(f)==((2160,3840) if rel.startswith(('data/fleet/','data/demos/')) else (1280,1280)),'Unexpected demo resolution '+rel)
             continue
         if p.suffix in ('.woff2','.zip','.npz'):continue
@@ -123,6 +128,9 @@ def main():
                 json.loads(text)
         else:
             text=p.read_text(encoding='utf-8-sig')
+        if text.startswith('window.flightBlob('):
+            packed=json.loads('['+text.strip().split('(',1)[1][:-1]+']')
+            text=gzip.decompress(base64.b64decode(packed[1],validate=True)).decode('utf8')
         require(not pattern.search(text),'Review non-English or private content '+rel)
         if rel.startswith('agent/'):
             require(text.isascii(),'Check agent language '+rel)
@@ -134,6 +142,7 @@ def main():
             tags[rel]=parser.ids
             docs[rel]=parser.links
         if p.suffix=='.md':docs[rel]=re.findall(r'\]\(([^)]+)\)',text)
+    runpy.run_path(str(BASE/'tools/verify_records.py'))['main'](BASE)
     require(total<1000000000,'Site exceeds the Pages budget')
     count=0
     for rel,urls in docs.items():
@@ -190,7 +199,11 @@ def main():
     require(len(runs)==16 and len(read('data/english.json'))==13,'Missing runs or demos')
     require((BASE/'data/runs.js').read_text(encoding='utf8').startswith('window.receiveRuns('),'Loader')
     def wrapper(path):
-        return json.loads((BASE/path).read_text(encoding='utf8').strip().split('(',1)[1][:-1])
+        text=(BASE/path).read_text(encoding='utf8').strip()
+        if text.startswith('window.flightBlob('):
+            key,data=json.loads('['+text.split('(',1)[1][:-1]+']')
+            return json.loads(gzip.decompress(base64.b64decode(data,validate=True)))
+        return json.loads(text.split('(',1)[1][:-1])
     require(wrapper('data/runs.js')==runs,'Run catalog mismatch')
     require(json.loads((BASE/'assets/examples.js').read_text(encoding='utf8').split('=',1)[1])==read('data/english.json'),'Examples differ')
     for key,text in wrapper('assets/library.js').items():
