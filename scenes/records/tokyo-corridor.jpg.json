@@ -51,5 +51,9 @@
     "width": 1920,
     "height": 1080
   },
-  "sha256": "972dd601875445d64aa65483e911011a6e33764d7d9ee9312e0b9e9f4f1a905e"
+  "sha256": "ce88268557543fdca5a3f4a1aeb13ce7682744dba581925e79e3f0965a1e3722",
+  "display": {
+    "carriagewayFraction": 0.18,
+    "omittedBuildings": 35
+  }
 }

@@ -68,11 +68,59 @@ for (const [ring] of GEO.blocks) {
 }
 for (const park of GEO.parks) for (const ring of park.rings) flatPolygon(ring,0.15,0x647652);
 flatPolygon(GEO.centralPark.outline,0.25,0x698354);
+
+// The preview represents streets on one level. Clip that layer at the actual
+// footprints, including holes. Leave the source geography and heights intact.
+const clipping = window.polygonClipping;
+const buildings = REAL_BUILDINGS.filter(b=>Math.abs(b.cz)<=3000 && Math.abs(b.cx)<=2300 && b.height>0);
+const index = new Map();
+const cell = v=>Math.floor(v/64);
+function visit(bounds,fn) {
+  for(let i=cell(bounds.minX);i<=cell(bounds.maxX);i++)
+    for(let j=cell(bounds.minZ);j<=cell(bounds.maxZ);j++) fn(i+','+j);
+}
+const footprints = new Map();
+for(const b of buildings) {
+  footprints.set(b,b.polygons.map(p=>[p.outer,...p.holes].map(r=>r.map(v=>[v.x,v.z]))));
+  visit(b,key=>{
+    if (!index.has(key)) index.set(key,[]);
+    index.get(key).push(b);
+  });
+}
+function nearby(ring) {
+  const xs=ring.map(q=>q[0]), zs=ring.map(q=>q[1]);
+  const bounds={minX:Math.min(...xs),maxX:Math.max(...xs),minZ:Math.min(...zs),maxZ:Math.max(...zs)};
+  const found=new Set();
+  visit(bounds,key=>{
+    for(const b of index.get(key) || []) {
+      if(b.minX < bounds.maxX && b.maxX > bounds.minX && b.minZ < bounds.maxZ && b.maxZ > bounds.minZ)
+        found.add(footprints.get(b));
+    }
+  });
+  return [...found];
+}
+function rectangle([x,,z,w,,d],gap=.05) {
+  const a=w/2+gap,b=d/2+gap;
+  return [[x-a,z-b],[x+a,z-b],[x+a,z+b],[x-a,z+b]];
+}
+function outsideBuildings(entry) {
+  const bounds=rectangle(entry);
+  return !nearby(bounds).some(footprint=>clipping.intersection([bounds],footprint).length);
+}
 function street(x1,z1,x2,z2,w) {
   const d = Math.hypot(x2-x1,z2-z1);
   if (d < 1) return;
   const dx = (z2-z1)/d*w*0.5, dz = (x1-x2)/d*w*0.5;
-  flatPolygon([x1-dx,z1-dz,x1+dx,z1+dz,x2+dx,z2+dz,x2-dx,z2-dz],0.045,0x4e5156);
+  const strip=[[x1-dx,z1-dz],[x1+dx,z1+dz],[x2+dx,z2+dz],[x2-dx,z2-dz]];
+  const nearbyShapes=nearby(strip);
+  const exposed=nearbyShapes.length ? clipping.difference([strip],...nearbyShapes) : [[strip]];
+  for (const polygon of exposed) {
+    const [outer,...holes]=polygon.map(r=>r.map(([x,z])=>new T.Vector2(x,z)));
+    const faces=T.ShapeUtils.triangulateShape(outer,holes);
+    const vertices=outer.concat(...holes);
+    const color=new T.Color(0x4e5156);
+    for (const f of faces) for(const i of f) point(vertices[i].x,.045,vertices[i].y,color,0,-1);
+  }
 }
 for (const {x,segs} of GEO.avenues) for (const {z0,z1,w} of segs) street(x,z0,x,z1,w);
 for (const {z,segs} of GEO.streets) for (const [x0,x1,,w] of segs) street(x0,z,x1,z,w);
@@ -80,9 +128,8 @@ for (const road of GEO.roads) {
   const p=road[5];
   for (let j=2; j<p.length; j+=2) street(p[j-2],p[j-1],p[j],p[j+1],road[1]);
 }
-const roofUnits = [];
-for (const b of REAL_BUILDINGS) {
-  if (Math.abs(b.cz)>3000 || Math.abs(b.cx)>2300 || b.height<=0) continue;
+const roofUnits = [], hosts = [];
+for (const b of buildings) {
   const h = b.height;
   const glass = h>95 && ((b.year>=1960 && rnd()>.17) || rnd()>.62);
   const wall = new T.Color(glass ? pick([0xbbcfda,0x9cbad1,0x657686,0xa4b3ba]) : pick(colors));
@@ -114,6 +161,7 @@ for (const b of REAL_BUILDINGS) {
       roofUnits.push([b.cx+(k-(n-1)*.5)*2.5,h,b.cz-size*.28,2,1+2*rnd(),1.9]);
     }
     if(rnd()>.72)roofUnits.push([b.cx+size*.23,h,b.cz+size*.18,.45,5+6*rnd(),.45]);
+    while(hosts.length<roofUnits.length) hosts.push(b);
   }
 }
 const geometry=new T.BufferGeometry();
@@ -140,20 +188,26 @@ facade.onBeforeCompile=shader=>{
   ].join('\n'));
 };
 mesh(geometry,facade);
-function instances(shape, entries, palette) {
-  const m=new T.InstancedMesh(shape, new T.MeshLambertMaterial(), entries.length);
+function instances(shape, entries, palette, keep=()=>true) {
+  // Assign colors before filtering so rejected details do not change the
+  // placement or color of unrelated objects in the seeded scene.
+  const colors=entries.map(()=>new T.Color(pick(palette)));
+  const selected=entries.map((entry,i)=>i).filter(i=>keep(entries[i],i));
+  const m=new T.InstancedMesh(shape, new T.MeshLambertMaterial(), selected.length);
   const dummy=new T.Object3D();
-  entries.forEach(([x,y,z,sx,sy,sz],i)=>{
+  selected.forEach((j,i)=>{
+    const [x,y,z,sx,sy,sz]=entries[j];
     dummy.position.set(x,y+sy/2,z);
     dummy.scale.set(sx,sy,sz);
     dummy.updateMatrix();
     m.setMatrixAt(i,dummy.matrix);
-    m.setColorAt(i,new T.Color(pick(palette)));
+    m.setColorAt(i,colors[j]);
   });
   m.castShadow=m.receiveShadow=true;
   scene.add(m);
 }
-instances(new T.BoxGeometry(),roofUnits,[0xc7c8c8,0x93999e,0xc6bcaa,0x777a7d]);
+instances(new T.BoxGeometry(),roofUnits,[0xc7c8c8,0x93999e,0xc6bcaa,0x777a7d],
+  (entry,i)=>clipping.difference([rectangle(entry)],footprints.get(hosts[i])).length===0);
 const cars=[];
 for (const {z,segs} of GEO.streets) {
   if(Math.abs(z)>1600) continue;
@@ -173,7 +227,7 @@ for (const {x,segs} of GEO.avenues) {
     }
   }
 }
-instances(new T.BoxGeometry(),cars,[0xf3ab1f,0xcccaca,0xa21d24,0x651812,0xffffff,0x172634,0x21242a,0x565459,0xd7d9dc]);
+instances(new T.BoxGeometry(),cars,[0xf3ab1f,0xcccaca,0xa21d24,0x651812,0xffffff,0x172634,0x21242a,0x565459,0xd7d9dc],outsideBuildings);
 const crowns=[];
 for(let i=0;i<REAL_TREES.length;i+=2) {
   const x=REAL_TREES[i],z=REAL_TREES[i+1];
@@ -182,6 +236,7 @@ for(let i=0;i<REAL_TREES.length;i+=2) {
   crowns.push([x,2,z,sz,sz*1.2,sz]);
 }
 instances(new T.IcosahedronGeometry(.5,1),crowns,[0x426332,0x67804d,0x5d7c3d,0x7e9147]);
+instances(new T.CylinderGeometry(.35,.5,1,6),crowns.map(([x,,z])=>[x,-.2,z,.42,3.5,.42]),[0x655449]);
 const water=mesh(new T.PlaneGeometry(20000,20000),new T.MeshLambertMaterial({color:0x487691}),false);
 water.rotation.x=-Math.PI/2;
 water.position.y=-1;

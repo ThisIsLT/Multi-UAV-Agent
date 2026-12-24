@@ -24,6 +24,7 @@ const { chromium } = require('playwright');
 const sourcePath = await realpath(source);
 const base = 'http://127.0.0.1';
 const roots = new Map([[city.id, sourcePath]]);
+let display;
 if (city.id === 'nyc') {
   roots.set('three', await realpath(path.resolve(path.dirname(require.resolve('three')), '..')));
 } else {
@@ -33,6 +34,9 @@ if (city.id === 'nyc') {
       manifest.origin?.lat !== city.lat) {
     throw new Error('Tokyo tile format, size or geographic origin differs from catalog.json.');
   }
+  const {tokyoDisplay}=await import('./tokyo.mjs');
+  display=await tokyoDisplay(path.join(sourcePath,'tiles','tokyo'),manifest);
+  console.log('Tokyo display omitted '+display.omitted.length+' footprints in '+display.replacements.size+' tiles.');
 }
 await mkdir(output, {recursive:true});
 const mime = {
@@ -49,7 +53,12 @@ async function handle(route) {
       return route.fulfill({contentType:'text/html', body:
         '<!doctype html><html lang="en"><title>Midtown preview</title>' +
         '<style>body{margin:0;overflow:hidden}</style>' +
+        '<script src="/polygon-clipping.js"></script>' +
         '<script type="module" src="/manhattan.mjs"></script></html>'});
+    }
+    if (mode === 'nyc' && url.pathname === '/polygon-clipping.js') {
+      const file = require.resolve('polygon-clipping/dist/polygon-clipping.umd.min.js');
+      return route.fulfill({contentType:'text/javascript',path:file});
     }
     if (mode === 'nyc' && url.pathname === '/manhattan.mjs') {
       return route.fulfill({contentType:'text/javascript',path:path.join(here, 'manhattan.mjs')});
@@ -60,7 +69,8 @@ async function handle(route) {
     const file = await realpath(path.resolve(root,tail.join('/') || 'index.html'));
     const rel = path.relative(root,file);
     if (path.isAbsolute(rel) || rel.startsWith('..')) return route.abort();
-    let body = await readFile(file);
+    let body = (mode==='tokyo' && tail.length===3 && tail[0]==='tiles' && tail[1]==='tokyo'
+      ? display.replacements.get(tail[2]) : null) ?? await readFile(file);
     if (mode === 'nyc-native') {
       if (url.pathname === '/nyc/') {
         body = body.toString().replaceAll(
@@ -121,6 +131,7 @@ try {
     const digest = createHash('sha256').update(bytes).digest('hex');
     const target = path.join(output,view.file);
     const record = {mode,view,actual,angles,viewport:catalog.viewport,sha256:digest};
+    if (mode === 'tokyo') record.display = {carriagewayFraction:0.18, omittedBuildings:display.omitted.length};
     await writeFile(target,bytes);
     await writeFile(target + '.json',JSON.stringify(record,null,2) + '\n');
     console.log('Rendered ' + view.file + ' and camera record.');

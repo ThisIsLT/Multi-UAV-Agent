@@ -66,7 +66,7 @@ for (const city of catalog.cities) {
     assert.deepEqual(record.viewport,catalog.viewport);
     assert.deepEqual(record.view,view);
     const {actual,angles,sha256} = record;
-    captures[view.file] = {actual,angles,sha256};
+    captures[view.file] = {actual,angles,sha256,...(record.display ? {display:record.display} : {})};
     const geometry = describe(view,city.gridNorthDeg);
     for (const [key,value] of Object.entries(geometry)) {
       if (value === null) assert.equal(record.angles[key],null);

@@ -40,8 +40,8 @@ function selectFilm(key){
  if(key!==current){
   video.controls=false;$('begin').hidden=false;
   video.pause();current=key;
-  video.poster='data/demos/'+key+'.jpg';
-  video.src='data/demos/'+key+'.mp4';video.load();
+  video.poster='data/demos/'+key+'.jpg?v=8';
+  video.src='data/demos/'+key+'.mp4?v=8';video.load();
  }
  tabs('filmTabs','film',key);
  video.setAttribute('aria-label',title);
@@ -71,14 +71,14 @@ $('capture').onclick=()=>{
 };
 bind('filmTabs','film',selectFilm);
 $('begin').onclick=()=>video.play().catch(()=>{video.controls=true;$('begin').hidden=true});
-video.onplay=()=>{window.stopSky?.();pause();stopTrace();video.controls=true;$('begin').hidden=true};
+video.onplay=()=>{window.stopTimeline?.();window.stopSky?.();pause();stopTrace();video.controls=true;$('begin').hidden=true};
 video.onemptied=()=>{video.controls=false;$('begin').hidden=false};
 video.onpause=video.ontimeupdate=video.onseeked=video.onloadedmetadata=sync;
 $('sync').onclick=$('toTrace').onclick=openRecord;
+$('cycleMap').onclick=openRecord;
 selectFilm(current);
 const figures={
  agent:'Perception supplies observations. Communication delivers peer reports. Memory stores local tracks. Planning selects a skill and tool. Execution checks the proposal and issues flight and camera commands.',
- timing:'While Qwen evaluates a request, the controller continues with the previous plan. Each 250 ms cycle has five physics steps. Sensing and control run in sequence within the cycle.',
  exchange:'U58 broadcasts a sighting. U36 updates its track, selects a cover route and asks for a more recent observation. The reply references a report already sent.'
 };
 function figure(id){
@@ -95,15 +95,15 @@ function table(cols,rows){
 }
 function detail(label,v){return '<details><summary>'+clean(label)+'</summary><pre>'+pretty(v)+'</pre></details>'}
 function shot(id,caption){
- return '<a class="camera" target="_blank" rel="noopener" href="data/views/'+id+'.jpg"><img alt="'+clean(caption)+'" src="data/views/'+id+'.jpg"><span>'+clean(caption)+' · '+id+'</span></a>';
+ return '<a class="camera" target="_blank" rel="noopener" href="data/views/'+id+'.jpg?v=8"><img alt="'+clean(caption)+'" src="data/views/'+id+'.jpg?v=8"><span>'+clean(caption)+' · '+id+'</span></a>';
 }
 const cameraPair=(c,t)=>['F','D'].map(name=>c.receiver+'-'+name+String(Math.round(t*4)).padStart(4,'0'));
-const pictures=(ids,labels)=>'<div class="stills">'+ids.map((v,i)=>shot(v,labels[i])).join('')+'</div><small>HD reconstruction from recorded poses. Open a view to inspect it at full resolution.</small>';
+const pictures=(ids,labels)=>'<div class="stills">'+ids.map((v,i)=>shot(v,labels[i])).join('')+'</div><small>HD reconstruction from recorded poses with adjusted street geometry and facades. Select a view for full resolution.</small>';
 function showInputs(c){
  return '<p class="prompt">'+clean(c.prompt)+'</p><small>'+clean(c.promptFormat)+'</small><div class="attachments">'+c.images.map(v=>{
  const file=v.path.split('/').pop();
  return '<a target="_blank" rel="noopener" title="SHA-256 '+v.sha256+'" href="assets/inputs/'+file+'"><img alt="'+file+'" src="assets/inputs/'+file+'">'+file+'</a>';
- }).join('')+'</div><small>Original request images at native resolution on opening. Teammates exchange reports. These images come from the aircraft making the request.</small>'+
+ }).join('')+'</div><small>Original input images from the requesting aircraft, with the original scene geometry. Select an image to see it at native resolution.</small>'+
  '<details><summary>Compare HD views at the same camera poses</summary>'+pictures(cameraPair(c,c.request),['Forward','Downward'])+'</details>';
 }
 let trace=cases[0],index=0,clock;
@@ -186,11 +186,16 @@ function pickCase(id){
 }
 $('caseTabs').innerHTML=cases.map((c,i)=>'<button data-case="'+i+'">'+clean(c.title)+'</button>').join('');
 bind('caseTabs','case',pickCase);pickCase(0);
+$('cycleCase').onclick=()=>{
+ stopClips();
+ const i=cases.findIndex(c=>c.id===$('cycleCase').dataset.rid);
+ if(i>=0){pickCase(i);selectEvent(trace.events.findIndex(e=>e.title==='Qwen request'))}
+};
 $('earlier').onclick=()=>{stopTrace();selectEvent(index-1)};
 $('later').onclick=()=>{stopTrace();selectEvent(index+1)};
 $('animate').onclick=()=>{
  if(clock)return stopTrace();
- window.stopSky?.();pause();video.pause();
+ window.stopTimeline?.();window.stopSky?.();pause();video.pause();
  if(index===trace.events.length-1)selectEvent(0);
  value('animate','Pause');
  const advance=()=>{

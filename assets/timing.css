@@ -1,0 +1,81 @@
+#timing{width:min(94%,1200px);max-width:1200px}
+#figTabs a{font-size:15px}
+#moduleWindow{overflow-x:auto;overscroll-behavior-inline:contain}
+#modulePlot{position:relative;min-width:1060px;cursor:crosshair}
+#moduleChart{display:block;width:100%;height:auto}
+#cycleHighlight{position:absolute;top:13.453%;height:73.767%;width:.69048%;border-inline:1.8px solid #b24807;background:#f4a41e2b;pointer-events:none}
+#cycleHighlight:before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #b24807}
+#cycleControls,.cycleLinks{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:14px}
+#cycleControls{border-block:1px solid var(--line);padding:11px 12px;margin-top:12px;background:var(--ice)}
+#cycleControls button,#cycleControls select{border:1px solid #c7d2db;border-radius:4px;font-weight:500;height:34px;padding:0 10px}
+#cycleControls button:disabled{color:#98a3ac}
+#cycleControls #cyclePlay{min-width:65px;background:#155781;color:white}
+#cycleControls #cyclePlay:hover{background:#0d4567}
+#cyclePrev,#cycleNext{font-size:21px!important;line-height:1}
+#cycleTime{font:600 15px var(--mono);min-width:76px;text-align:center;color:#8a390d}
+#cycleRange{flex:1;min-width:135px;accent-color:#185c8b}
+#cycleJump{width:250px;max-width:100%}
+#episodeNote{font-size:15px;margin:15px 0;color:#334659}
+#moduleReadout{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line);font-size:14px}
+#moduleReadout>div{padding:12px 10px 14px;overflow-wrap:anywhere}
+#moduleReadout>div+div{border-left:1px solid var(--line)}
+#moduleReadout h4,#cycleRecords h4{margin:0 0 6px;font-size:15px;color:#174d77}
+#moduleReadout h4:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#107a74;margin:0 7px 2px 0}
+#moduleReadout strong,#moduleReadout span{display:block}
+#moduleReadout span{color:#44586b;font-size:13px;margin-top:3px}
+#cycleEvidence{font-size:14px;margin:14px 0}
+#cycleEvidence summary{cursor:pointer;color:#174d77;font-weight:600}
+#cycleRecords{padding:6px 1px 0}
+#cycleRecords h4{margin-top:15px}
+#cycleRecords .wide{overflow:auto;max-height:262px}
+#cycleRecords table{width:100%}
+#cycleRecords th{position:sticky;top:0}
+.cycleLinks{gap:6px 23px;margin:14px 0 7px}
+.timingNote{font-size:14px;color:var(--muted);margin:6px 0}
+@media(max-width:980px){
+ #moduleReadout{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #moduleReadout>div+div{border-left:0}
+ #cycleRange{min-width:100%;order:1;margin:5px 0}
+}
+@media(max-width:620px){
+ #timing{width:92%}
+ #moduleReadout{grid-template-columns:1fr}
+ #moduleReadout>div{display:grid;grid-template-columns:42% 1fr;padding:9px 2px}
+ #moduleReadout>div+div{border-top:1px solid var(--line)}
+ #moduleReadout h4{font-size:14px;margin:0}
+ #moduleReadout span{grid-column:2}
+ #cycleControls{padding:9px 5px;gap:6px}
+ #cycleControls select{padding:0 4px}
+ #cycleJump{width:100%}
+ #cycleRange{order:0}
+ #cycleSpeed{order:-1}
+ #cycleControls button,#cycleControls output{order:-2}
+ .cycleLinks{justify-content:flex-start}
+}
+
+.timeScale,.cycleTicks,.miniBand{display:flex;align-items:center;font-size:14px}
+.timeScale{justify-content:space-between;margin-bottom:8px;color:#365572;font-variant-numeric:tabular-nums}
+.timeScale button{color:#185981;font-weight:600;padding:3px}
+#cycleMagnifier{--legend:161px;border-top:1px solid var(--line)}
+.cycleTicks{padding:9px 0;color:#46586a;font-variant-numeric:tabular-nums}
+.cycleTicks b{flex:1;text-align:left;font-weight:500}
+.cycleTicks span,.miniBand>div{width:var(--legend);flex:none}
+.miniBand{height:66px;border-block-start:1px solid #d9e6ed}
+.miniBand>div span{display:block;font-size:13px;color:#445565}
+.miniBand button{height:100%;padding:9px 0;flex:1;min-width:0;display:flex;align-items:flex-end;border-left:1px solid white;background:#f3f7fa}
+.miniBand button:nth-child(4n+2){border-left-color:#cfdee8}
+.miniBand button[aria-current=true],.miniBand button:hover{background:#f9d89d;border-left-color:#ad450a}
+.miniBand i{display:grid;place-items:center;width:100%;background:#266097;color:white;font-style:normal;font-weight:600}
+.miniBand .band1,.miniBand .follow,.miniBand .watch{background:#067b74}
+.miniBand .band3{background:#4884ae}
+.miniBand .adopted,.miniBand .locate{background:#aa480e}
+.miniBand .search{background:#536e87}
+#cycleMagnifier small{display:block;text-align:left;font-size:13px;color:#445565;margin-top:10px}
+@media(max-width:560px){
+ #cycleMagnifier{--legend:108px}
+ .cycleTicks,.miniBand,.miniBand>div span,.timeScale{font-size:12px}
+ .miniBand>div span{font-size:11px}
+ .miniBand i{font-size:10px}
+ .cycleTicks b{font-size:10px}
+ .timeScale button{font-size:12px}
+}

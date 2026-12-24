@@ -27,6 +27,7 @@ The check verifies the offline configuration, JPEG dimensions and SHA-256 digest
 | [sources.json](sources.json) | Upstream revisions, authors, code notices and SHA-256 comparisons for selected source files |
 | [bridge.mjs](bridge.mjs) | Convert between angles and look points, transform local displacements, and control or read a Three.js camera |
 | [capture.mjs](capture.mjs) | Load a local scene in a private headless browser, apply presets, capture JPEGs and write camera records |
+| [tokyo.mjs](tokyo.mjs) | Prepare an in-memory display layer from Tokyo format 7 tiles |
 | [manhattan.mjs](manhattan.mjs) | Render Midtown footprints, roofs, streets, parks and tree locations with procedural materials and shadows |
 | [index.html](index.html), [gallery.js](gallery.js), [gallery.css](gallery.css) | Offline gallery, keyboard controls, full-resolution views and pose exports |
 | [check.mjs](check.mjs) | Validate the configuration, images and records using Node.js built-ins |
@@ -68,7 +69,7 @@ Keep downloaded projects, compiled tiles, browser binaries and dependencies outs
 
 ### Optional dependencies
 
-Use Node.js 22 or later, Git, npm and a browser with WebGL 2. The [package manifest](package.json) pins Playwright and Three.js.
+Use Node.js 22 or later, Git, npm and a browser with WebGL 2. The [package manifest](package.json) pins Playwright, Three.js and polygon-clipping.
 
 ```sh
 npm --prefix scenes install
@@ -90,6 +91,8 @@ node scenes/capture.mjs nyc ../scene-nyc ../renders-nyc
 ```
 
 Append `midtown`, `east`, `grid` or `evening` for one preset. The renderer loads the upstream building and tree decoders, their compressed data and the city geography module from `js/`. It triangulates building outlines and uses reported roof heights. Glazing, equipment, vehicle shapes, tree crowns and lighting are illustrative. The preview omits moving traffic, the player and the full upstream effects pipeline.
+
+The renderer treats streets as a single surface. It uses [polygon-clipping](https://github.com/mfogel/polygon-clipping) to trim road surfaces at building footprints and keep vehicles outside walls. Each rooftop fixture must fit on its host roof, clear of courtyards. The preview does not model underpasses or provide a routable street network.
 
 An experimental `nyc-native` mode instruments the camera update in a served copy of the upstream program. It uses the installed Three.js package in place of the remote development build. The original checkout remains unchanged. The WebGPU renderer did not deliver a verified frame in the release test. All New York gallery images use the tested `nyc` mode. See the [upstream demo](https://mrdoob.github.io/slop-newyork/) for the original interactive city.
 
@@ -113,6 +116,8 @@ node scenes/capture.mjs tokyo ../scene-tokyo/dist ../renders-tokyo
 Adjust the return path if your checkout uses a different directory name. Upstream estimates several gigabytes for the Tokyo downloads. The build must contain `index.html`, the renderer assets, textures and `tiles/tokyo/manifest.json`. Our manifest used 256 m tiles, format 7, and the station origin above. The gallery capture radius was 1,900 m. The compiled bounds in the catalog describe this tile build. The experiment's flight area is configured separately.
 
 Append `station`, `corridor`, `detail` or `evening` for one camera. On slower machines increase `FLEET_SETTLE_MS` to allow imagery to load. Inspect the image as well as the tile count. The capture program checks for missing local resources and camera hook failures.
+
+The gallery uses the [street overlap test](../agent/flight/flight16x48/streets.mjs) across tile boundaries. For display it drops a building when at least 18% of its sampled footprint overlaps the carriageway. The supplied build omits 35 structures across 26 tiles. A two-dimensional overlap can also represent a real crossing at different elevations. The filter only changes the tiles served to the capture browser. The archived sensor inputs, source tiles and evaluation results stay intact.
 
 ## Data and credits
 

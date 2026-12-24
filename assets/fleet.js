@@ -28,7 +28,7 @@ function stop(){
 window.stopSky=stop;
 function start(){
  starting=false;$('skyStart').hidden=true;
- pause();$('movie').pause();window.stopTrace?.();playing(true);
+ window.stopTimeline?.();pause();$('movie').pause();window.stopTrace?.();playing(true);
  if(v.ended&&pending===null){v.currentTime=0;tick(0)}
  v.play().catch(error=>{if(error.name!=='AbortError'){playing(false);$('waitSky').hidden=true}});
 }
@@ -50,7 +50,7 @@ function load(view,u=-1){
  if(view!=='single')lastMap=view;
  mode=view;unit=u;
  pilot.value=u<0?'':String(u);
- const asset=u<0?view:'bank'+Math.floor(u/8),src='data/fleet/'+asset+'.mp4';
+ const asset=u<0?view:'bank'+Math.floor(u/8),src='data/fleet/'+asset+'.mp4?v=8';
  const dual=unit>=0;
  tabs('skyViews','sky',view);
  $('skyReturn').hidden=!dual;
@@ -68,7 +68,7 @@ function load(view,u=-1){
   write('waitSky','Loading video…');
   $('waitSky').hidden=starting&&!dual;
   if(dual||!starting){starting=false;$('skyStart').hidden=true}
-  v.poster=dual?'':'data/fleet/'+view+'.jpg';
+  v.poster=dual?'':'data/fleet/'+view+'.jpg?v=8';
   pending=starting?null:index;
   v.preload=starting?'none':'auto';v.src=src;v.load();
   v.playbackRate=+$('skySpeed').value;

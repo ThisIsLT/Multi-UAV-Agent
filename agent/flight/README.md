@@ -65,6 +65,12 @@ Use `python build_surveys.py air` or `python build_surveys.py ground` to generat
 
 Keep the generated rasters with their source tile versions. The archived ground layouts used a separate semantic road survey. Rebuilding that layer from the mesh may change parking locations and routes even with the same seed. Preserve the upstream map, imagery and database notices when redistributing derivatives.
 
+### Reconstruct the display layer
+
+For an offline illustration, point `FLEET_MESH` at a new, empty directory and run `node flight16x48/airtiles.mjs --presentation`. The [street filter](flight16x48/streets.mjs) samples footprints against carriageways across tile boundaries, omits structures with at least 18% overlap and smooths road grades. It adjusts water and bridge elevations for the Tokyo Station display. Both renderers recognize `display.json` in this cache and load the [display shader](flight16x48/display.glsl). The audit file lists the excluded source objects by tile and zero-based index.
+
+These are visual approximations. The overlap test can also suppress real structures at different elevations. Keep this cache separate from sensor inputs, collision surveys and evaluation. Restore the original `FLEET_MESH` setting before a simulation.
+
 ## Run and audit
 
 Choose one of the following commands after preparing the required assets. Give each run a unique name. These examples limit recording to 12 simulated seconds.

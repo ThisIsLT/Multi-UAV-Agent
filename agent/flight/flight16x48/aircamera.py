@@ -11,6 +11,12 @@ try:
 except ImportError:
     glmod=None  # The CPU fixtures never construct a renderer.
 
+# Only opt in when rendering a separate presentation mesh.
+if (CACHE/'display.json').is_file():
+    _shader=Path(__file__).with_name('display.glsl')
+    city=city.split('void main()')[0]+_shader.read_text(encoding='ascii')
+    sky_f=sky_f.replace('vec3(.26,.55,.83)','vec3(.29,.52,.75)')
+
 def ortho():
     root=TOKYO/'ortho/tokyo'
     meta=json.loads((root/'index.json').read_bytes())

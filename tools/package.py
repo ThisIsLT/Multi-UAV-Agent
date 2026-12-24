@@ -75,7 +75,7 @@ def compact(rel):
             and not rel.endswith('.glb')) or rel in {
             'requirements.txt','assets/mark.svg','assets/manrope.woff2','assets/manrope-OFL.txt',
             'assets/main.css','assets/app.js','assets/fleet.js','assets/fleet.css','data/fleet.js','data/aircraft.csv','data/air-calls.csv',
-            'assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/demos/flight.jpg','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
+            'assets/timing.js','assets/timing.css','data/timing.js','assets/show.css','assets/show.js','data/show.js','data/usage.csv','data/demos/flight.jpg','index.html','assets/examples.js','data/runs.js','data/review.js','assets/library.js','data/english.json','data/runs.json','data/decisions.csv',
             'CITATION.cff','CITATION.bib','data/dispatch.json','README.md','.gitignore','.gitattributes'}
 
 def make_zip(dest,entries,full=False):

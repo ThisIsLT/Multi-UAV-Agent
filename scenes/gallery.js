@@ -30,7 +30,7 @@
     get('place').textContent = city.district + '  /  ' + (current + 1) + ' of ' + city.views.length;
     get('shot').textContent = view.title;
     get('note').textContent = view.alt;
-    const { actual, angles, sha256 } = window.FLEET_CAPTURES[view.file];
+    const { actual, angles, sha256, display } = window.FLEET_CAPTURES[view.file];
     const rows = [
       ['Position (m)', view.from.join(', ')],
       ['Look point (m)', view.at.join(', ')],
@@ -50,7 +50,7 @@
     const pose = {
       city:city.id, unit, gridNorthDeg:city.gridNorthDeg, frame:city.frame,
       origin:city.origin, vertical:city.vertical, ...(tokyo ? {lon:city.lon, lat:city.lat} : {}),
-      view, actual, angles, viewport, sha256, renderer:city.renderer, upstream:city.upstream,
+      view, actual, angles, viewport, sha256, display, renderer:city.renderer, upstream:city.upstream,
       revision:city.revision, revisionScope:city.revisionScope, author:city.author
     };
     get('pose').href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pose,null,2) + '\n');
@@ -103,4 +103,3 @@
   const params = new URLSearchParams(location.search);
   selectCity(params.get('city'),params.get('view'),false);
 })();
-

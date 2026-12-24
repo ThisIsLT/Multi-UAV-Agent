@@ -37,6 +37,17 @@ Choose a [recording](https://thisislt.github.io/Multi-UAV-Agent/#demos), then us
 
 The air video uses illustrative facades, an external camera and enlarged aircraft in some shots. Its clock shows simulation time. District B uses a different run and has no matching map in the viewer. The ground video uses evaluation overlays to identify the same vehicle across camera views. The vehicle outline and route are for inspection only. The team video illustrates winch motion and interpolates between recorded rounds.
 
+The public HD reconstructions use a separate [display layer](../agent/flight/README.md#reconstruct-the-display-layer). In the 56 Tokyo flight tiles it omits 19 of 6,199 footprints that overlap a carriageway by at least 18%. The full city gallery covers a larger area. The team task views also adjust three bridge decks. The source tiles, flight paths, model attachments and evaluation records remain unchanged.
+
+## Inspect five modules
+
+Choose an aircraft in the [module timeline](https://thisislt.github.io/Multi-UAV-Agent/#timing). Each interval has 120 control cycles and three model requests. Select a column or jump to an event. Expand the record to compare a control decision with the previous command in flight. The chart uses simulation time. Sensing and control times are fleet measurements. Model latency is elapsed API time.
+
+- [U11, 53 to 83 s](../assets/architecture/timing.svg) shows local detections, requests to follow and a change of track after a report from U00.
+- [U36, 395 to 425 s](../assets/architecture/timing36.svg) shows an interval with no onboard detections. The aircraft uses reports from its own team, including U58's alert at 409.25 s.
+
+The [timeline data](../data/timing.js) include observation identifiers, local tracks, packet numbers and command references. Memory updates count keys with fresh evidence in a replay of the local inbox and observations. A packet counts as read when the receiving controller consumes it. A track reference requires an explicit source or route reference. The two counts measure different events.
+
 ## Follow a decision
 
 Open the [five-module trace](https://thisislt.github.io/Multi-UAV-Agent/#trace). The numbered events use simulation time. **Play events** slows the sequence for reading. Select a number for the input, output and source reference. **Map** jumps to the aircraft that performed the selected step. For a query and its reply, follow the sender and the receiving inbox separately. **Timing, packets and source records** shows cycle durations, the active request, delivery times and original image hashes.

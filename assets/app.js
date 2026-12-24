@@ -102,13 +102,13 @@ async function seek(k){
   $('survey').hidden=$('plot').hidden=true;positions=[];
  },180);
  try{
-  const [data,bg]=await Promise.all([frames(key,n),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg?v=6'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
+  const [data,bg]=await Promise.all([frames(key,n),picture(group==='yard'?src+(mode?'-map.jpg':'-oblique.jpg?v=8'):'assets/'+group+'-relief.jpg'),n?frames(key,n-1):null]);
   if(v!==version)return;
   focus=data[tick%run.chunk];map(focus,bg);inspect(focus);$('raw').disabled=false;
   if(playing){
    if(tick+1>=run.frames){pause();return}
    const nextSrc='data/'+key+'/'+(tick+1);
-   if(group==='yard')picture(nextSrc+(mode?'-map.jpg':'-oblique.jpg?v=6')).catch(()=>{});
+   if(group==='yard')picture(nextSrc+(mode?'-map.jpg':'-oblique.jpg?v=8')).catch(()=>{});
    if((tick+1)%run.chunk===0)frames(key,n+1).catch(()=>{});
    timer=setTimeout(()=>seek(tick+1),Math.max(12,1000/run.hz/Number($('speed').value)-(performance.now()-start)));
   }
@@ -258,7 +258,7 @@ $('lift').onclick=()=>{
   clearTimeout(liftTimer);const k=+$('transfer').value;
   const pose=$('pose');
   pose.onload=()=>{if(j<10&&$('modal').open)liftTimer=setTimeout(()=>draw(j+1),170)};
-  pose.src='data/lift/'+k+'-'+j+'.jpg';
+  pose.src='data/lift/'+k+'-'+j+'.jpg?v=8';
  }
  $('transfer').onchange=()=>draw();$('motion').onclick=()=>draw();draw();
 };
@@ -281,7 +281,7 @@ $('example').onclick=()=>{
  }
  modal('English agent input and output · '+cap(id),html)
 };
-function stopClips(){window.stopSky?.();$('movie').pause(); window.stopTrace?.()}
+function stopClips(){window.stopTimeline?.();window.stopSky?.();$('movie').pause(); window.stopTrace?.()}
 $('survey').onclick=()=>{
  if(group!=='yard'||!raw)return;
  $('modal').classList.add('expanded');

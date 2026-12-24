@@ -5,11 +5,13 @@
 <title>Multi-UAV-Agent · Multi-agent flight simulation</title>
 <meta name="description" content="Python tools for multi-UAV search, tracking and team coordination. Browse simulation views, inspect agent messages and run a task locally.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="assets/main.css?v=7"><link rel="stylesheet" href="assets/show.css?v=7">
-<script defer src="assets/app.js?v=7"></script><script defer src="assets/examples.js?v=7"></script><script defer src="data/runs.js?v=7"></script>
-<script defer src="data/show.js?v=7"></script><script defer src="assets/show.js?v=7"></script>
-<link rel="stylesheet" href="assets/fleet.css?v=7">
-<script defer src="data/fleet.js?v=7"></script><script defer src="assets/fleet.js?v=7"></script>
+<link rel="stylesheet" href="assets/main.css?v=8"><link rel="stylesheet" href="assets/show.css?v=8">
+<script defer src="assets/app.js?v=8"></script><script defer src="assets/examples.js?v=8"></script><script defer src="data/runs.js?v=8"></script>
+<script defer src="data/show.js?v=8"></script><script defer src="assets/show.js?v=8"></script>
+<link rel="stylesheet" href="assets/fleet.css?v=8">
+<script defer src="data/fleet.js?v=8"></script><script defer src="assets/fleet.js?v=8"></script>
+<link rel="stylesheet" href="assets/timing.css?v=8">
+<script defer src="data/timing.js?v=8"></script><script defer src="assets/timing.js?v=8"></script>
 </head>
 <body id="top">
 <main>
@@ -22,6 +24,7 @@
 <a href="#fleet">64 UAVs</a>
 <a href="#demos">Videos</a>
 <a href="#architecture">Architecture</a>
+<a href="#timing">Module timeline</a>
 <a href="#trace">Agent trace</a>
 <a href="#replay">Flight replay</a>
 <a href="#usage">Token usage</a>
@@ -40,7 +43,7 @@
 <label>Inspect <select id="skyPilot" aria-label="Inspect both cameras on one aircraft"><option value="">Select aircraft</option></select></label>
 </div>
 <div id="skyScreen">
-<div id="cropArea"><video id="skyVideo" muted playsinline disablepictureinpicture preload="none" poster="data/fleet/wall.jpg" src="data/fleet/wall.mp4" aria-label="Tokyo overhead map and 128 cameras on 64 aircraft"></video></div>
+<div id="cropArea"><video id="skyVideo" muted playsinline disablepictureinpicture preload="none" poster="data/fleet/wall.jpg?v=8" src="data/fleet/wall.mp4?v=8" aria-label="Tokyo overhead map and 128 cameras on 64 aircraft"></video></div>
 <div id="lensNames" hidden><span id="srcFront"></span><span id="srcDown"></span></div>
 <button id="skyStart" aria-label="Play 64-aircraft recording"><span>▶</span></button>
 <div id="waitSky" role="status" hidden>Loading video…</div>
@@ -60,9 +63,9 @@
 <button data-jump="96">0:24  <b>U08 and U58</b></button><button data-jump="144">0:36  <b>U11 and U60</b></button>
 </div>
 <p class="skyNote" id="skyTip">Select a camera pair or an aircraft on the map to enlarge both views. Switch layouts at any time.</p>
-<p class="skyNote">Both 4K videos use recorded camera poses at 4 Hz. The simulation clock skips from 80 to 418 s. Building materials and tracking marks are for illustration.</p>
+<p class="skyNote">Both 4K videos use recorded camera poses at 4 Hz. The simulation clock skips from 80 to 418 s. These reconstructions use adjusted street geometry, illustrative facades and tracking marks.</p>
 <div class="filmActions"><a id="skyTrace" href="?run=air&amp;actor=11&amp;frame=224#replay">Open flight record</a>
-<a href="data/fleet/wall.mp4" download>128 cameras · 4K</a><a href="data/fleet/focus.mp4" download>Four cameras · 4K</a>
+<a href="data/fleet/wall.mp4?v=8" download>128 cameras · 4K</a><a href="data/fleet/focus.mp4?v=8" download>Four cameras · 4K</a>
 <a href="#usage">Model calls</a></div>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>
@@ -75,18 +78,44 @@
 <button data-film="ground">Vehicle tracking <small>0:42</small></button>
 <button data-film="yard">Team tasks <small>0:52</small></button>
 </div>
-<div class="cinema"><video id="movie" controls playsinline preload="none" poster="data/demos/flight.jpg" src="data/demos/flight.mp4" aria-label="Multi-aircraft search in Tokyo"></video><button hidden id="begin" aria-label="Play selected video"><span>▶</span></button></div>
+<div class="cinema"><video id="movie" controls playsinline preload="none" poster="data/demos/flight.jpg?v=8" src="data/demos/flight.mp4?v=8" aria-label="Multi-aircraft search in Tokyo"></video><button hidden id="begin" aria-label="Play selected video"><span>▶</span></button></div>
 <div id="chapters" role="group" aria-label="Video chapters"></div>
 <p id="filmNote"></p>
-<div class="filmActions"><a id="sync" href="#replay">Open flight record</a><button id="capture">Save frame</button><a id="dlFilm" download href="data/demos/flight.mp4">Download MP4</a></div>
+<div class="filmActions"><a id="sync" href="#replay">Open flight record</a><button id="capture">Save frame</button><a id="dlFilm" download href="data/demos/flight.mp4?v=8">Download MP4</a></div>
 </div>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su</a> · PLATEAU (MLIT Japan) · GSI · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>
 <section class="wrap paper" id="architecture">
 <h2>Agent architecture</h2>
 <p class="standfirst">Each aircraft keeps its own tracks and reads messages delivered to its inbox. Qwen proposes a skill and a tool. The controller checks the proposal against the latest local state before issuing a command.</p>
-<div class="switches" id="figTabs" role="group" aria-label="Architecture figures"><button data-fig="agent" aria-pressed="true">Five modules</button><button data-fig="timing">Real-time scheduling</button><button data-fig="exchange">Team messages</button></div>
+<div class="switches" id="figTabs" role="group" aria-label="Architecture figures"><button data-fig="agent" aria-pressed="true">Five modules</button><button data-fig="exchange">Team messages</button><a href="#timing">Real-time scheduling ↓</a></div>
 <figure class="drawing"><a id="vector" href="assets/architecture/agent.svg" target="_blank" rel="noopener"><img id="diagram" width="1080" height="510" src="assets/architecture/agent.svg" alt="Five modules on each aircraft"></a><figcaption id="figCaption"></figcaption></figure>
+</section>
+<section class="wrap paper" id="timing" aria-labelledby="timingTitle">
+<h2 id="timingTitle">Five modules over 30 seconds</h2>
+<p class="standfirst">While Qwen considers a request, the aircraft keeps flying. Each column covers one 250 ms cycle. Sensing precedes control within that cycle. Physics advances in five steps, using the previous command.</p>
+<div class="switches" id="episodes" role="group" aria-label="Recorded interval">
+<button data-episode="0" aria-pressed="true">U11 · Search and follow</button>
+<button data-episode="1" aria-pressed="false">U36 · Respond to alerts</button>
+</div>
+<div class="timeScale"><span id="cycleWindow"></span><button id="cycleZoom" aria-pressed="false">5 s detail</button></div>
+<div id="cycleMagnifier" hidden></div>
+<div id="moduleWindow" tabindex="0" aria-label="Timeline. Scroll horizontally for more on small screens.">
+<div id="modulePlot"><img id="moduleChart" width="1400" height="892" src="assets/architecture/timing.svg?v=8" alt="U11 activity from 53 to 83 seconds"><span id="cycleHighlight"></span></div></div>
+<div id="cycleControls">
+<button id="cyclePlay">Play</button>
+<button id="cyclePrev" aria-label="Previous cycle">‹</button>
+<button id="cycleNext" aria-label="Next cycle">›</button>
+<output id="cycleTime" for="cycleRange"></output>
+<input id="cycleRange" type="range" min="0" max="119" step="1" value="50" aria-label="Simulation cycle">
+<select id="cycleSpeed" aria-label="Timeline speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<select id="cycleJump" aria-label="Jump to a recorded event"></select>
+</div>
+<p id="episodeNote"></p>
+<div id="moduleReadout"></div>
+<details id="cycleEvidence"><summary>Local tracks, packet references and command details</summary><div id="cycleRecords"></div></details>
+<div class="cycleLinks"><a id="cycleMap" href="#replay">Open cycle on map</a><a id="cycleCase" href="#trace">Inspect request</a><a id="cycleVector" href="assets/architecture/timing.svg?v=8" target="_blank" rel="noopener">Full-size diagram ↗</a></div>
+<p class="timingNote">Select a column or use the slider to inspect a cycle. Memory changes are reconstructed from local observations and delivered packets. Sensing and control times cover the fleet. API latency uses wall time.</p>
 </section>
 <section class="wrap paper" id="trace">
 <h2>Inside a flight decision</h2>
@@ -174,8 +203,8 @@
 
 <section class="wrap" id="gallery">
 <h2>Scenes</h2>
-<div><a href="scenes/index.html?city=tokyo"><img src="assets/cities/tokyo.jpg" width="1920" height="1080" loading="lazy" alt="Rendered aerial view of Tokyo Station">Tokyo</a>
-<a href="scenes/index.html?city=nyc"><img src="assets/cities/nyc.jpg" width="1920" height="1080" loading="lazy" alt="Rendered view of New York City">New York City</a></div>
+<div><a href="scenes/index.html?city=tokyo"><img src="assets/cities/tokyo.jpg?v=8" width="1920" height="1080" loading="lazy" alt="Rendered aerial view of Tokyo Station">Tokyo</a>
+<a href="scenes/index.html?city=nyc"><img src="assets/cities/nyc.jpg?v=8" width="1920" height="1080" loading="lazy" alt="Rendered view of New York City">New York City</a></div>
 <p class="note">Select a city to browse viewpoints and download camera poses. Tokyo is the flight environment. <a href="scenes/index.html#tokyo-sources">Tokyo sources</a> · <a href="scenes/index.html#nyc-sources">NYC sources</a></p>
 <p class="attribution"><a href="scenes/index.html#credits">Procedural Tokyo by Yong Su · Slop New York by Mr.doob</a> · PLATEAU · GSI · NYC Open Data · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
 </section>

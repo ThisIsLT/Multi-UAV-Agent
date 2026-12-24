@@ -15,25 +15,60 @@ mkdirSync(out,{recursive:true});
 const meta=JSON.parse(read(join(dir,'manifest.json')));
 function bin(file){const a=read(join(dir,file));return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength)}
 const grid={...meta.terrain,data:new Float32Array(bin(meta.terrain.file))};
+const presentation=process.argv.includes('--presentation');
+const selection=meta.tiles.filter(t=>t.x>=-1 && t.x<=6 && t.z>=0 && t.z<=6);
+let prepare=null,restoreBridge=null;
+if(presentation){
+  if(!process.env.FLEET_MESH)throw Error('Use a separate, empty FLEET_MESH for the display cache');
+  const {streetIndex,roadFraction,restoreGrade,bridge}=await import('./streets.mjs');
+  const survey=selection.map(t=>decodeTile(bin(t.file)));
+  const index=streetIndex(survey);
+  const {createDraper}=await import(moduleUrl('world/drape.js'));
+  const station=meta.origin.lon===139.76712 && meta.origin.lat===35.68124;
+  restoreBridge=(roads,paint)=>{
+    const drape=createDraper(grid,surface,meta.tileSize);
+    bridge(roads,drape,station);bridge(paint,drape,station);
+  };
+  const audit={gradeSamples:restoreGrade(grid,index,streetIndex(survey,7)),omitted:[],tested:0};
+  prepare=tile=>{
+    tile.buildings=tile.buildings.filter((b,i)=>{
+      const fraction=roadFraction(b,index);
+      audit.tested++;
+      if(fraction<.18)return true;
+      audit.omitted.push({tile:[tile.tx,tile.tz],index:i,fraction});
+      return false;
+    });
+  };
+  process.on('exit',code=>{
+    if(code===0)save(join(out,'display.json'),JSON.stringify(audit,null,2));
+  });
+}
 const surface=makeSurface(grid,meta.decks);
 const written=[];
-for(const tl of meta.tiles){
+for(const tl of selection){
   const {x,z,file,atlas,walls}=tl;
-  if(x < -1 || x>6 || z<0 || z>6)continue;
   const tile=decodeTile(bin(file));
+  if(prepare)prepare(tile);
   const {terrain,roads,paint,buildings:b}=buildTile(tile,grid,meta.tileSize,surface);
+  if(restoreBridge)restoreBridge(roads,paint);
   const n=terrain.index.length+[roads,paint,b,b.photo].reduce((n,o)=>n+o.position.length/3,0);
   // position xyz, normal xyz, linear colour rgb, uv, layer, room scale
   const target=new Float32Array(n*13);let offset=0;
   function add(o,layer){
+    let building=0;
     const count=o.index?o.index.length:o.position.length/3;
     for(let j=0;j<count;j++){
       const i=o.index?o.index[j]:j,k=3*i;
+      if(presentation&&layer===2)while(building<b.ends.length && i>=b.ends[building])building++;
       target[offset++]=o.position[k];target[offset++]=o.position[k+1];target[offset++]=o.position[k+2];
       target[offset++]=o.normal[k];target[offset++]=o.normal[k+1];target[offset++]=o.normal[k+2];
       target[offset++]=o.color?.[k]??0.24;target[offset++]=o.color?.[k+1]??0.24;target[offset++]=o.color?.[k+2]??0.24;
       if(layer==2&&o.aPhoto[i*2]>=0&&walls){
-        target[offset++]=o.aPhoto[2*i];target[offset++]=1-o.aPhoto[2*i+1];target[offset++]=4;target[offset++]=0;
+        target[offset++]=o.aPhoto[2*i];target[offset++]=1-o.aPhoto[2*i+1];target[offset++]=4;
+        // Layer 4 has unused room scale. Reserve it for a stable material
+        // key over all faces of the same building in the display shader.
+        const object=tile.buildings[building];
+        target[offset++]=!presentation?0:object.height<6?-1:1+((building*373+x*47+z*61+4096)%997)/997;
       }else if(layer==3&&atlas){
         target[offset++]=o.uv[2*i];target[offset++]=1-o.uv[2*i+1];target[offset++]=3;target[offset++]=0;
       }else{
@@ -47,7 +82,7 @@ for(const tl of meta.tiles){
   if(offset!==n*13)throw Error('tile length mismatch');
   const key=x+'_'+z+'.bin';
   save(join(out,key),new Uint8Array(target.buffer));
-  written.push({x,z,n,key,atlas,walls,buildings:tl.buildings});
+  written.push({x,z,n,key,atlas,walls,buildings:prepare?tile.buildings.length:tl.buildings});
 }
 save(join(out,'geometry.json'),JSON.stringify(written));
 console.log('cached',written.length,'tiles',written.reduce((s,v)=>s+v.n,0)/3,'triangles');

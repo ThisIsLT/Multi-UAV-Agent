@@ -306,7 +306,28 @@ def main():
         for t in (case['request'],case['effective'],case['effective']+.25):
             ids.extend([case['receiver']+'-'+cam+format(round(t*4),'04') for cam in 'FD'])
         for view in ids:require('data/views/'+view+'.jpg' in expected,'Missing view '+view)
-    for name in ('agent','timing','exchange'):
+    episodes=json.loads((BASE/'data/timing.js').read_text(encoding='utf8').removeprefix('window.moduleTimeline='))
+    require([d['agent'] for d in episodes]==[11,36],'Timeline episodes')
+    for d in episodes:
+        rows=d['cycles']
+        require(d['end']-d['start']==30 and d['dt']==.25 and len(rows)==120,'Timeline length')
+        require(sum(r['exec']['steps'] for r in rows)==600,'Physics step count')
+        require(sum(r['sense']['n'] for r in rows)==d['summary']['detections'],'Detection counts')
+        packets=d['packets']
+        for i,r in enumerate(rows):
+            t=d['start']+i*.25
+            require(t==r['t']==r['k']/4 and r['exec']['decided']==t-.25,'Cycle clock')
+            require(len(r['sense']['frames'])==2 and r['memory']['n']==len(r['memory']['items']),'Frame or memory count')
+            for group,field in [('sent','issued'),('received','consumed'),('queued','shot')]:
+                require(all(packets[str(n)][field]==t for n in r['radio'][group]),'Packet event time')
+            for n in r['memory']['refs']+r['memory']['stateRefs']:
+                require(packets[str(n)]['consumed']<=t,'Track used before receipt')
+        require(len(d['calls'])==3,'Missing timeline calls')
+        for a in d['calls']:
+            for stamp,field in [('t','issue'),('end','adopt'),('effective','rid')]:
+                row=rows[round((a[stamp]-d['start'])*4)]
+                require(row['exec' if field=='rid' else 'plan'][field]==a['rid'],'Request and action link')
+    for name in ('agent','timing','timing36','exchange'):
         require('assets/architecture/'+name+'.svg' in expected,'Missing architecture figure')
     records=wrapper('data/review.js')
     with (BASE/'data/decisions.csv').open(encoding='utf8') as f: cases=list(csv.DictReader(f))

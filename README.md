@@ -62,7 +62,7 @@ The CPU examples print JSON using synthetic observations. Replace `air` with `st
 
 The air controller processes two views and simulated depth at 4 Hz. Each aircraft combines its observations with delivered reports in a local track store. Qwen selects a skill and a tool while the previous plan remains active. Execution checks the proposal against current tracks and computes the next flight and camera commands. Physics advances at 20 Hz.
 
-Open the [interactive trace](https://thisislt.github.io/Multi-UAV-Agent/#trace) to follow a report from U58 to U36. Select **Qwen request** for the prompt summary and original images, then **Tool call** for the route calculation. See the [cycle timing](assets/architecture/timing.svg), [message exchange](assets/architecture/exchange.svg) and [skill definitions](https://thisislt.github.io/Multi-UAV-Agent/#skills).
+Open the [interactive trace](https://thisislt.github.io/Multi-UAV-Agent/#trace) to follow a report from U58 to U36. Select **Qwen request** for the prompt summary and original images, then **Tool call** for the route calculation. Use the [30-second module timeline](https://thisislt.github.io/Multi-UAV-Agent/#timing) to step through the flight at 250 ms intervals. Choose [U11 tracking](assets/architecture/timing.svg) or [U36 responding to alerts](assets/architecture/timing36.svg) and open a cycle on the map. See the [message exchange](assets/architecture/exchange.svg) and [skill definitions](https://thisislt.github.io/Multi-UAV-Agent/#skills).
 
 ## Optional Qwen integration
 
